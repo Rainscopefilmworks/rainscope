@@ -58,5 +58,23 @@
     "question": "Do you rent to beginners or first-time filmmakers?",
     "sortOrder": 10,
     "tag": "rentals"
+  },
+  {
+    "answer": "Yes. Rainscope is built around all three: Filmworks handles video production (narrative films, commercial campaigns, and corporate video), Rentals offers film equipment rentals (cinema cameras, lenses, lighting, and audio gear), and Live runs live production for events across Vancouver.",
+    "question": "Does Rainscope offer video production, film equipment rentals, and live production?",
+    "sortOrder": 1,
+    "tag": "about"
+  },
+  {
+    "answer": "Rainscope is based in Vancouver, BC, and serves productions and events across the Pacific Northwest.",
+    "question": "Where is Rainscope located?",
+    "sortOrder": 2,
+    "tag": "about"
+  },
+  {
+    "answer": "Yes. It's the same crew and standards across all three divisions, so you can combine video production, film equipment rentals, and live production under one point of contact instead of coordinating separate vendors.",
+    "question": "Can I book more than one Rainscope service for the same project?",
+    "sortOrder": 3,
+    "tag": "about"
   }
 ]

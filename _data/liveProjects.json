@@ -1,5 +1,44 @@
 [
   {
-    "title": "COMING SOON"
+    "_id": "f0b6ba95-f428-407f-8dd8-12d139291e24",
+    "_type": "liveProject",
+    "category": "Event Producer",
+    "description": "Creative Cabaret was born from a simple goal: give Vancouver's creative community a stage. The event brought together a diverse lineup of local artists across music, physical art, and digital art for one night of public showcase.\n\nAs event producer, Rainscope handled every aspect of production from concept through execution hosted at Franklin Studios. The night featured a custom beer and drink program, a live DJ, and a curated flow designed to let each artist's work stand on its own.",
+    "images": [
+      "https://media.rainscope.ca/work/Live/CC/CC_012.jpg",
+      "https://media.rainscope.ca/work/Live/CC/CC_018.jpg",
+      "https://media.rainscope.ca/work/Live/CC/CC_021.jpg",
+      "https://media.rainscope.ca/work/Live/CC/CC_029.jpg",
+      "https://media.rainscope.ca/work/Live/CC/CC_030.jpg",
+      "https://media.rainscope.ca/work/Live/CC/CC_036.jpg",
+      "https://media.rainscope.ca/work/Live/CC/CC_042.jpg",
+      "https://media.rainscope.ca/work/Live/CC/CC_049.jpg",
+      "https://media.rainscope.ca/work/Live/CC/CC_062.jpg",
+      "https://media.rainscope.ca/work/Live/CC/CC_069.jpg",
+      "https://media.rainscope.ca/work/Live/CC/CC_070.jpg",
+      "https://media.rainscope.ca/work/Live/CC/CC_172.jpg"
+    ],
+    "thumbnail": "https://media.rainscope.ca/work/Live/CC/CC_034.jpg",
+    "title": "Creative Cabaret "
+  },
+  {
+    "_id": "liveProject-coming-soon",
+    "_type": "liveProject",
+    "category": "Technical Direction & Live Production",
+    "description": "Anirevo has grown into one of the shows Rainscope looks forward to every year. Rainscope Live holds technical direction across every room at the convention, with Jackson Lee running the show directly in the main ballroom. GKsound runs audio and lighting throughout the event.\n\nJackson Lee has served as Anirevo's Technical Director for the past four years, bringing continuity and a deep understanding of the show's needs year over year from initial show file builds through to load-out.\n\nServices: Technical Direction (all rooms), Show Direction (main ballroom)\nPartner: GKsound (audio, lighting)\nRelationship: 4+ years running",
+    "images": [
+      "https://media.rainscopefilmworks.com/work/Live/Anirevo/anirevo_1.jpg",
+      "https://media.rainscopefilmworks.com/work/Live/Anirevo/anirevo_2.jpg",
+      "https://media.rainscopefilmworks.com/work/Live/Anirevo/anirevo_3.jpg",
+      "https://media.rainscopefilmworks.com/work/Live/Anirevo/anirevo_4.jpg",
+      "https://media.rainscopefilmworks.com/work/Live/Anirevo/anirevo_5.jpg",
+      "https://media.rainscopefilmworks.com/work/Live/Anirevo/anirevo_6.jpg",
+      "https://media.rainscopefilmworks.com/work/Live/Anirevo/anirevo_7.jpg",
+      "https://media.rainscopefilmworks.com/work/Live/Anirevo/anirevo_8.jpg",
+      "https://media.rainscopefilmworks.com/work/Live/Anirevo/anirevo_9.jpg",
+      "https://media.rainscopefilmworks.com/work/Live/Anirevo/anirevo_10.jpg"
+    ],
+    "thumbnail": "https://media.rainscopefilmworks.com/work/Live/Anirevo/anirevo_2.jpg",
+    "title": "Anirevo"
   }
 ]

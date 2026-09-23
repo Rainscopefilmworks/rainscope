@@ -7,7 +7,7 @@ export default defineType({
   fields: [
     defineField({ name: "question", type: "string" }),
     defineField({ name: "answer", type: "text" }),
-    defineField({ name: "tag", type: "string", options: { list: ["rentals", "shop"] } }),
+    defineField({ name: "tag", type: "string", options: { list: ["rentals", "shop", "about"] } }),
     defineField({ name: "sortOrder", type: "number" })
   ],
   orderings: [{ title: "Sort Order", name: "sortOrder", by: [{ field: "sortOrder", direction: "asc" }] }],

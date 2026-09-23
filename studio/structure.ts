@@ -52,6 +52,7 @@ export const structure: StructureResolver = (S) =>
             .title("Pages")
             .items([
               pageSingleton(S, "landing", "Landing"),
+              pageSingleton(S, "about", "About"),
               pageSingleton(S, "filmworks", "Filmworks"),
               pageSingleton(S, "live", "Live"),
               pageSingleton(S, "rentals", "Rentals"),
@@ -60,6 +61,18 @@ export const structure: StructureResolver = (S) =>
         ),
 
       S.divider(),
+
+      S.listItem()
+        .id("about")
+        .title("About")
+        .child(
+          S.list()
+            .id("about-list")
+            .title("About")
+            .items([
+              S.documentTypeListItem("teamMember").id("team").title("Team")
+            ])
+        ),
 
       S.listItem()
         .id("filmworks")
@@ -76,7 +89,6 @@ export const structure: StructureResolver = (S) =>
               S.documentTypeListItem("filmworksService")
                 .id("filmworksServices")
                 .title("Services"),
-              S.documentTypeListItem("teamMember").id("team").title("Team"),
               S.documentTypeListItem("testimonial")
                 .id("testimonials")
                 .title("Testimonials")
@@ -101,8 +113,8 @@ export const structure: StructureResolver = (S) =>
         ),
 
       S.listItem()
-        .id("rentals-shop")
-        .title("Rentals & Shop")
+        .id("faq")
+        .title("FAQ")
         .child(
           S.documentTypeListItem("faqItem").id("faq").title("FAQ")
         )

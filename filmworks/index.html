@@ -40,7 +40,7 @@ theme: filmworks
     "name": "{{ siteSettings.siteName }}",
     "url": "{{ siteSettings.domain }}/"
   },
-  "knowsAbout": ["Film production", "Commercial video", "Corporate video", "Music videos", "Narrative filmmaking"]
+  "knowsAbout": ["Video production", "Film production", "Commercial video", "Corporate video", "Music videos", "Narrative filmmaking"]
 }
   {% endset %}
   {% include "seo-head.njk" %}
@@ -294,65 +294,6 @@ theme: filmworks
       }
     }
 
-    /* Team Section — credit cards: photo, role billed over name. Three to a
-       full-width row on desktop; the trailing pair grows to fill its row. */
-    .team-grid {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: clamp(1rem, 2vw, 1.5rem);
-      width: 100%;
-    }
-
-    .team-card {
-      flex: 1 1 20rem;
-      display: flex;
-      align-items: center;
-      gap: clamp(1.25rem, 2.5vw, 1.75rem);
-      text-align: left;
-    }
-
-    body.hero-cinematic .team-card {
-      padding: clamp(1.25rem, 2.5vw, 1.75rem) clamp(1.35rem, 3vw, 2rem);
-    }
-
-    .team-avatar-container {
-      width: clamp(96px, 10vw, 128px);
-      height: clamp(96px, 10vw, 128px);
-      border-radius: 12px;
-      overflow: hidden;
-      flex-shrink: 0;
-      border: 1px solid var(--color-card-border);
-      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
-    }
-
-    .team-avatar {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: transform var(--transition-normal);
-    }
-
-    .team-card:hover .team-avatar {
-      transform: scale(1.06);
-    }
-
-    .team-role {
-      font-size: 0.7rem;
-      font-weight: 500;
-      color: var(--color-accent);
-      text-transform: uppercase;
-      letter-spacing: 0.16em;
-      line-height: 1.4;
-      margin-bottom: 0.35rem;
-    }
-
-    .team-name {
-      font-size: clamp(1.2rem, 1.8vw, 1.45rem);
-      text-transform: uppercase;
-      line-height: 1.2;
-    }
-
     /* Contact Planner */
     .planner-form-container {
       padding: 3rem;
@@ -443,10 +384,6 @@ theme: filmworks
       }
       .planner-form-container {
         padding: 1.5rem;
-      }
-
-      .team-card {
-        flex-basis: 100%;
       }
     }
 
@@ -574,29 +511,6 @@ theme: filmworks
             <div class="film-card-year">{{ film.year }}</div>
             <h3 class="film-card-title font-display">{{ film.title }}</h3>
             <p class="film-card-logline">{{ film.logline | truncate(90) }}</p>
-          </div>
-        </div>
-        {% endfor %}
-      </div>
-    </section>
-
-    <!-- Team Profiles Section -->
-    <section class="container section-band reveal">
-      <h2 class="section-title font-display">
-        <span>The Crew</span>
-        Our Core Team
-      </h2>
-      <p class="section-intro">{{ pd.sectionTeamIntro }}</p>
-      
-      <div class="team-grid">
-        {% for member in teamMembers %}
-        <div class="team-card">
-          <div class="team-avatar-container">
-            <img src="{{ member.image }}" alt="{{ member.name }}" class="team-avatar" loading="lazy">
-          </div>
-          <div class="team-card-body">
-            <div class="team-role font-tech">{{ member.role }}</div>
-            <h3 class="team-name font-display">{{ member.name }}</h3>
           </div>
         </div>
         {% endfor %}

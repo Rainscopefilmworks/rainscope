@@ -27,7 +27,7 @@ export default defineType({
       name: "slug",
       type: "string",
       title: "Slug",
-      description: "landing, filmworks, live, rentals, or shop",
+      description: "landing, filmworks, live, rentals, shop, or about",
       group: "seo"
     }),
     defineField({ name: "title", type: "string", title: "Page Title", group: "seo" }),
@@ -35,6 +35,14 @@ export default defineType({
 
     defineField({ name: "heroTagline", type: "string", group: "hero" }),
     defineField({ name: "heroTitle", type: "text", group: "hero" }),
+    defineField({
+      name: "heroSubtitle",
+      type: "text",
+      title: "Hero subtitle",
+      description: "Lead paragraph directly under the hero title.",
+      group: "hero",
+      hidden: ({ document }) => document?.slug !== "about"
+    }),
     defineField({
       name: "heroImage",
       title: "Hero image",
@@ -116,11 +124,139 @@ export default defineType({
       hidden: ({ document }) => document?.slug !== "filmworks"
     }),
     defineField({
+      name: "sectionTeamTitle",
+      type: "string",
+      title: "Team section title",
+      group: "sections",
+      hidden: ({ document }) => document?.slug !== "about"
+    }),
+    defineField({
       name: "sectionTeamIntro",
       type: "text",
       title: "Team section intro",
+      description: "Team roster now lives on the About page.",
       group: "sections",
-      hidden: ({ document }) => document?.slug !== "filmworks"
+      hidden: ({ document }) => document?.slug !== "about"
+    }),
+
+    defineField({
+      name: "sectionStorySubtitle",
+      type: "string",
+      title: "Story section eyebrow",
+      group: "sections",
+      hidden: ({ document }) => document?.slug !== "about"
+    }),
+    defineField({
+      name: "sectionStoryTitle",
+      type: "string",
+      title: "Story section title",
+      group: "sections",
+      hidden: ({ document }) => document?.slug !== "about"
+    }),
+    defineField({
+      name: "sectionValuesSubtitle",
+      type: "string",
+      title: "Values section eyebrow",
+      group: "sections",
+      hidden: ({ document }) => document?.slug !== "about"
+    }),
+    defineField({
+      name: "sectionValuesTitle",
+      type: "string",
+      title: "Values section title",
+      group: "sections",
+      hidden: ({ document }) => document?.slug !== "about"
+    }),
+    defineField({
+      name: "sectionValuesIntro",
+      type: "text",
+      title: "Values section intro",
+      group: "sections",
+      hidden: ({ document }) => document?.slug !== "about"
+    }),
+    defineField({
+      name: "valueOneTitle",
+      type: "string",
+      title: "Value 1 title",
+      group: "content",
+      hidden: ({ document }) => document?.slug !== "about"
+    }),
+    defineField({
+      name: "valueOneBody",
+      type: "text",
+      title: "Value 1 body",
+      group: "content",
+      hidden: ({ document }) => document?.slug !== "about"
+    }),
+    defineField({
+      name: "valueTwoTitle",
+      type: "string",
+      title: "Value 2 title",
+      group: "content",
+      hidden: ({ document }) => document?.slug !== "about"
+    }),
+    defineField({
+      name: "valueTwoBody",
+      type: "text",
+      title: "Value 2 body",
+      group: "content",
+      hidden: ({ document }) => document?.slug !== "about"
+    }),
+    defineField({
+      name: "sectionFaqSubtitle",
+      type: "string",
+      title: "FAQ section eyebrow",
+      group: "sections",
+      hidden: ({ document }) => document?.slug !== "about"
+    }),
+    defineField({
+      name: "sectionFaqTitle",
+      type: "string",
+      title: "FAQ section title",
+      group: "sections",
+      hidden: ({ document }) => document?.slug !== "about"
+    }),
+    defineField({
+      name: "sectionClosingSubtitle",
+      type: "string",
+      title: "Closing section eyebrow",
+      group: "sections",
+      hidden: ({ document }) => document?.slug !== "about"
+    }),
+    defineField({
+      name: "sectionClosingTitle",
+      type: "string",
+      title: "Closing section title",
+      group: "sections",
+      hidden: ({ document }) => document?.slug !== "about"
+    }),
+    defineField({
+      name: "sectionClosingIntro",
+      type: "text",
+      title: "Closing section intro",
+      group: "sections",
+      hidden: ({ document }) => document?.slug !== "about"
+    }),
+    defineField({
+      name: "closingFilmworksBlurb",
+      type: "text",
+      title: "Closing card — Filmworks blurb",
+      group: "content",
+      hidden: ({ document }) => document?.slug !== "about"
+    }),
+    defineField({
+      name: "closingRentalsBlurb",
+      type: "text",
+      title: "Closing card — Rentals blurb",
+      group: "content",
+      hidden: ({ document }) => document?.slug !== "about"
+    }),
+    defineField({
+      name: "closingLiveBlurb",
+      type: "text",
+      title: "Closing card — Live blurb",
+      group: "content",
+      hidden: ({ document }) => document?.slug !== "about"
     }),
 
     defineField({

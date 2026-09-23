@@ -2,6 +2,14 @@
 /**
  * Seeds Sanity from committed _data/*.json files.
  * Usage: SANITY_PROJECT_ID=xxx SANITY_TOKEN=xxx node scripts/seed-sanity.js
+ *
+ * WARNING: this is a one-way, overwriting sync (local -> Sanity), the
+ * reverse of the normal fetch-data flow. Every document matched by id gets
+ * createOrReplace'd with the local JSON's content, so if Sanity has been
+ * edited directly in Studio since _data/*.json was last pulled, those edits
+ * get silently clobbered. Run `npm run fetch-data` first if you're not sure
+ * local is current. Only film/liveProject orphans (docs in Sanity but not
+ * locally) are ever deleted, and only when SEED_DELETE_ORPHANS=true.
  */
 require("./load-env");
 
@@ -74,21 +82,21 @@ async function main() {
       await client.createOrReplace({ _id: id, _type: type, ...item });
     }
 
-    if (type === "film") {
-      const existing = await client.fetch('*[_type == "film"]._id');
+    if (type === "film" || type === "liveProject") {
+      const existing = await client.fetch(`*[_type == "${type}"]._id`);
       const orphans = existing.filter((id) => !seededIds.includes(id));
-      for (const orphanId of orphans) {
-        await client.delete(orphanId);
-        console.log(`[seed-sanity] Removed orphan film: ${orphanId}`);
-      }
-    }
-
-    if (type === "liveProject") {
-      const existing = await client.fetch('*[_type == "liveProject"]._id');
-      const orphans = existing.filter((id) => !seededIds.includes(id));
-      for (const orphanId of orphans) {
-        await client.delete(orphanId);
-        console.log(`[seed-sanity] Removed orphan liveProject: ${orphanId}`);
+      if (orphans.length && process.env.SEED_DELETE_ORPHANS === "true") {
+        for (const orphanId of orphans) {
+          await client.delete(orphanId);
+          console.log(`[seed-sanity] Removed orphan ${type}: ${orphanId}`);
+        }
+      } else if (orphans.length) {
+        console.warn(
+          `[seed-sanity] ${orphans.length} ${type} document(s) exist in Sanity but not in local _data — ` +
+          `NOT deleting (this is what silently deleted a real live project once already). ` +
+          `They're most likely content added directly in Studio since the last fetch-data run: ${orphans.join(", ")}\n` +
+          `  Run 'npm run fetch-data' first to pull them down, or re-run with SEED_DELETE_ORPHANS=true if you're sure they should go.`
+        );
       }
     }
 

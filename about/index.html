@@ -1,0 +1,552 @@
+---
+nav: about
+---
+{% set base = page.url | basePath %}
+{% set pd = pageBySlug.about %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  {% set pageTitle = pd.title %}
+  {% set pageDescription = pd.description %}
+  {% set schemaJson %}
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "AboutPage",
+      "name": "About Rainscope",
+      "url": "{{ siteSettings.domain }}/about/",
+      "description": {{ pd.description | dump | safe }},
+      "about": [
+        { "@type": "Service", "name": "Video Production", "url": "{{ siteSettings.domain }}/filmworks/" },
+        { "@type": "Service", "name": "Film Equipment Rentals", "url": "{{ siteSettings.domain }}/rentals/" },
+        { "@type": "Service", "name": "Live Production", "url": "{{ siteSettings.domain }}/live/" }
+      ],
+      "mainEntity": {
+        "@type": "Organization",
+        "name": "Rainscope",
+        "url": "{{ siteSettings.domain }}",
+        "employee": [
+          {% for member in teamMembers %}
+          {
+            "@type": "Person",
+            "name": {{ member.name | dump | safe }},
+            "jobTitle": {{ member.role | dump | safe }},
+            "image": {{ member.image | dump | safe }}
+          }{% if not loop.last %},{% endif %}
+          {% endfor %}
+        ]
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {% for item in faqItems | byTag("about") %}
+        {
+          "@type": "Question",
+          "name": {{ item.question | dump | safe }},
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": {{ item.answer | dump | safe }}
+          }
+        }{% if not loop.last %},{% endif %}
+        {% endfor %}
+      ]
+    }
+  ]
+}
+  {% endset %}
+  {% include "seo-head.njk" %}
+  <link rel="stylesheet" href="{{ base }}css/style.css?v={{ buildVersion }}">
+  <link rel="stylesheet" href="{{ base }}css/cinematic.css?v={{ buildVersion }}">
+  <style>
+    /* Umbrella page: keep the default (Filmworks green) accent so links,
+       buttons, and section titles read normally, but swap the background
+       to pure black — a neutral canvas that doesn't read as any one
+       division's theme, letting the tri-colour badges/cards do that job. */
+    body.theme-about {
+      --color-bg-base: #000000;
+      --color-bg-dark: #000000;
+    }
+
+    /* Ambient glow — same mechanic as the Rentals/Shop commerce-atmosphere
+       (blurred, drifting radial blobs behind the page), but keyed to all
+       three division colors instead of one repeated accent, echoing the
+       green-to-lavender sweep on the landing hub's loading bar. Reuses
+       the shared commerce-hero-drift keyframe from cinematic.css. */
+    .about-atmosphere {
+      position: relative;
+    }
+
+    .about-atmosphere::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: clamp(900px, 130vh, 1500px);
+      background:
+        radial-gradient(ellipse 55% 40% at 15% 8%, rgba(49, 232, 128, 0.16), transparent 65%),
+        radial-gradient(ellipse 50% 38% at 50% 18%, rgba(0, 148, 198, 0.13), transparent 68%),
+        radial-gradient(ellipse 58% 40% at 85% 10%, rgba(186, 143, 255, 0.16), transparent 70%);
+      filter: blur(60px);
+      animation: commerce-hero-drift 24s ease-in-out infinite alternate;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .about-atmosphere > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Tri-colour rule — the same green/blue/lavender sweep as the landing
+       hub's loading bar, used here as a section bookend. */
+    .gradient-rule {
+      height: 3px;
+      width: min(220px, 60vw);
+      margin: 2rem auto 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #31e880, #0094c6, #ba8fff);
+    }
+
+    /* Hero — centered text hero, no video. hero-cinematic makes the header
+       transparent and zeroes main's top padding (it expects a full-bleed
+       hero to supply its own clearance) — match commerce-hero's offset
+       so the eyebrow pill doesn't sit under the nav links. */
+    .about-hero-section {
+      padding-top: clamp(7.5rem, 15vh, 10.5rem);
+      padding-bottom: 0;
+    }
+
+    .about-page-header {
+      text-align: center;
+      max-width: min(96vw, 760px);
+      margin: 0 auto;
+    }
+
+    .about-eyebrow {
+      display: inline-block;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: var(--color-accent);
+      border: 1px solid var(--color-card-border);
+      background: var(--color-card-bg);
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+      margin-bottom: 1.25rem;
+    }
+
+    .about-hero-title {
+      font-size: clamp(2.2rem, 5vw, 3.2rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 1rem;
+    }
+
+    .about-hero-subtitle {
+      color: var(--color-text-secondary);
+      line-height: 1.65;
+      font-size: 1.05rem;
+    }
+
+    /* Three division badges — the umbrella/triple-colour signature. Each
+       pill borrows its division's accent color directly rather than via
+       a body theme class, since this page belongs to all three at once. */
+    .division-badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.75rem;
+      margin: 1.75rem 0 0;
+    }
+
+    .division-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-tech);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      padding: 0.55rem 1.1rem;
+      border-radius: 999px;
+      border: 1px solid var(--badge-color, var(--color-card-border));
+      color: var(--color-text-primary);
+      background: rgba(var(--badge-color-rgb, 255, 255, 255), 0.06);
+      transition: background var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .division-badge:hover {
+      background: rgba(var(--badge-color-rgb, 255, 255, 255), 0.14);
+      transform: translateY(-2px);
+    }
+
+    .division-badge--filmworks { --badge-color: #31e880; --badge-color-rgb: 49, 232, 128; }
+    .division-badge--rentals { --badge-color: #0094c6; --badge-color-rgb: 0, 148, 198; }
+    .division-badge--live { --badge-color: #ba8fff; --badge-color-rgb: 186, 143, 255; }
+
+    /* Inline division links inside the story paragraph, same three colors. */
+    .divlink-filmworks { color: #31e880; }
+    .divlink-rentals { color: #0094c6; }
+    .divlink-live { color: #ba8fff; }
+    .divlink-filmworks:hover, .divlink-rentals:hover, .divlink-live:hover { text-decoration: underline; }
+
+    /* Values */
+    .value-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+
+    .value-card {
+      position: relative;
+      padding: 2.25rem 2rem 2rem;
+      overflow: hidden;
+    }
+
+    /* Same tri-colour sweep as the gradient rule, run along the card top
+       edge — these two values apply across all three divisions, not one. */
+    .value-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #31e880, #0094c6, #ba8fff);
+    }
+
+    .value-card-title {
+      font-size: 1.2rem;
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+    }
+
+    .value-card-body {
+      color: var(--color-text-secondary);
+      line-height: 1.65;
+      font-size: 0.95rem;
+    }
+
+    /* Team — credit cards: photo, role billed over name. A fixed 5-column
+       grid keeps the whole crew on one row on desktop (this roster is
+       5-deep; the grid still degrades gracefully via the breakpoints
+       below if a 6th person joins). Vertical/centered layout instead of
+       the old horizontal credit-row, since 5 across needs a narrower
+       card than a side-by-side avatar+text row allows. Moved here from
+       the Filmworks page, which now points here instead. */
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: clamp(1.5rem, 3vw, 2rem) clamp(1rem, 2vw, 1.5rem);
+      width: 100%;
+      margin-top: 2rem;
+    }
+
+    .team-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.85rem;
+    }
+
+    body.hero-cinematic .team-card {
+      padding: clamp(1.25rem, 2.5vw, 1.5rem) clamp(0.75rem, 2vw, 1.25rem);
+    }
+
+    .team-avatar-container {
+      width: clamp(84px, 9vw, 116px);
+      height: clamp(84px, 9vw, 116px);
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid var(--color-card-border);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    }
+
+    .team-avatar {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform var(--transition-normal);
+    }
+
+    .team-card:hover .team-avatar {
+      transform: scale(1.06);
+    }
+
+    .team-role {
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--color-accent);
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      line-height: 1.4;
+      margin-bottom: 0.35rem;
+    }
+
+    .team-name {
+      font-size: clamp(1.2rem, 1.8vw, 1.45rem);
+      text-transform: uppercase;
+      line-height: 1.2;
+    }
+
+    /* Closing division cards — same tri-colour treatment as the hero
+       badges, applied via the full --color-accent / --color-accent-rgb /
+       --color-accent-glow / --color-card-border set on each card. This is
+       the same per-panel override pattern the landing hub uses for its
+       three panels (#panel-filmworks etc. in index.html) — matching it
+       here means .glass-panel's hover border+glow AND .btn-secondary's
+       hover border+background both pick up the right division color
+       instead of just the swatch we happened to touch. */
+    .division-cta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+
+    .division-cta-card {
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .division-cta-card--filmworks {
+      --color-accent: #31e880;
+      --color-accent-rgb: 49, 232, 128;
+      --color-accent-glow: rgba(49, 232, 128, 0.2);
+      --color-card-border: rgba(49, 232, 128, 0.15);
+    }
+
+    .division-cta-card--rentals {
+      --color-accent: #0094c6;
+      --color-accent-rgb: 0, 148, 198;
+      --color-accent-glow: rgba(0, 148, 198, 0.15);
+      --color-card-border: rgba(0, 148, 198, 0.12);
+    }
+
+    .division-cta-card--live {
+      --color-accent: #ba8fff;
+      --color-accent-rgb: 186, 143, 255;
+      --color-accent-glow: rgba(186, 143, 255, 0.2);
+      --color-card-border: rgba(186, 143, 255, 0.15);
+    }
+
+    .division-cta-title {
+      font-size: 1.15rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--color-accent);
+    }
+
+    .division-cta-body {
+      color: var(--color-text-secondary);
+      line-height: 1.6;
+      font-size: 0.9rem;
+      flex-grow: 1;
+    }
+
+    /* FAQ — native <details>/<summary>, no JS: content stays in the DOM
+       whether expanded or not, which is what matters for crawlers/AEO;
+       the disclosure affordance is purely a display convenience. */
+    .about-faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin: 2rem auto 0;
+    }
+
+    .about-faq-item {
+      padding: 1.25rem 1.5rem;
+    }
+
+    .about-faq-question {
+      cursor: pointer;
+      font-size: 1.05rem;
+      font-weight: 600;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .about-faq-question::-webkit-details-marker {
+      display: none;
+    }
+
+    .about-faq-question::after {
+      content: '+';
+      flex-shrink: 0;
+      font-size: 1.3rem;
+      color: var(--color-accent);
+      transition: transform var(--transition-fast);
+    }
+
+    .about-faq-item[open] .about-faq-question::after {
+      transform: rotate(45deg);
+    }
+
+    .about-faq-answer {
+      margin-top: 0.85rem;
+      color: var(--color-text-secondary);
+      line-height: 1.65;
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 380px) {
+      .team-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (min-width: 560px) {
+      .team-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (min-width: 860px) {
+      .team-grid {
+        grid-template-columns: repeat(5, 1fr);
+      }
+    }
+  </style>
+</head>
+<body class="theme-about hero-cinematic">
+
+  {% include "header.njk" %}
+
+  <main class="site-content about-atmosphere">
+
+    <!-- Hero -->
+    <section class="container about-hero-section reveal">
+      <div class="about-page-header">
+        <span class="about-eyebrow font-tech">{{ pd.heroTagline }}</span>
+        <h1 class="about-hero-title font-display">{{ pd.heroTitle }}</h1>
+        <p class="about-hero-subtitle">{{ pd.heroSubtitle }}</p>
+        <div class="gradient-rule"></div>
+        <div class="division-badges">
+          <a class="division-badge division-badge--filmworks" href="{{ base }}filmworks/">Filmworks</a>
+          <a class="division-badge division-badge--rentals" href="{{ base }}rentals/">Rentals</a>
+          <a class="division-badge division-badge--live" href="{{ base }}live/">Live</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Story -->
+    <section class="container section-band reveal">
+      <h2 class="section-title font-display">
+        <span>{{ pd.sectionStorySubtitle }}</span>
+        {{ pd.sectionStoryTitle }}
+      </h2>
+      <p class="intro-lead content-narrow">
+        {{ pd.intro }}
+        Need production, gear, or an event crew? Start with <a class="divlink-filmworks" href="{{ base }}filmworks/">Filmworks</a>, browse <a class="divlink-rentals" href="{{ base }}rentals/">Rentals</a>, or book <a class="divlink-live" href="{{ base }}live/">Live</a>.
+      </p>
+    </section>
+
+    <!-- Values -->
+    <section class="container section-band reveal">
+      <h2 class="section-title font-display">
+        <span>{{ pd.sectionValuesSubtitle }}</span>
+        {{ pd.sectionValuesTitle }}
+      </h2>
+      <p class="section-intro">{{ pd.sectionValuesIntro }}</p>
+
+      <div class="value-grid">
+        <div class="value-card glass-panel">
+          <h3 class="value-card-title font-display">{{ pd.valueOneTitle }}</h3>
+          <p class="value-card-body">{{ pd.valueOneBody }}</p>
+        </div>
+        <div class="value-card glass-panel">
+          <h3 class="value-card-title font-display">{{ pd.valueTwoTitle }}</h3>
+          <p class="value-card-body">{{ pd.valueTwoBody }}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Team Profiles Section -->
+    <section class="container section-band reveal">
+      <h2 class="section-title font-display">
+        <span>The Crew</span>
+        {{ pd.sectionTeamTitle }}
+      </h2>
+      <p class="section-intro">{{ pd.sectionTeamIntro }}</p>
+
+      <div class="team-grid">
+        {% for member in teamMembers %}
+        <div class="team-card">
+          <div class="team-avatar-container">
+            <img src="{{ member.image }}" alt="{{ member.name }}" class="team-avatar" loading="lazy">
+          </div>
+          <div class="team-card-body">
+            <div class="team-role font-tech">{{ member.role }}</div>
+            <h3 class="team-name font-display">{{ member.name }}</h3>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="container section-band reveal">
+      <h2 class="section-title font-display">
+        <span>{{ pd.sectionFaqSubtitle }}</span>
+        {{ pd.sectionFaqTitle }}
+      </h2>
+
+      <div class="about-faq-list content-narrow">
+        {% for item in faqItems | byTag("about") %}
+        <details class="about-faq-item glass-panel">
+          <summary class="about-faq-question font-display">{{ item.question }}</summary>
+          <p class="about-faq-answer">{{ item.answer }}</p>
+        </details>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- Closing: pick a division -->
+    <section class="container section-band reveal">
+      <div class="gradient-rule" style="margin-top: 0; margin-bottom: 2rem;"></div>
+      <h2 class="section-title font-display">
+        <span>{{ pd.sectionClosingSubtitle }}</span>
+        {{ pd.sectionClosingTitle }}
+      </h2>
+      <p class="section-intro">{{ pd.sectionClosingIntro }}</p>
+
+      <div class="division-cta-grid">
+        <div class="division-cta-card division-cta-card--filmworks glass-panel">
+          <h3 class="division-cta-title font-display">Filmworks</h3>
+          <p class="division-cta-body">{{ pd.closingFilmworksBlurb }}</p>
+          <a class="btn btn-secondary" href="{{ base }}filmworks/">Enter Filmworks</a>
+        </div>
+        <div class="division-cta-card division-cta-card--rentals glass-panel">
+          <h3 class="division-cta-title font-display">Rentals</h3>
+          <p class="division-cta-body">{{ pd.closingRentalsBlurb }}</p>
+          <a class="btn btn-secondary" href="{{ base }}rentals/">Explore Catalog</a>
+        </div>
+        <div class="division-cta-card division-cta-card--live glass-panel">
+          <h3 class="division-cta-title font-display">Live</h3>
+          <p class="division-cta-body">{{ pd.closingLiveBlurb }}</p>
+          <a class="btn btn-secondary" href="{{ base }}live/">View Services</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  {% include "footer.njk" %}
+
+  <script src="{{ base }}js/main.js?v={{ buildVersion }}"></script>
+</body>
+</html>
