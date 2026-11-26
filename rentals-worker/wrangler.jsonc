@@ -10,7 +10,7 @@
   "vars": {
     "N8N_BASE": "https://n8n.rainscope.ca",
     // Cloudflare → Turnstile → the "rainscope.ca rentals" widget's site key (its secret: wrangler secret put TURNSTILE_SECRET)
-    "TURNSTILE_SITE_KEY": "",
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAGU2NNaZ6CkTOuCq",
     "CATALOG_TTL": "120",
     "ALLOW_ORIGINS": "https://rainscope.pages.dev,https://*.rainscope.pages.dev"
   },

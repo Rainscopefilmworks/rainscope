@@ -538,6 +538,7 @@
       if (!window.turnstile) { setTimeout(wait, 200); return; }
       turnstileId = window.turnstile.render("#rs-turnstile", {
         sitekey: cfg.turnstileSiteKey,
+        action: "turnstile-spin-v1",   // Cloudflare's marker for Turnstile analytics; the Worker doesn't check it
         theme: "dark",
         callback: function (t) { turnstileToken = t; updateSubmit(); },
         "expired-callback": function () { turnstileToken = ""; updateSubmit(); },
