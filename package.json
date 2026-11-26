@@ -12,6 +12,10 @@
     "setup:sanity-webhook": "node scripts/setup-sanity-deploy-hook.js",
     "worker:deploy": "wrangler deploy --config worker/wrangler.jsonc",
     "worker:tail": "wrangler tail rainscope-square-proxy",
+    "rentals:dev": "wrangler dev --config rentals-worker/wrangler.jsonc --env local --port 8790",
+    "rentals:deploy": "wrangler deploy --config rentals-worker/wrangler.jsonc",
+    "rentals:tail": "wrangler tail rainscope-rentals",
+    "dev:adam": "RENTALS_BACKEND=adam RENTALS_API_BASE=http://localhost:8790 npm run fetch-data && RENTALS_BACKEND=adam RENTALS_API_BASE=http://localhost:8790 eleventy --serve --port=8085",
     "pages:deploy": "npm run build && wrangler pages deploy _site --project-name=rainscope",
     "pages:deploy:branch": "npm run build && wrangler pages deploy _site --project-name=rainscope --branch=preview"
   },

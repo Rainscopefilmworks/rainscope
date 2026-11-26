@@ -13,7 +13,9 @@
     </a>
     <nav class="nav-menu">
       {% for item in siteSettings.nav %}
+      {%- if not (item.slug == 'shop' and rentals.backend == 'adam') %}{#- the shop goes with Square (website-plan decision 7) -#}
       <a href="{% if nav == item.slug %}{{ base }}{% else %}{{ base }}{{ item.href }}{% endif %}" class="nav-link{% if nav == item.slug %} active{% endif %}"{% if nav == item.slug %} aria-current="page"{% endif %}>{{ item.label }}</a>
+      {%- endif %}
       {% endfor %}
     </nav>
   </div>

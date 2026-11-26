@@ -1,6 +1,17 @@
 const { execSync } = require("child_process");
 
 module.exports = function (eleventyConfig) {
+  // Rentals backend switch (_data/rentals.js): "square" builds today's rentals and shop pages; "adam" builds the
+  // AdamRMS rentals page and item pages from rentals-adam/ instead and drops the shop (website-plan decision 7);
+  // redirects.njk then sends /shop/ to /rentals/.
+  const rentalsAdam = (process.env.RENTALS_BACKEND || "").trim().toLowerCase() === "adam";
+  if (rentalsAdam) {
+    eleventyConfig.ignores.add("rentals/index.html");
+    eleventyConfig.ignores.add("shop/**");
+  } else {
+    eleventyConfig.ignores.add("rentals-adam/**");
+  }
+
   eleventyConfig.addGlobalData("buildVersion", () => {
     try {
       return execSync("git rev-parse --short HEAD").toString().trim();
@@ -13,7 +24,6 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy("js");
   eleventyConfig.addPassthroughCopy("assets");
   eleventyConfig.addPassthroughCopy("_headers");
-  eleventyConfig.addPassthroughCopy("_redirects");
   eleventyConfig.addPassthroughCopy("robots.txt");
   eleventyConfig.addPassthroughCopy("favicon.ico");
   eleventyConfig.addPassthroughCopy("worker");

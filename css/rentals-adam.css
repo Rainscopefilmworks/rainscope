@@ -1,0 +1,72 @@
+/* Rentals page on AdamRMS (website-plan.md step 5): date bar, availability pills, server quote, item pages.
+   Loaded only when RENTALS_BACKEND=adam. Ported from rs-stack/website-test in the billing-stack repo. */
+.rs-when { color: var(--color-text-primary); margin-bottom: 0.25rem; }
+.rs-quote-msg { margin: 0.5rem 0 0; color: #f87171; font-size: 0.8rem; }
+.rs-pay-note { margin: 0.5rem 0 0; font-size: 0.75rem; color: var(--color-text-secondary); }
+.commerce-cart-item-meta.rs-bad { color: #f87171; }
+.rs-booked { padding: 1rem 0; line-height: 1.6; }
+.rs-booked h3 { color: var(--color-accent); margin: 0 0 0.5rem; }
+.gear-units { font-size: 0.7rem; color: var(--color-text-secondary); }
+.rs-datebar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; padding: 1rem 1.25rem; margin-bottom: 1.5rem; border-radius: 8px; }
+.rs-datebar-title { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.15em; color: var(--color-accent); font-weight: 700; }
+.rs-datebar-fields { display: flex; align-items: flex-end; gap: 0.75rem; flex-wrap: wrap; }
+.rs-datebar-field { display: flex; flex-direction: column; gap: 0.3rem; }
+.rs-datebar-field .form-input { min-width: 11rem; }
+.rs-datebar-arrow { padding-bottom: 0.6rem; color: var(--color-text-secondary); }
+@media (max-width: 480px) { .rs-datebar-arrow { display: none; } .rs-datebar-field, .rs-datebar-field .form-input { width: 100%; } .rs-datebar-fields { width: 100%; } }
+.rs-datebar-msg { flex: 1 1 14rem; margin: 0; font-size: 0.8rem; color: var(--color-text-secondary); }
+.rs-datebar-msg.rs-err { color: #f87171; }
+.rs-datebar.rs-attention { border-color: rgba(var(--color-accent-rgb), 0.6); box-shadow: 0 0 0 2px rgba(var(--color-accent-rgb), 0.25); }
+.rs-datebar input[type="date"] { color-scheme: dark; }
+.rs-datebar input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1) brightness(1.25); opacity: 0.92; cursor: pointer; }
+.rs-cart-dates { font-size: 0.8rem; color: var(--color-text-primary); margin: 0.75rem 0 0.25rem; }
+.rs-link { background: none; border: 0; padding: 0; color: var(--color-accent); cursor: pointer; font: inherit; text-decoration: underline; }
+.rs-pill { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; border: 1px solid currentColor; white-space: nowrap; }
+.rs-pill::before { content: ""; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: currentColor; }
+.rs-pill-all { color: #4ade80; }
+.rs-pill-some { color: #fbbf24; }
+.rs-pill-none { color: #f87171; }
+.rs-pill-idle { color: var(--color-text-secondary); }
+.rs-pill-idle::before { display: none; }
+.rs-pill-loading { opacity: 0.5; }
+.gear-card.rs-unavailable .gear-media { opacity: 0.45; }
+.gear-title a { color: inherit; text-decoration: none; }
+.gear-title a:hover, .gear-title a:focus-visible { color: var(--color-accent); }
+a.gear-media { text-decoration: none; }
+/* Item pages (/rentals/<web address>/) */
+.rs-item { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); gap: clamp(1rem, 3vw, 2.5rem); padding: clamp(1rem, 2.5vw, 2rem); border-radius: 8px; align-items: start; }
+.rs-item-media { display: flex; flex-direction: column; gap: 0.75rem; min-width: 0; }
+/* The same 2:3 portrait frame as the gear cards (Jackson, 2026-10-21) */
+.rs-item-media .gear-image-placeholder { aspect-ratio: 2 / 3; background: rgba(255,255,255,0.03); border-radius: 6px; }
+.rs-item-photo { width: 100%; aspect-ratio: 2 / 3; object-fit: contain; background: rgba(255,255,255,0.03); border-radius: 6px; display: block; }
+.rs-item-thumbs { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.rs-item-thumb { width: 4.5rem; aspect-ratio: 1; padding: 0; border: 1px solid rgba(255,255,255,0.1); border-radius: 4px; background: rgba(255,255,255,0.03); cursor: pointer; overflow: hidden; }
+.rs-item-thumb.active { border-color: var(--color-accent); }
+.rs-item-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.rs-item-body { display: flex; flex-direction: column; gap: 0.85rem; min-width: 0; }
+.rs-item-name { font-size: clamp(1.3rem, 2.4vw, 1.8rem); text-transform: uppercase; font-weight: 700; line-height: 1.2; margin: 0; text-wrap: balance; }
+.rs-item-maker { font-size: 0.8rem; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.1em; }
+.rs-item-body .btn { align-self: flex-start; min-width: 12rem; }
+.rs-item-desc { color: var(--color-text-secondary); line-height: 1.65; font-size: 0.95rem; max-width: 65ch; }
+.rs-item-desc p { margin: 0 0 0.75rem; }
+.rs-item-note { font-size: 0.75rem; color: var(--color-text-secondary); margin: 0; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 0.75rem; }
+.rs-item.rs-unavailable .rs-item-media { opacity: 0.45; }
+.rs-item-back { margin: 1.25rem 0 0; font-size: 0.85rem; }
+.rs-item-back a, .commerce-hero-crosslink a { color: var(--color-accent); }
+.rs-item-none { font-size: 0.8rem; color: var(--color-text-secondary); padding: 0.5rem 0.75rem; }
+.filter-sidebar a.filter-btn { display: block; text-decoration: none; }
+/* Groups open to show their categories (Jackson, 2026-10-22) */
+.rs-group-btn { display: flex; align-items: center; gap: 0.35rem; }
+.rs-group-btn::after { content: "›"; margin-left: auto; opacity: 0.5; transition: transform var(--transition-fast); }
+.rs-group.open > .rs-group-btn { color: var(--color-text-primary); }
+.rs-group.open > .rs-group-btn::after { transform: rotate(90deg); }
+.rs-subcats { list-style: none; margin: 0.35rem 0 0.25rem; padding: 0 0 0 0.75rem; display: flex; flex-direction: column; gap: 0.15rem; border-left: 1px solid rgba(255,255,255,0.08); margin-left: 0.75rem; }
+.rs-subcat-btn { font-size: 0.82rem; padding: 0.35rem 0.6rem; }
+@media (max-width: 1199px) {
+  .rs-group { display: contents; }
+  .rs-group-btn::after { content: "▾"; }
+  .rs-group.open > .rs-group-btn::after { transform: rotate(180deg); }
+  .rs-subcats { display: contents; }
+  .rs-subcat-btn { white-space: nowrap; border: 1px solid rgba(255,255,255,0.1); border-radius: 999px; }
+}
+@media (max-width: 767px) { .rs-item { grid-template-columns: minmax(0, 1fr); } .rs-item-body .btn { align-self: stretch; } }

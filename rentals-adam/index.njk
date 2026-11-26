@@ -1,0 +1,9 @@
+---
+# The rentals page on AdamRMS. Built only with RENTALS_BACKEND=adam (.eleventy.js); otherwise rentals/index.html is.
+permalink: /rentals/
+nav: rentals
+theme: rentals
+---
+{% set base = page.url | basePath %}
+{% set pd = pageBySlug.rentals %}
+{% include "rentals-adam-page.njk" %}

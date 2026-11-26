@@ -16,7 +16,9 @@
       <ul>
         <li><a href="{{ base }}">Landing Hub</a></li>
         {% for item in siteSettings.nav %}
+        {%- if not (item.slug == 'shop' and rentals.backend == 'adam') %}{#- the shop goes with Square (website-plan decision 7) -#}
         <li><a href="{{ base }}{{ item.href }}"{% if nav == item.slug %} style="color: var(--color-accent)"{% endif %}>{% if item.slug == 'rentals' %}Gear Rentals{% elif item.slug == 'live' %}Live AV{% elif item.slug == 'shop' %}Shop{% else %}{{ item.label }}{% endif %}</a></li>
+        {%- endif %}
         {% endfor %}
         <li><a href="{{ base }}about/"{% if nav == 'about' %} style="color: var(--color-accent)"{% endif %}>About Us</a></li>
       </ul>

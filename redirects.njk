@@ -1,0 +1,18 @@
+---
+# Cloudflare Pages redirects, written to _site/_redirects. A template (not a copied file) so the shop's redirect is
+# there only when the shop page isn't (RENTALS_BACKEND=adam, _data/rentals.js).
+permalink: /_redirects
+eleventyExcludeFromCollections: true
+---
+# Legacy domain → primary site (301 passes backlink equity)
+https://rainscopefilmworks.com/* https://rainscope.ca/:splat 301
+https://www.rainscopefilmworks.com/* https://rainscope.ca/:splat 301
+
+# Canonical host
+https://www.rainscope.ca/* https://rainscope.ca/:splat 301
+{%- if rentals.backend == "adam" %}
+
+# The shop went with Square (website-plan decision 7)
+/shop /rentals/ 302
+/shop/* /rentals/ 302
+{%- endif %}

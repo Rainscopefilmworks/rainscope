@@ -1,0 +1,16 @@
+---
+# One page per gear item on the website (website-plan decision 9): /rentals/<web address>/, from the catalog read at
+# build time (_data/rentals.js). Built only with RENTALS_BACKEND=adam.
+pagination:
+  data: rentals.items
+  size: 1
+  alias: item
+permalink: "/rentals/{{ item.slug }}/"
+nav: rentals
+# Listed in sitemap.njk from the catalog (only the first paginated page would reach collections.all)
+eleventyExcludeFromCollections: true
+theme: rentals
+---
+{% set base = page.url | basePath %}
+{% set pd = pageBySlug.rentals %}
+{% include "rentals-adam-page.njk" %}

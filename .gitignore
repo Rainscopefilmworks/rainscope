@@ -7,3 +7,6 @@ studio/.env
 studio/.sanity/
 .design/*/screenshots/
 .playwright-mcp/
+.dev.vars
+rentals-worker/.dev.vars
+.wrangler/

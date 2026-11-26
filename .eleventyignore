@@ -6,3 +6,4 @@ worker/
 .git/
 .design/
 .claude/
+rentals-worker/

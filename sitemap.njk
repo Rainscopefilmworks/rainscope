@@ -11,4 +11,9 @@ eleventyExcludeFromCollections: true
   </url>
   {%- endif %}
 {%- endfor %}
+{%- for item in rentals.items %}
+  <url>
+    <loc>{{ siteSettings.domain }}/rentals/{{ item.slug }}/</loc>
+  </url>
+{%- endfor %}
 </urlset>
