@@ -1,6 +1,6 @@
 # Weekly trending-gear blog
 
-Every Monday at 7:00 AM the Mac mini:
+Every Monday at 7:00 AM the always-on Linux server (or a Mac, see below):
 
 1. crawls the gear news sites in `sources.json` with [crawl4AI](https://github.com/unclecode/crawl4ai),
 2. loads the live rental inventory from the Square catalog proxy (same feed as `/rentals/`),
@@ -17,28 +17,39 @@ Each post lives at `/blog/<slug>/` and every gear mention links to `/rentals/?q=
 
 If Claude Code is unavailable, a no-AI template writer (brand mentions in headlines matched to inventory) publishes instead, so a week is never skipped.
 
-## One-time setup on the Mac mini
+## One-time setup on the Linux server (Debian, Ubuntu or Arch)
 
 1. Install Claude Code and sign in with the subscription:
-   `curl -fsSL https://claude.ai/install.sh | bash`, then run `claude` once and log in.
-2. Clone the repo with push access to `main` (SSH key or `gh auth login`), e.g. `~/rainscope`.
-3. Run `bash blog-pipeline/install-macmini.sh`. It creates a Python venv, installs crawl4AI and its browser, and registers the launchd jobs `ca.rainscope.gearblog` (weekly) and `ca.rainscope.gearblog-review` (checks Discord every 5 minutes), and creates `blog-pipeline/.env` from `env.example`.
-4. Discord bot (one time). An existing bot works; it just needs steps 2 and 3:
-   1. https://discord.com/developers/applications → **New Application** → **Bot** → **Reset Token** and copy it.
-   2. On the same Bot page, turn on **Message Content Intent**.
-   3. **OAuth2 → URL Generator**: scope `bot`; permissions **View Channel**, **Send Messages**, **Embed Links**, **Read Message History**. Open the URL and add the bot to your server.
-   4. In Discord: **Settings → Advanced → Developer Mode** on. Right-click the review channel → **Copy Channel ID**; right-click yourself → **Copy User ID**.
-   5. Put them in `blog-pipeline/.env` as `DISCORD_BOT_TOKEN`, `DISCORD_CHANNEL_ID`, `DISCORD_REVIEWER_IDS`.
-5. Keep the Mac mini logged in to that user account (the job is a LaunchAgent, so it needs the user session for the Claude Code login in Keychain). If the login doesn't work from launchd, run `claude setup-token` and put `CLAUDE_CODE_OAUTH_TOKEN=...` in `blog-pipeline/.env`.
+   `curl -fsSL https://claude.ai/install.sh | bash`, then run `claude` once, log in, and `/exit`.
+   The CPU must support AVX (`grep -m1 -ow avx /proc/cpuinfo` prints `avx`), or Claude Code crashes with `Illegal instruction`.
+2. Clone the repo with push access to `main`, e.g. `git clone git@github.com:Rainscopefilmworks/rainscope.git ~/rainscope` (needs an SSH key added to GitHub, or `gh auth login`).
+3. `bash ~/rainscope/blog-pipeline/install-linux.sh`. It installs Python, git and Chromium's libraries (apt or pacman), creates a Python venv with crawl4AI, installs the systemd user timers `gearblog.timer` (weekly) and `gearblog-review.timer` (Discord check every 5 minutes), enables lingering so they run with nobody logged in, and creates `blog-pipeline/.env` from `env.example`.
+4. Discord bot (see below), then fill in `blog-pipeline/.env`.
+5. Test: `~/rainscope/blog-pipeline/.venv/bin/python ~/rainscope/blog-pipeline/gear_blog.py --dry-run`
+
+## Discord bot (one time)
+
+An existing bot works; it just needs steps 2 and 3.
+
+1. https://discord.com/developers/applications → **New Application** → **Bot** → **Reset Token** and copy it.
+2. On the same Bot page, turn on **Message Content Intent**.
+3. **OAuth2 → URL Generator**: scope `bot`; permissions **View Channel**, **Send Messages**, **Embed Links**, **Read Message History**. Open the URL and add the bot to your server (or give its role those permissions in the review channel).
+4. In Discord: **Settings → Advanced → Developer Mode** on. Right-click the review channel → **Copy Channel ID**; right-click yourself → **Copy User ID**.
+5. Put them in `blog-pipeline/.env` as `DISCORD_BOT_TOKEN`, `DISCORD_CHANNEL_ID`, `DISCORD_REVIEWER_IDS`.
+
+## Setup on a Mac instead
+
+Same steps, but run `bash blog-pipeline/install-macmini.sh`, which registers launchd jobs `ca.rainscope.gearblog` and `ca.rainscope.gearblog-review`. Keep the Mac logged in (the jobs are LaunchAgents and the Claude Code login lives in Keychain). If the login doesn't work from launchd, run `claude setup-token` and put `CLAUDE_CODE_OAUTH_TOKEN=...` in `blog-pipeline/.env`.
 
 ## Everyday use
 
 - Preview without publishing: `blog-pipeline/.venv/bin/python blog-pipeline/gear_blog.py --dry-run`
-- Run the real job now: `launchctl kickstart -k gui/$(id -u)/ca.rainscope.gearblog`
+- Run the real job now: `systemctl --user start gearblog.service` (Mac: `launchctl kickstart -k gui/$(id -u)/ca.rainscope.gearblog`)
+- Check the timers: `systemctl --user list-timers 'gearblog*'`
 - See what's waiting for review: `blog-pipeline/.venv/bin/python blog-pipeline/review.py status`
 - Logs: `blog-pipeline/logs/gear-blog.log` and `blog-pipeline/logs/gear-review.log`
 - Change the sites crawled: edit `sources.json`.
-- Change the schedule: edit `launchd/ca.rainscope.gearblog.plist`, then rerun the installer.
+- Change the schedule: edit `systemd/gearblog.timer` (Mac: `launchd/ca.rainscope.gearblog.plist`), then rerun the installer.
 - Delete or edit a post: change or remove its file in `blog/posts/` and push.
 
 Settings live in `blog-pipeline/.env` (template: `env.example`):

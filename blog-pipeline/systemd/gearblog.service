@@ -1,0 +1,10 @@
+[Unit]
+Description=Rainscope weekly trending-gear blog post
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=__REPO__
+ExecStart=/bin/bash __REPO__/blog-pipeline/run-weekly.sh
+TimeoutStartSec=45min
