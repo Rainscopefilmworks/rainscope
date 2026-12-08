@@ -1,5 +1,5 @@
 #!/bin/bash
-# One-time setup on the Mac mini. Run from anywhere inside the repo clone:
+# One-time setup on a Mac (Linux: install-linux.sh). Run from anywhere inside the repo clone:
 #   bash blog-pipeline/install-macmini.sh
 set -euo pipefail
 

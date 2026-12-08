@@ -1,5 +1,5 @@
 #!/bin/bash
-# Weekly job run by launchd on the Mac mini.
+# Weekly job, run by the systemd timer (Linux) or launchd (Mac).
 #   1. Update the repo from origin/main
 #   2. Generate this week's post (crawl4AI + Claude Code)
 #   3. Commit and push it, which makes Cloudflare Pages rebuild rainscope.ca

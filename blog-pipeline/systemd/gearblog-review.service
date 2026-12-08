@@ -1,0 +1,10 @@
+[Unit]
+Description=Check Discord for review replies to the gear blog draft
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=__REPO__
+ExecStart=/bin/bash __REPO__/blog-pipeline/run-review.sh
+TimeoutStartSec=30min
