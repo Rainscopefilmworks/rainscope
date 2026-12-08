@@ -26,6 +26,12 @@ exec >>"$LOG_DIR/gear-blog.log" 2>&1
 echo "===== $(date) ====="
 
 cd "$REPO"
+# A fresh server has no git identity, and the commit below would fail (exit 128).
+git config user.email >/dev/null || git config user.email "gear-blog@rainscope.ca"
+git config user.name >/dev/null || git config user.name "Rainscope Gear Blog"
+# If anything fails part-way, put the checkout back on main so next week starts clean.
+trap 'rc=$?; if [ $rc -ne 0 ]; then echo "Failed (exit $rc); returning to main."; git checkout -f main >/dev/null 2>&1 || true; fi' EXIT
+
 if [ -n "$(git status --porcelain -- blog/posts)" ]; then
   echo "blog/posts has uncommitted changes; refusing to run."; exit 1
 fi
