@@ -1,0 +1,15 @@
+{
+  "_comment": "Sites crawled each week for trending gear. Edit freely: add/remove entries, set enabled=false to skip one. 'beat' is film or live.",
+  "sources": [
+    { "name": "Newsshooter", "url": "https://www.newsshooter.com/", "beat": "film", "enabled": true },
+    { "name": "CineD", "url": "https://www.cined.com/", "beat": "film", "enabled": true },
+    { "name": "No Film School", "url": "https://nofilmschool.com/", "beat": "film", "enabled": true },
+    { "name": "Y.M.Cinema", "url": "https://ymcinema.com/", "beat": "film", "enabled": true },
+    { "name": "RedShark News", "url": "https://www.redsharknews.com/", "beat": "film", "enabled": true },
+    { "name": "Pro Sound News", "url": "https://www.prosoundnetwork.com/", "beat": "live", "enabled": true },
+    { "name": "Live Design", "url": "https://www.livedesignonline.com/", "beat": "live", "enabled": true },
+    { "name": "AV Network", "url": "https://www.avnetwork.com/", "beat": "live", "enabled": true },
+    { "name": "rAVe [PUBS]", "url": "https://www.ravepubs.com/", "beat": "live", "enabled": true },
+    { "name": "TV Tech", "url": "https://www.tvtechnology.com/", "beat": "live", "enabled": true }
+  ]
+}

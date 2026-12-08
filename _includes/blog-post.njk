@@ -1,0 +1,103 @@
+{% set base = page.url | basePath %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  {% set pageTitle = title ~ " | Rainscope Gear Blog" %}
+  {% set pageDescription = description %}
+  {% set ogType = "article" %}
+  {% set ogTitle = title %}
+  {% if gear and gear[0] and gear[0].image %}{% set ogImage = gear[0].image %}{% endif %}
+  {% set schemaJson %}
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      "headline": {{ title | jsonld | safe }},
+      "description": {{ description | jsonld | safe }},
+      "datePublished": "{{ page.date.toISOString() }}",
+      "dateModified": "{{ page.date.toISOString() }}",
+      "url": "{{ siteSettings.domain }}{{ page.url }}",
+      "mainEntityOfPage": "{{ siteSettings.domain }}{{ page.url }}",
+      {% if keywords %}"keywords": {{ keywords | join(", ") | jsonld | safe }},{% endif %}
+      {% if gear and gear[0] and gear[0].image %}"image": {{ gear[0].image | jsonld | safe }},{% endif %}
+      "author": { "@type": "Organization", "name": "Rainscope", "url": "{{ siteSettings.domain }}" },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Rainscope",
+        "logo": { "@type": "ImageObject", "url": "https://media.rainscope.ca/android-chrome-512x512.png" }
+      }
+    },
+    {
+      "@type": "ItemList",
+      "name": "Rental gear featured in this post",
+      "itemListElement": [
+        {% for g in gear %}
+        {
+          "@type": "ListItem",
+          "position": {{ loop.index }},
+          "url": "{{ siteSettings.domain }}{{ g.url }}",
+          "name": {{ g.name | jsonld | safe }}
+        }{% if not loop.last %},{% endif %}
+        {% endfor %}
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Rainscope", "item": "{{ siteSettings.domain }}/" },
+        { "@type": "ListItem", "position": 2, "name": "Gear Blog", "item": "{{ siteSettings.domain }}/blog/" },
+        { "@type": "ListItem", "position": 3, "name": {{ title | jsonld | safe }}, "item": "{{ siteSettings.domain }}{{ page.url }}" }
+      ]
+    }
+  ]
+}
+  {% endset %}
+  {% include "seo-head.njk" %}
+  <link rel="stylesheet" href="{{ base }}css/style.css?v={{ buildVersion }}">
+  <link rel="stylesheet" href="{{ base }}css/cinematic.css?v={{ buildVersion }}">
+  {% include "blog-styles.njk" %}
+</head>
+<body class="theme-rentals hero-cinematic">
+  {% include "header.njk" %}
+
+  <main class="site-content commerce-atmosphere">
+    <article class="container blog-article">
+      <div class="content-narrow">
+        <nav class="blog-crumbs font-tech" aria-label="Breadcrumb"><a href="{{ base }}blog/">Gear Blog</a> / <time datetime="{{ page.date | isoDate }}">{{ page.date | readableDate }}</time></nav>
+        <h1 class="blog-title">{{ title }}</h1>
+        <div class="blog-body">
+          {{ content | safe }}
+        </div>
+      </div>
+
+      {% if gear and gear.length %}
+      <section class="blog-gear" aria-labelledby="blog-gear-title">
+        <h2 class="blog-gear-heading font-tech" id="blog-gear-title">Rent this week's picks</h2>
+        <div class="blog-gear-grid">
+          {% for g in gear %}
+          <a class="blog-gear-card glass-panel" href="{{ g.url }}">
+            <div class="blog-gear-media">
+              {% if g.image %}<img src="{{ g.image }}" alt="{{ g.name }}" loading="lazy">{% endif %}
+            </div>
+            <div class="blog-gear-info">
+              <span class="blog-gear-trend font-tech">Like: {{ g.trend }}</span>
+              <span class="blog-gear-name">{{ g.name }}</span>
+              {% if g.price %}<span class="blog-gear-price font-tech">${{ g.price | round(0) }} / day</span>{% endif %}
+              <span class="btn btn-primary blog-gear-btn">Rent it</span>
+            </div>
+          </a>
+          {% endfor %}
+        </div>
+        <p class="blog-gear-all"><a class="btn btn-secondary" href="{{ base }}rentals/">Browse all rentals</a></p>
+      </section>
+      {% endif %}
+    </article>
+  </main>
+
+  {% include "footer.njk" %}
+  <script src="{{ base }}js/main.js?v={{ buildVersion }}"></script>
+</body>
+</html>

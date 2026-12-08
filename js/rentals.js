@@ -107,6 +107,14 @@
     const $cats = document.getElementById("rs-cats-list");
     const $search = document.getElementById("rs-search");
 
+    // Deep link from the gear blog: /rentals/?q=<item name> pre-fills the search.
+    try {
+      const deepLinkQuery = new URLSearchParams(window.location.search).get("q");
+      if ($search && deepLinkQuery) $search.value = deepLinkQuery.slice(0, 120);
+    } catch (e) {
+      /* ignore malformed query strings */
+    }
+
     const $cartItems = document.getElementById("cart-items-list");
     const $cartBadge = document.getElementById("cart-badge");
     const $cartPanelCount = document.getElementById("cart-panel-count");

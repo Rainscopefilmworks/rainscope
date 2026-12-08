@@ -1,0 +1,677 @@
+#!/usr/bin/env python3
+"""
+Weekly "trending gear" blog generator for rainscope.ca.
+
+Pipeline:
+  1. Crawl gear news sites (sources.json) with crawl4AI.
+  2. Load the live rental inventory from the Square catalog proxy
+     (the same feed the /rentals/ page uses).
+  3. Ask Claude (via the Claude Code CLI, `claude -p`, signed in with a
+     Claude subscription, so no API key) to pick what's trending and match
+     it to gear we rent.
+  4. Write a Markdown post into blog/posts/ that Eleventy renders at
+     /blog/<slug>/, with every gear card linking to /rentals/?q=<item>.
+
+If the `claude` CLI is missing or fails, a no-AI "template" writer is used so
+the weekly post still goes out.
+
+Usage:
+  python gear_blog.py                 # full run, writes the post
+  python gear_blog.py --dry-run       # print the post instead of writing
+  python gear_blog.py --writer template
+  python gear_blog.py --inventory-file catalog.json --crawl-cache crawl.json
+  python gear_blog.py --revise "Shorter title, swap the ATEM for the Roland"
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import datetime as dt
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import urllib.parse
+import urllib.request
+from collections import Counter
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parent
+POSTS_DIR = REPO / "blog" / "posts"
+
+PROXY_BASE = os.environ.get(
+    "RS_PROXY_BASE", "https://rainscope-square-proxy.sweet-queen-15c3.workers.dev"
+)
+LOCATION_ID = os.environ.get("RS_LOCATION_ID", "L5CDX7TRVDN0C")
+SITE_ORIGIN = os.environ.get("RS_SITE_ORIGIN", "https://rainscope.ca")
+
+# Keep in sync with js/square-config.js RENTALS_EXCLUDE_CATEGORIES.
+RENTALS_EXCLUDE_CATEGORIES = [
+    "labour", "services", "service", "A tile on the streets", "hidden",
+    "StuckOnSet", "Locations (EX)", "Location (EX)", "Tape", "Crafty/Catering",
+]
+
+MAX_CHARS_PER_SOURCE = int(os.environ.get("RS_MAX_CHARS_PER_SOURCE", "7000"))
+CLAUDE_TIMEOUT_SECS = int(os.environ.get("RS_CLAUDE_TIMEOUT", "900"))
+
+
+def log(msg: str) -> None:
+    print(f"[gear-blog {dt.datetime.now():%H:%M:%S}] {msg}", file=sys.stderr, flush=True)
+
+
+def normalize(s: str) -> str:
+    s = (s or "").lower().replace("&", " and ")
+    s = re.sub(r"[^a-z0-9]+", " ", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def slugify(s: str) -> str:
+    return re.sub(r"-+", "-", re.sub(r"[^a-z0-9]+", "-", (s or "").lower())).strip("-")
+
+
+# --------------------------------------------------------------------------
+# 1. Inventory
+# --------------------------------------------------------------------------
+
+def fetch_catalog() -> dict:
+    url = f"{PROXY_BASE}/api/catalog?bust={int(dt.datetime.now().timestamp())}"
+    req = urllib.request.Request(url, headers={"User-Agent": "rainscope-gear-blog/1.0"})
+    with urllib.request.urlopen(req, timeout=120) as res:
+        return json.load(res)
+
+
+def rental_items(catalog: dict) -> list[dict]:
+    """Mirror the filtering in js/rentals.js so we only suggest rentable gear."""
+    objects = catalog.get("objects") or []
+    images = {o["id"]: o for o in objects if o.get("type") == "IMAGE" and o.get("image_data")}
+    cats = {
+        o["id"]: o["category_data"].get("name", "")
+        for o in objects
+        if o.get("type") == "CATEGORY" and not o.get("is_deleted") and o.get("category_data")
+    }
+    exclude = {normalize(n) for n in RENTALS_EXCLUDE_CATEGORIES}
+
+    out = []
+    for it in objects:
+        if it.get("type") != "ITEM" or it.get("is_deleted") or not it.get("item_data"):
+            continue
+        d = it["item_data"]
+        if (d.get("product_type") or "REGULAR").upper() != "REGULAR":
+            continue
+        cat_ids = []
+        if d.get("category_id"):
+            cat_ids.append(d["category_id"])
+        if (d.get("reporting_category") or {}).get("id"):
+            cat_ids.append(d["reporting_category"]["id"])
+        cat_ids += [c.get("id") for c in d.get("categories") or [] if c.get("id")]
+        names = [cats[c] for c in cat_ids if c in cats]
+        if any(normalize(n) in exclude for n in names):
+            continue
+        absent = it.get("absent_at_location_ids") or d.get("absent_at_location_ids") or []
+        present = it.get("present_at_location_ids") or d.get("present_at_location_ids") or []
+        if LOCATION_ID in absent or (present and LOCATION_ID not in present):
+            continue
+
+        variations = d.get("variations") or []
+        price = None
+        if variations:
+            pm = (variations[0].get("item_variation_data") or {}).get("price_money")
+            if pm and pm.get("amount") is not None:
+                price = pm["amount"] / 100
+        img_url = ""
+        for img_id in d.get("image_ids") or []:
+            url = ((images.get(img_id) or {}).get("image_data") or {}).get("url", "")
+            if url.startswith("http"):
+                img_url = url
+                break
+        name = (d.get("name") or "").strip()
+        if not name:
+            continue
+        out.append({
+            "id": it["id"],
+            "name": name,
+            "category": names[0] if names else "",
+            "price_per_day": price,
+            "image": img_url,
+            "description": re.sub(r"\s+", " ", d.get("description") or "")[:200],
+        })
+    out.sort(key=lambda x: x["name"].lower())
+    return out
+
+
+def rental_url(item: dict) -> str:
+    return "/rentals/?q=" + urllib.parse.quote(item["name"])
+
+
+# --------------------------------------------------------------------------
+# 2. Crawl
+# --------------------------------------------------------------------------
+
+async def crawl_sources(sources: list[dict]) -> list[dict]:
+    from crawl4ai import AsyncWebCrawler, BrowserConfig, CacheMode, CrawlerRunConfig
+
+    browser_cfg = BrowserConfig(headless=True, verbose=False)
+    run_cfg = CrawlerRunConfig(
+        cache_mode=CacheMode.BYPASS,
+        excluded_tags=["nav", "footer", "aside", "form", "script", "style"],
+        remove_overlay_elements=True,
+        remove_consent_popups=True,
+        page_timeout=60000,
+        word_count_threshold=4,
+        exclude_external_links=True,
+        exclude_social_media_links=True,
+    )
+    results = []
+    async with AsyncWebCrawler(config=browser_cfg) as crawler:
+        crawled = await crawler.arun_many([s["url"] for s in sources], config=run_cfg)
+        by_url = {r.url: r for r in crawled}
+        for s, r in zip(sources, crawled):
+            r = by_url.get(s["url"], r)
+            if not r.success:
+                log(f"crawl failed: {s['name']} ({r.error_message})")
+                continue
+            md = r.markdown
+            text = getattr(md, "raw_markdown", None) or str(md or "")
+            links = []
+            for link in (r.links or {}).get("internal", []):
+                href = link.get("href") or ""
+                title = (link.get("text") or "").strip()
+                # Article-ish links: long-ish anchor text, path with a slug.
+                if len(title) >= 25 and urllib.parse.urlparse(href).path.count("-") >= 3:
+                    links.append({"title": title[:200], "url": href})
+            seen = set()
+            links = [l for l in links if not (l["url"] in seen or seen.add(l["url"]))][:40]
+            results.append({
+                "name": s["name"],
+                "url": s["url"],
+                "beat": s.get("beat", "film"),
+                "text": text[:MAX_CHARS_PER_SOURCE],
+                "articles": links,
+            })
+            log(f"crawled {s['name']}: {len(text)} chars, {len(links)} article links")
+    return results
+
+
+# --------------------------------------------------------------------------
+# 3a. Writer: Claude Code CLI (Claude subscription)
+# --------------------------------------------------------------------------
+
+POST_SCHEMA = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": ["title", "meta_description", "intro", "trends", "closing", "keywords"],
+    "properties": {
+        "title": {"type": "string", "description": "SEO title, max ~65 chars"},
+        "meta_description": {"type": "string", "description": "Max ~155 chars"},
+        "intro": {"type": "string", "description": "Markdown, 1-2 short paragraphs"},
+        "trends": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 6,
+            "items": {
+                "type": "object",
+                "additionalProperties": False,
+                "required": ["gear", "beat", "heading", "body", "source_urls", "matches"],
+                "properties": {
+                    "gear": {"type": "string", "description": "Trending product or category name"},
+                    "beat": {"type": "string", "enum": ["film", "live"]},
+                    "heading": {"type": "string"},
+                    "body": {"type": "string", "description": "Markdown, 2-4 sentences: what it is and why it's trending"},
+                    "source_urls": {"type": "array", "items": {"type": "string"}},
+                    "matches": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 3,
+                        "items": {
+                            "type": "object",
+                            "additionalProperties": False,
+                            "required": ["inventory_id", "why"],
+                            "properties": {
+                                "inventory_id": {"type": "string"},
+                                "why": {"type": "string", "description": "One sentence on why it's a good rental alternative"},
+                            },
+                        },
+                    },
+                },
+            },
+        },
+        "closing": {"type": "string", "description": "Markdown, short call to action to rent from Rainscope in Vancouver"},
+        "keywords": {"type": "array", "items": {"type": "string"}},
+    },
+}
+
+PROMPT_TEMPLATE = """You write the weekly "Trending Gear" blog post for Rainscope, a film and
+live-production AV rental house in Vancouver, BC (rainscope.ca). The post
+exists for SEO and to send readers to our rentals page.
+
+This week's date: {date}
+
+TASK
+1. Read the news crawled this week (below). Pick {n_trends} pieces of film or
+   live-production / event AV gear (cameras, lenses, lighting, audio,
+   switchers, streaming, LED, projection, comms...) that are clearly getting
+   attention right now. Mix film and live gear when the news supports it.
+2. For each, choose 1-3 items from OUR RENTAL INVENTORY that a reader could
+   rent today as the same thing or a close alternative. Use only the exact
+   inventory ids listed. If nothing in inventory is a reasonable match, skip
+   that trend and pick another.
+3. Write the post: a specific, keyword-rich title (include a product name and
+   "rental" or "Vancouver" where natural), a meta description, a short intro,
+   one section per trend, and a short closing.
+
+RULES
+- Only state facts supported by the crawled text; no invented specs, prices,
+  or release dates. Hedge rumours as rumours.
+- source_urls must be URLs that appear in the crawled material.
+- Tone: knowledgeable working crew, concise, no hype, no emoji.
+- Don't repeat these recently covered topics unless there's real news: {recent}
+- Return only the JSON object matching the schema.
+
+OUR RENTAL INVENTORY (id | name | category | CAD/day)
+{inventory}
+
+CRAWLED NEWS
+{crawl}
+"""
+
+
+def inventory_lines(inventory: list[dict]) -> str:
+    return "\n".join(
+        f"{i['id']} | {i['name']} | {i['category']} | "
+        + (f"${i['price_per_day']:.0f}" if i["price_per_day"] is not None else "-")
+        for i in inventory
+    )
+
+
+def crawl_blocks(crawl: list[dict]) -> str:
+    blocks = []
+    for c in crawl:
+        arts = "\n".join(f"- {a['title']} <{a['url']}>" for a in c["articles"][:25])
+        blocks.append(
+            f"### {c['name']} ({c['beat']}) {c['url']}\nArticle links:\n{arts}\n\nPage text:\n{c['text']}"
+        )
+    return "\n\n".join(blocks)
+
+
+def build_prompt(crawl: list[dict], inventory: list[dict], recent: list[str], date: str) -> str:
+    return PROMPT_TEMPLATE.format(
+        date=date,
+        n_trends="4 to 5",
+        recent=", ".join(recent) or "(none)",
+        inventory=inventory_lines(inventory),
+        crawl=crawl_blocks(crawl),
+    )
+
+
+def write_with_claude_cli(prompt: str) -> dict:
+    claude = os.environ.get("CLAUDE_BIN") or shutil.which("claude")
+    if not claude:
+        raise RuntimeError("claude CLI not found on PATH (set CLAUDE_BIN)")
+    cmd = [
+        claude, "-p",
+        "--output-format", "json",
+        "--json-schema", json.dumps(POST_SCHEMA),
+        "--tools", "",
+        "--no-session-persistence",
+    ]
+    model = os.environ.get("RS_CLAUDE_MODEL")
+    if model:
+        cmd += ["--model", model]
+    env = dict(os.environ)
+    # Make sure an API key in the environment doesn't override the
+    # subscription login (that would bill the API instead).
+    env.pop("ANTHROPIC_API_KEY", None)
+    log("asking Claude (Claude Code CLI, subscription login) to write the post")
+    proc = subprocess.run(
+        cmd, input=prompt, capture_output=True, text=True,
+        timeout=CLAUDE_TIMEOUT_SECS, env=env, cwd=str(HERE),
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(f"claude exited {proc.returncode}: {proc.stderr[-2000:] or proc.stdout[-2000:]}")
+    envelope = json.loads(proc.stdout)
+    if envelope.get("is_error"):
+        raise RuntimeError(f"claude returned an error: {str(envelope.get('result'))[:2000]}")
+    data = envelope.get("structured_output")
+    if not data:
+        data = extract_json(envelope.get("result") or "")
+    return data
+
+
+REVISE_TEMPLATE = """You are revising this week's "Trending Gear" blog post for Rainscope, a film
+and live-production AV rental house in Vancouver, BC. The owner reviewed the
+draft and sent the feedback below. Apply it and return the complete revised
+post as a JSON object matching the schema.
+
+Same rules as before: only facts supported by the crawled news, inventory ids
+only from OUR RENTAL INVENTORY, source_urls only from the crawled material, no
+emoji. Treat the feedback as editing instructions for this post only.
+
+OWNER FEEDBACK
+{feedback}
+
+CURRENT DRAFT (JSON)
+{draft}
+
+OUR RENTAL INVENTORY (id | name | category | CAD/day)
+{inventory}
+
+CRAWLED NEWS
+{crawl}
+"""
+
+
+def build_revise_prompt(draft: dict, feedback: str, crawl: list[dict], inventory: list[dict]) -> str:
+    return REVISE_TEMPLATE.format(
+        feedback=feedback.strip()[:4000],
+        draft=json.dumps(draft, indent=1, ensure_ascii=False),
+        inventory=inventory_lines(inventory),
+        crawl=crawl_blocks(crawl),
+    )
+
+
+def extract_json(text: str) -> dict:
+    m = re.search(r"```(?:json)?\s*(\{.*\})\s*```", text, re.S)
+    if m:
+        text = m.group(1)
+    start, end = text.find("{"), text.rfind("}")
+    if start < 0 or end < 0:
+        raise ValueError("no JSON object in Claude output")
+    return json.loads(text[start : end + 1])
+
+
+# --------------------------------------------------------------------------
+# 3b. Writer: template fallback (no AI)
+# --------------------------------------------------------------------------
+
+BRANDS = [
+    "ARRI", "RED", "Sony", "Canon", "Blackmagic", "Panasonic", "Fujifilm", "Nikon", "DJI",
+    "Sigma", "Zeiss", "Cooke", "Angenieux", "Atlas", "Sirui", "Laowa", "Tokina",
+    "Aputure", "Amaran", "Nanlite", "Godox", "Astera", "Quasar", "Kino Flo", "Litepanels",
+    "Creamsource", "Prolycht", "Atomos", "SmallHD", "Teradek", "Hollyland", "Tilta",
+    "SmallRig", "Sennheiser", "Shure", "Rode", "Deity", "Zoom", "Sound Devices",
+    "Tascam", "Yamaha", "Allen & Heath", "Midas", "Behringer", "DiGiCo", "QSC",
+    "L-Acoustics", "d&b", "Meyer", "Roland", "Ross", "AJA", "Magewell", "vMix",
+    "PTZOptics", "BirdDog", "Barco", "Christie", "Epson", "Panasonic", "Absen",
+    "ROE", "Novastar", "Brompton", "Chauvet", "Elation", "Martin", "ETC", "Clear-Com",
+    "Riedel", "Matrox", "Elgato",
+]
+
+
+def write_with_template(crawl: list[dict], inventory: list[dict]) -> dict:
+    corpus_by_brand: Counter = Counter()
+    headline_for: dict[str, dict] = {}
+    beat_for: dict[str, str] = {}
+    for c in crawl:
+        for a in c["articles"]:
+            for b in BRANDS:
+                if re.search(rf"\b{re.escape(b)}\b", a["title"], re.I if len(b) > 3 else 0):
+                    corpus_by_brand[b] += 1
+                    headline_for.setdefault(b, a)
+                    beat_for.setdefault(b, c["beat"])
+    trends = []
+    for brand, _ in corpus_by_brand.most_common(12):
+        matches = [i for i in inventory if re.search(rf"\b{re.escape(brand)}\b", i["name"], re.I)]
+        if not matches:
+            continue
+        a = headline_for[brand]
+        trends.append({
+            "gear": brand,
+            "beat": beat_for.get(brand, "film"),
+            "heading": f"{brand} is in the headlines",
+            "body": f"{brand} has been one of the most-covered names in gear news this week, "
+                    f"including \"{a['title']}\".",
+            "source_urls": [a["url"]],
+            "matches": [{"inventory_id": m["id"], "why": f"{brand} gear you can rent from us today."}
+                        for m in matches[:3]],
+        })
+        if len(trends) >= 4:
+            break
+    if not trends:
+        raise RuntimeError("template writer found no trending brands that match inventory")
+    names = ", ".join(t["gear"] for t in trends)
+    return {
+        "title": f"Trending Film & Live AV Gear This Week: {names}",
+        "meta_description": f"The film and live-production gear getting attention this week ({names}) and what you can rent in Vancouver from Rainscope.",
+        "intro": "Here's what's getting attention in film and live-production gear news this week, "
+                 "and the gear in our Vancouver rental inventory that gets you there today.",
+        "trends": trends,
+        "closing": "Need any of it for a shoot or show? Build a quote on our [rentals page](/rentals/) "
+                   "or email rentals@rainscope.ca.",
+        "keywords": [t["gear"] + " rental Vancouver" for t in trends],
+    }
+
+
+# --------------------------------------------------------------------------
+# 4. Validate + render
+# --------------------------------------------------------------------------
+
+def strip_html(value):
+    """Remove any HTML from model-written text (it is shaped by crawled pages)."""
+    if isinstance(value, str):
+        value = re.sub(r"<[^>]*>", "", value)
+        return value.replace("<", "&lt;").replace(">", "&gt;")
+    if isinstance(value, list):
+        return [strip_html(v) for v in value]
+    if isinstance(value, dict):
+        return {k: strip_html(v) for k, v in value.items()}
+    return value
+
+
+def validate(post: dict, inventory: list[dict], crawl: list[dict]) -> dict:
+    post = strip_html(post)
+    by_id = {i["id"]: i for i in inventory}
+    known_urls = {a["url"] for c in crawl for a in c["articles"]} | {c["url"] for c in crawl}
+    known_text = "\n".join(c["text"] for c in crawl)
+
+    trends = []
+    for t in post.get("trends") or []:
+        matches = []
+        for m in t.get("matches") or []:
+            item = by_id.get(m.get("inventory_id"))
+            if item and all(x["id"] != item["id"] for x in matches):
+                matches.append({**item, "why": m.get("why", ""), "url": rental_url(item)})
+        if not matches:
+            log(f"dropping trend with no valid inventory match: {t.get('gear')}")
+            continue
+        urls = [u for u in t.get("source_urls") or [] if u in known_urls or u in known_text]
+        trends.append({
+            "gear": t.get("gear", ""),
+            "beat": t.get("beat", "film"),
+            "heading": t.get("heading") or t.get("gear", ""),
+            "body": t.get("body", ""),
+            "sources": urls[:3],
+            "matches": matches,
+        })
+    if len(trends) < 2:
+        raise RuntimeError(f"only {len(trends)} usable trends after validation")
+    post["trends"] = trends
+    post["title"] = (post.get("title") or "").strip()[:110]
+    post["meta_description"] = (post.get("meta_description") or "").strip()[:170]
+    return post
+
+
+def yaml_str(s: str) -> str:
+    return json.dumps(s, ensure_ascii=False)  # JSON strings are valid YAML scalars
+
+
+def render_markdown(post: dict, date: dt.date, writer: str) -> tuple[str, str]:
+    slug = slugify(post["title"])
+    if len(slug) > 70:
+        slug = slug[:70].rsplit("-", 1)[0]
+    slug = slug.strip("-") or "trending-gear"
+    slug = f"{slug}-{date:%Y-%m-%d}"
+    gear_items = []
+    for t in post["trends"]:
+        for m in t["matches"]:
+            gear_items.append({
+                "name": m["name"], "category": m["category"], "price": m["price_per_day"],
+                "image": m["image"], "url": m["url"], "trend": t["gear"],
+            })
+
+    fm = [
+        "---",
+        f"title: {yaml_str(post['title'])}",
+        f"description: {yaml_str(post['meta_description'])}",
+        f"date: {date.isoformat()}",
+        f"permalink: /blog/{slug}/",
+        f"writer: {writer}",
+        "keywords:",
+        *[f"  - {yaml_str(k)}" for k in (post.get("keywords") or [])[:10]],
+        "trends:",
+        *[f"  - {yaml_str(t['gear'])}" for t in post["trends"]],
+        f"gear: {json.dumps(gear_items, ensure_ascii=False)}",
+        "---",
+        "",
+    ]
+    body = [post["intro"].strip(), ""]
+    for t in post["trends"]:
+        body.append(f"## {t['heading'].strip()}")
+        body.append("")
+        body.append(t["body"].strip())
+        body.append("")
+        body.append("**Rent the closest match from Rainscope:**")
+        body.append("")
+        for m in t["matches"]:
+            price = f" (from ${m['price_per_day']:.0f}/day)" if m["price_per_day"] else ""
+            body.append(f"- [{m['name']}]({m['url']}){price}: {m['why'].strip()}")
+        if t["sources"]:
+            body.append("")
+            body.append(
+                "<small>Sources: "
+                + ", ".join(f"[{urllib.parse.urlparse(u).netloc.replace('www.', '')}]({u})" for u in t["sources"])
+                + "</small>"
+            )
+        body.append("")
+    body.append(post["closing"].strip())
+    body.append("")
+    return slug, "\n".join(fm + body)
+
+
+def recent_topics(limit: int = 4) -> list[str]:
+    topics = []
+    for p in sorted(POSTS_DIR.glob("*.md"), reverse=True)[:limit]:
+        in_trends = False
+        for line in p.read_text(encoding="utf-8").splitlines():
+            if line.startswith("trends:"):
+                in_trends = True
+                continue
+            if in_trends:
+                if line.startswith("  - "):
+                    try:
+                        topics.append(json.loads(line[4:]))
+                    except ValueError:
+                        topics.append(line[4:])
+                else:
+                    break
+    return topics
+
+
+# --------------------------------------------------------------------------
+# main
+# --------------------------------------------------------------------------
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--writer", choices=["auto", "claude", "template"], default=os.environ.get("RS_WRITER", "auto"))
+    ap.add_argument("--dry-run", action="store_true", help="print the post, don't write it")
+    ap.add_argument("--date", help="post date YYYY-MM-DD (default today)")
+    ap.add_argument("--inventory-file", help="use a saved /api/catalog JSON instead of fetching")
+    ap.add_argument("--crawl-cache", help="read crawl results from this JSON if it exists, else crawl and save to it")
+    ap.add_argument("--force", action="store_true", help="write even if a post already exists for this date")
+    ap.add_argument("--state-dir", default=str(HERE / "state"),
+                    help="where the draft, crawl and inventory are saved for --revise")
+    ap.add_argument("--revise", metavar="FEEDBACK",
+                    help="revise the last generated post using this feedback (uses --state-dir)")
+    args = ap.parse_args()
+    state = Path(args.state_dir)
+
+    if args.revise:
+        return revise(state, args.revise, args.dry_run)
+
+    date = dt.date.fromisoformat(args.date) if args.date else dt.date.today()
+    POSTS_DIR.mkdir(parents=True, exist_ok=True)
+    if not args.force and not args.dry_run and list(POSTS_DIR.glob(f"{date:%Y-%m-%d}-*.md")):
+        log(f"a post for {date} already exists; nothing to do (use --force)")
+        return 0
+
+    catalog = json.loads(Path(args.inventory_file).read_text()) if args.inventory_file else fetch_catalog()
+    inventory = rental_items(catalog)
+    log(f"rental inventory: {len(inventory)} items")
+    if not inventory:
+        raise SystemExit("no rental inventory loaded; aborting")
+
+    sources = [s for s in json.loads((HERE / "sources.json").read_text())["sources"] if s.get("enabled", True)]
+    cache = Path(args.crawl_cache) if args.crawl_cache else None
+    if cache and cache.exists():
+        crawl = json.loads(cache.read_text())
+    else:
+        crawl = asyncio.run(crawl_sources(sources))
+        if cache:
+            cache.write_text(json.dumps(crawl, indent=1))
+    if len(crawl) < 2:
+        raise SystemExit(f"only {len(crawl)} sources crawled successfully; aborting")
+
+    post, raw, writer = None, None, args.writer
+    if args.writer in ("auto", "claude"):
+        try:
+            prompt = build_prompt(crawl, inventory, recent_topics(), date.isoformat())
+            raw = strip_html(write_with_claude_cli(prompt))
+            post = validate(raw, inventory, crawl)
+            writer = "claude"
+        except Exception as e:  # noqa: BLE001
+            if args.writer == "claude":
+                raise
+            log(f"Claude writer failed, falling back to template: {e}")
+    if post is None:
+        raw = write_with_template(crawl, inventory)
+        post = validate(raw, inventory, crawl)
+        writer = "template"
+
+    slug, md = render_markdown(post, date, writer)
+    if args.dry_run:
+        print(md)
+        return 0
+    out = POSTS_DIR / f"{date:%Y-%m-%d}-{slug.removesuffix('-' + date.isoformat())}.md"
+    out.write_text(md, encoding="utf-8")
+    save_state(state, catalog=catalog, crawl=crawl, raw=raw,
+               meta={"date": date.isoformat(), "path": str(out.relative_to(REPO)), "writer": writer})
+    log(f"wrote {out.relative_to(REPO)} (writer={writer})")
+    print(out)
+    return 0
+
+
+def save_state(state: Path, catalog=None, crawl=None, raw=None, meta=None) -> None:
+    state.mkdir(parents=True, exist_ok=True)
+    for name, value in (("catalog", catalog), ("crawl", crawl), ("draft", raw), ("meta", meta)):
+        if value is not None:
+            (state / f"{name}.json").write_text(json.dumps(value, indent=1, ensure_ascii=False))
+
+
+def revise(state: Path, feedback: str, dry_run: bool) -> int:
+    meta = json.loads((state / "meta.json").read_text())
+    draft = json.loads((state / "draft.json").read_text())
+    crawl = json.loads((state / "crawl.json").read_text())
+    inventory = rental_items(json.loads((state / "catalog.json").read_text()))
+    date = dt.date.fromisoformat(meta["date"])
+
+    raw = strip_html(write_with_claude_cli(build_revise_prompt(draft, feedback, crawl, inventory)))
+    post = validate(raw, inventory, crawl)
+    _, md = render_markdown(post, date, "claude")
+    if dry_run:
+        print(md)
+        return 0
+    out = REPO / meta["path"]
+    out.write_text(md, encoding="utf-8")
+    meta["revisions"] = meta.get("revisions", 0) + 1
+    save_state(state, raw=raw, meta=meta)
+    log(f"revised {meta['path']} (revision {meta['revisions']})")
+    print(out)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
