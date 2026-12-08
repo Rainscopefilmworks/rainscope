@@ -159,8 +159,15 @@ def post_preview(p: dict, note: str, reply_to: str | None = None) -> str:
         "description": (str(fm.get("description", "")) + "\n\n**Rental picks**\n" + picks)[:4000],
         "footer": {"text": f"Draft for {p['date']} · branch {p['branch']} · revision {p.get('revision', 0)}"},
     }
+    src = p.get("sources") or {}
+    src_line = ""
+    if src.get("total"):
+        src_line = f"Sources: {src['ok']}/{src['total']} crawled well"
+        if src.get("weak"):
+            src_line += f" (weak: {', '.join(src['weak'])})"
+        src_line += "\n"
     content = (
-        f"{note}\nPreview (ready ~2 min after this message): {url}\n"
+        f"{note}\nPreview (ready ~2 min after this message): {url}\n{src_line}"
         "Reply to this message with **approve** to publish, **skip** to drop it, "
         "or tell me what to change."
     )
@@ -181,7 +188,8 @@ def announce() -> int:
             git("push", "origin", "--delete", old["branch"], check=False)
             git("branch", "-D", old["branch"], check=False)
             send(f"Last week's draft ({old['branch']}) was never approved, so I've dropped it.")
-        p = {"date": meta["date"], "branch": branch, "post_path": meta["path"], "revision": 0}
+        p = {"date": meta["date"], "branch": branch, "post_path": meta["path"], "revision": 0,
+             "sources": meta.get("sources")}
         post_preview(p, f"📝 New weekly gear blog draft for {meta['date']}.")
         save_pending(p)
     log(f"announced {branch}")
