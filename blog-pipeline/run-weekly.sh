@@ -5,8 +5,9 @@
 #   3. Commit and push it, which makes Cloudflare Pages rebuild rainscope.ca
 #
 # Settings (optional) go in blog-pipeline/.env, for example:
-#   PUBLISH_MODE=main     # main = publish straight to the site (default)
-#                         # branch = push a gear-blog/<date> branch for review instead
+#   PUBLISH_MODE=discord  # discord = push a draft branch and ask for approval in Discord
+#                         # main = publish straight to the site
+#                         # branch = push a gear-blog/<date> branch, no Discord
 #   RS_CLAUDE_MODEL=opus  # model alias passed to `claude --model`
 #   RS_WRITER=auto        # auto | claude | template
 set -euo pipefail
@@ -18,7 +19,7 @@ export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:$PA
 if [ -f "$HERE/.env" ]; then
   set -a; . "$HERE/.env"; set +a
 fi
-PUBLISH_MODE="${PUBLISH_MODE:-main}"
+PUBLISH_MODE="${PUBLISH_MODE:-discord}"
 LOG_DIR="$HERE/logs"
 mkdir -p "$LOG_DIR"
 exec >>"$LOG_DIR/gear-blog.log" 2>&1
@@ -38,12 +39,15 @@ if [ -z "$POST" ] || [ ! -f "$POST" ]; then
   echo "No new post written."; exit 0
 fi
 
-if [ "$PUBLISH_MODE" = "branch" ]; then
+if [ "$PUBLISH_MODE" = "branch" ] || [ "$PUBLISH_MODE" = "discord" ]; then
   BRANCH="gear-blog/$DATE"
   git checkout -B "$BRANCH"
   git add "$POST"
-  git commit -m "Gear blog: trending gear for $DATE"
+  git commit -m "Gear blog draft: trending gear for $DATE"
   git push -u origin "$BRANCH"
+  if [ "$PUBLISH_MODE" = "discord" ]; then
+    "$HERE/.venv/bin/python" "$HERE/review.py" announce || { git checkout main; exit 1; }
+  fi
   git checkout main
   echo "Pushed $BRANCH for review."
 else

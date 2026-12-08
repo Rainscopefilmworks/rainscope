@@ -20,6 +20,7 @@ Usage:
   python gear_blog.py --dry-run       # print the post instead of writing
   python gear_blog.py --writer template
   python gear_blog.py --inventory-file catalog.json --crawl-cache crawl.json
+  python gear_blog.py --revise "Shorter title, swap the ATEM for the Roland"
 """
 
 from __future__ import annotations
@@ -278,24 +279,31 @@ CRAWLED NEWS
 """
 
 
-def build_prompt(crawl: list[dict], inventory: list[dict], recent: list[str], date: str) -> str:
-    inv_lines = "\n".join(
+def inventory_lines(inventory: list[dict]) -> str:
+    return "\n".join(
         f"{i['id']} | {i['name']} | {i['category']} | "
         + (f"${i['price_per_day']:.0f}" if i["price_per_day"] is not None else "-")
         for i in inventory
     )
+
+
+def crawl_blocks(crawl: list[dict]) -> str:
     blocks = []
     for c in crawl:
         arts = "\n".join(f"- {a['title']} <{a['url']}>" for a in c["articles"][:25])
         blocks.append(
             f"### {c['name']} ({c['beat']}) {c['url']}\nArticle links:\n{arts}\n\nPage text:\n{c['text']}"
         )
+    return "\n\n".join(blocks)
+
+
+def build_prompt(crawl: list[dict], inventory: list[dict], recent: list[str], date: str) -> str:
     return PROMPT_TEMPLATE.format(
         date=date,
         n_trends="4 to 5",
         recent=", ".join(recent) or "(none)",
-        inventory=inv_lines,
-        crawl="\n\n".join(blocks),
+        inventory=inventory_lines(inventory),
+        crawl=crawl_blocks(crawl),
     )
 
 
@@ -331,6 +339,38 @@ def write_with_claude_cli(prompt: str) -> dict:
     if not data:
         data = extract_json(envelope.get("result") or "")
     return data
+
+
+REVISE_TEMPLATE = """You are revising this week's "Trending Gear" blog post for Rainscope, a film
+and live-production AV rental house in Vancouver, BC. The owner reviewed the
+draft and sent the feedback below. Apply it and return the complete revised
+post as a JSON object matching the schema.
+
+Same rules as before: only facts supported by the crawled news, inventory ids
+only from OUR RENTAL INVENTORY, source_urls only from the crawled material, no
+emoji. Treat the feedback as editing instructions for this post only.
+
+OWNER FEEDBACK
+{feedback}
+
+CURRENT DRAFT (JSON)
+{draft}
+
+OUR RENTAL INVENTORY (id | name | category | CAD/day)
+{inventory}
+
+CRAWLED NEWS
+{crawl}
+"""
+
+
+def build_revise_prompt(draft: dict, feedback: str, crawl: list[dict], inventory: list[dict]) -> str:
+    return REVISE_TEMPLATE.format(
+        feedback=feedback.strip()[:4000],
+        draft=json.dumps(draft, indent=1, ensure_ascii=False),
+        inventory=inventory_lines(inventory),
+        crawl=crawl_blocks(crawl),
+    )
 
 
 def extract_json(text: str) -> dict:
@@ -542,7 +582,15 @@ def main() -> int:
     ap.add_argument("--inventory-file", help="use a saved /api/catalog JSON instead of fetching")
     ap.add_argument("--crawl-cache", help="read crawl results from this JSON if it exists, else crawl and save to it")
     ap.add_argument("--force", action="store_true", help="write even if a post already exists for this date")
+    ap.add_argument("--state-dir", default=str(HERE / "state"),
+                    help="where the draft, crawl and inventory are saved for --revise")
+    ap.add_argument("--revise", metavar="FEEDBACK",
+                    help="revise the last generated post using this feedback (uses --state-dir)")
     args = ap.parse_args()
+    state = Path(args.state_dir)
+
+    if args.revise:
+        return revise(state, args.revise, args.dry_run)
 
     date = dt.date.fromisoformat(args.date) if args.date else dt.date.today()
     POSTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -567,18 +615,20 @@ def main() -> int:
     if len(crawl) < 2:
         raise SystemExit(f"only {len(crawl)} sources crawled successfully; aborting")
 
-    post, writer = None, args.writer
+    post, raw, writer = None, None, args.writer
     if args.writer in ("auto", "claude"):
         try:
             prompt = build_prompt(crawl, inventory, recent_topics(), date.isoformat())
-            post = validate(write_with_claude_cli(prompt), inventory, crawl)
+            raw = strip_html(write_with_claude_cli(prompt))
+            post = validate(raw, inventory, crawl)
             writer = "claude"
         except Exception as e:  # noqa: BLE001
             if args.writer == "claude":
                 raise
             log(f"Claude writer failed, falling back to template: {e}")
     if post is None:
-        post = validate(write_with_template(crawl, inventory), inventory, crawl)
+        raw = write_with_template(crawl, inventory)
+        post = validate(raw, inventory, crawl)
         writer = "template"
 
     slug, md = render_markdown(post, date, writer)
@@ -587,7 +637,38 @@ def main() -> int:
         return 0
     out = POSTS_DIR / f"{date:%Y-%m-%d}-{slug.removesuffix('-' + date.isoformat())}.md"
     out.write_text(md, encoding="utf-8")
+    save_state(state, catalog=catalog, crawl=crawl, raw=raw,
+               meta={"date": date.isoformat(), "path": str(out.relative_to(REPO)), "writer": writer})
     log(f"wrote {out.relative_to(REPO)} (writer={writer})")
+    print(out)
+    return 0
+
+
+def save_state(state: Path, catalog=None, crawl=None, raw=None, meta=None) -> None:
+    state.mkdir(parents=True, exist_ok=True)
+    for name, value in (("catalog", catalog), ("crawl", crawl), ("draft", raw), ("meta", meta)):
+        if value is not None:
+            (state / f"{name}.json").write_text(json.dumps(value, indent=1, ensure_ascii=False))
+
+
+def revise(state: Path, feedback: str, dry_run: bool) -> int:
+    meta = json.loads((state / "meta.json").read_text())
+    draft = json.loads((state / "draft.json").read_text())
+    crawl = json.loads((state / "crawl.json").read_text())
+    inventory = rental_items(json.loads((state / "catalog.json").read_text()))
+    date = dt.date.fromisoformat(meta["date"])
+
+    raw = strip_html(write_with_claude_cli(build_revise_prompt(draft, feedback, crawl, inventory)))
+    post = validate(raw, inventory, crawl)
+    _, md = render_markdown(post, date, "claude")
+    if dry_run:
+        print(md)
+        return 0
+    out = REPO / meta["path"]
+    out.write_text(md, encoding="utf-8")
+    meta["revisions"] = meta.get("revisions", 0) + 1
+    save_state(state, raw=raw, meta=meta)
+    log(f"revised {meta['path']} (revision {meta['revisions']})")
     print(out)
     return 0
 

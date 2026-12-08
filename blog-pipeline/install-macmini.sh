@@ -22,12 +22,20 @@ python3 -m venv "$HERE/.venv"
 "$HERE/.venv/bin/pip" install -r "$HERE/requirements.txt"
 "$HERE/.venv/bin/crawl4ai-setup"
 
-echo "==> launchd job (Mondays 7:00 AM)"
+echo "==> launchd jobs (weekly post Mondays 7:00 AM, Discord review check every 5 min)"
 mkdir -p "$HERE/logs" "$HOME/Library/LaunchAgents"
-PLIST="$HOME/Library/LaunchAgents/ca.rainscope.gearblog.plist"
-sed "s#__REPO__#$REPO#g" "$HERE/launchd/ca.rainscope.gearblog.plist" > "$PLIST"
-launchctl bootout "gui/$(id -u)" "$PLIST" 2>/dev/null || true
-launchctl bootstrap "gui/$(id -u)" "$PLIST"
+for JOB in ca.rainscope.gearblog ca.rainscope.gearblog-review; do
+  PLIST="$HOME/Library/LaunchAgents/$JOB.plist"
+  sed "s#__REPO__#$REPO#g" "$HERE/launchd/$JOB.plist" > "$PLIST"
+  launchctl bootout "gui/$(id -u)" "$PLIST" 2>/dev/null || true
+  launchctl bootstrap "gui/$(id -u)" "$PLIST"
+done
+
+if [ ! -f "$HERE/.env" ]; then
+  cp "$HERE/env.example" "$HERE/.env"
+  chmod 600 "$HERE/.env"
+  echo "Created $HERE/.env: add DISCORD_BOT_TOKEN, DISCORD_CHANNEL_ID and DISCORD_REVIEWER_IDS."
+fi
 
 echo
 echo "Installed. Test a run without publishing:"
