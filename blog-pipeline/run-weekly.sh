@@ -26,6 +26,9 @@ exec >>"$LOG_DIR/gear-blog.log" 2>&1
 echo "===== $(date) ====="
 
 cd "$REPO"
+# A fresh server has no git identity, and the commit below would fail (exit 128).
+git config user.email >/dev/null || git config user.email "gear-blog@rainscope.ca"
+git config user.name >/dev/null || git config user.name "Rainscope Gear Blog"
 if [ -n "$(git status --porcelain -- blog/posts)" ]; then
   echo "blog/posts has uncommitted changes; refusing to run."; exit 1
 fi
@@ -38,6 +41,20 @@ POST="$("$HERE/.venv/bin/python" "$HERE/gear_blog.py" --date "$DATE")"
 if [ -z "$POST" ] || [ ! -f "$POST" ]; then
   echo "No new post written."; exit 0
 fi
+
+# If a later step fails, undo only what this run created: unstage this week's
+# draft, move it out of blog/posts (kept in state/ for inspection) and return
+# to main, so next week starts clean. Nothing else in the tree is touched.
+cleanup_failed_run() {
+  rc=$?
+  [ $rc -eq 0 ] && return
+  echo "Failed (exit $rc); cleaning up this run's draft."
+  git reset -q -- "$POST" 2>/dev/null || true
+  mkdir -p "$HERE/state"
+  [ -f "$POST" ] && mv "$POST" "$HERE/state/failed-$(basename "$POST")"
+  git checkout -q main 2>/dev/null || true
+}
+trap cleanup_failed_run EXIT
 
 if [ "$PUBLISH_MODE" = "branch" ] || [ "$PUBLISH_MODE" = "discord" ]; then
   BRANCH="gear-blog/$DATE"

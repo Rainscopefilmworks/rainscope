@@ -151,6 +151,64 @@ def rental_url(item: dict) -> str:
 # 2. Crawl
 # --------------------------------------------------------------------------
 
+MIN_TEXT_CHARS = int(os.environ.get("RS_MIN_TEXT_CHARS", "1500"))
+MD_LINK = re.compile(r"\[([^\[\]]{25,200})\]\((https?://[^)\s]+)\)")
+
+
+def same_site(url: str, base: str) -> bool:
+    host = lambda u: urllib.parse.urlparse(u).netloc.lower().removeprefix("www.")
+    return host(url) == host(base)
+
+
+def looks_like_article(url: str) -> bool:
+    path = urllib.parse.urlparse(url).path.rstrip("/")
+    last = path.rsplit("/", 1)[-1]
+    # A slug with several words, or a dated path; not tag/category/author pages.
+    if re.search(r"/(tag|tags|category|categories|author|page|topics?)/", path + "/"):
+        return False
+    return last.count("-") >= 3 or bool(re.search(r"/20\d\d/\d\d/", path))
+
+
+def article_links(base: str, text: str, raw_links: list[dict]) -> list[dict]:
+    """Article links from the page's markdown and crawl4AI's link list, same site only."""
+    found = [{"title": t, "url": u} for t, u in MD_LINK.findall(text)]
+    found += [{"title": l.get("text") or l.get("title") or "", "url": l.get("href") or ""} for l in raw_links]
+    out, seen = [], set()
+    for l in found:
+        title = re.sub(r"\s+", " ", re.sub(r"[*_#`!]", "", l["title"])).strip()
+        url = l["url"].split("#")[0]
+        if len(title) < 25 or url in seen or not same_site(url, base) or not looks_like_article(url):
+            continue
+        seen.add(url)
+        out.append({"title": title[:200], "url": url})
+    return out[:40]
+
+
+def fetch_feed(url: str, limit: int = 25) -> list[dict]:
+    """Read a site's published RSS/Atom feed (the syndication channel sites offer for this)."""
+    import xml.etree.ElementTree as ET
+
+    req = urllib.request.Request(url, headers={"User-Agent": "rainscope-gear-blog/1.0 (+https://rainscope.ca)"})
+    with urllib.request.urlopen(req, timeout=30) as res:
+        root = ET.fromstring(res.read())
+    items = []
+    for el in root.iter():
+        if el.tag.rsplit("}", 1)[-1] not in ("item", "entry"):
+            continue
+        kids = {c.tag.rsplit("}", 1)[-1]: c for c in el}
+        link_el = kids.get("link")
+        link = ((link_el.get("href") or link_el.text) if link_el is not None else "") or ""
+        title = (kids["title"].text if "title" in kids else "") or ""
+        desc_el = kids.get("description") or kids.get("summary")
+        desc = re.sub(r"<[^>]+>", " ", (desc_el.text if desc_el is not None else "") or "")
+        if title.strip() and link.strip():
+            items.append({"title": title.strip()[:200], "url": link.strip(),
+                          "summary": re.sub(r"\s+", " ", desc).strip()[:300]})
+        if len(items) >= limit:
+            break
+    return items
+
+
 async def crawl_sources(sources: list[dict]) -> list[dict]:
     from crawl4ai import AsyncWebCrawler, BrowserConfig, CacheMode, CrawlerRunConfig
 
@@ -162,38 +220,55 @@ async def crawl_sources(sources: list[dict]) -> list[dict]:
         remove_consent_popups=True,
         page_timeout=60000,
         word_count_threshold=4,
-        exclude_external_links=True,
         exclude_social_media_links=True,
+        check_robots_txt=True,  # skip pages a site asks crawlers not to fetch
     )
+
     results = []
     async with AsyncWebCrawler(config=browser_cfg) as crawler:
         crawled = await crawler.arun_many([s["url"] for s in sources], config=run_cfg)
         by_url = {r.url: r for r in crawled}
         for s, r in zip(sources, crawled):
             r = by_url.get(s["url"], r)
-            if not r.success:
+            text, raw_links = "", []
+            if r.success:
+                md = r.markdown
+                text = getattr(md, "raw_markdown", None) or str(md or "")
+                raw_links = (r.links or {}).get("internal", [])
+            else:
                 log(f"crawl failed: {s['name']} ({r.error_message})")
-                continue
-            md = r.markdown
-            text = getattr(md, "raw_markdown", None) or str(md or "")
-            links = []
-            for link in (r.links or {}).get("internal", []):
-                href = link.get("href") or ""
-                title = (link.get("text") or "").strip()
-                # Article-ish links: long-ish anchor text, path with a slug.
-                if len(title) >= 25 and urllib.parse.urlparse(href).path.count("-") >= 3:
-                    links.append({"title": title[:200], "url": href})
-            seen = set()
-            links = [l for l in links if not (l["url"] in seen or seen.add(l["url"]))][:40]
+            links = article_links(s["url"], text, raw_links)
+
+            used_feed = False
+            if s.get("feed"):
+                try:
+                    feed = fetch_feed(s["feed"])
+                    known = {l["url"] for l in links}
+                    links += [{"title": f["title"], "url": f["url"]} for f in feed if f["url"] not in known]
+                    text += "\n\nRecent headlines (RSS):\n" + "\n".join(
+                        f"- [{f['title']}]({f['url']}) {f['summary']}" for f in feed)
+                    used_feed = bool(feed)
+                except Exception as e:  # noqa: BLE001
+                    log(f"{s['name']}: feed failed ({e})")
+
+            status = "ok" if len(text) >= MIN_TEXT_CHARS and links else ("weak" if text.strip() else "failed")
             results.append({
                 "name": s["name"],
                 "url": s["url"],
                 "beat": s.get("beat", "film"),
                 "text": text[:MAX_CHARS_PER_SOURCE],
-                "articles": links,
+                "articles": links[:40],
+                "chars": len(text),
+                "status": status,
+                "feed": used_feed,
             })
-            log(f"crawled {s['name']}: {len(text)} chars, {len(links)} article links")
+            log(f"crawled {s['name']}: {len(text)} chars, {len(links)} article links [{status}]")
     return results
+
+
+def source_report(crawl: list[dict]) -> dict:
+    weak = [c["name"] for c in crawl if c.get("status") != "ok"]
+    return {"ok": len(crawl) - len(weak), "total": len(crawl), "weak": weak}
 
 
 # --------------------------------------------------------------------------
@@ -612,6 +687,9 @@ def main() -> int:
         crawl = asyncio.run(crawl_sources(sources))
         if cache:
             cache.write_text(json.dumps(crawl, indent=1))
+    report = source_report(crawl)
+    log(f"sources: {report['ok']}/{report['total']} ok; weak: {', '.join(report['weak']) or 'none'}")
+    crawl = [c for c in crawl if c["text"].strip()]
     if len(crawl) < 2:
         raise SystemExit(f"only {len(crawl)} sources crawled successfully; aborting")
 
@@ -638,7 +716,8 @@ def main() -> int:
     out = POSTS_DIR / f"{date:%Y-%m-%d}-{slug.removesuffix('-' + date.isoformat())}.md"
     out.write_text(md, encoding="utf-8")
     save_state(state, catalog=catalog, crawl=crawl, raw=raw,
-               meta={"date": date.isoformat(), "path": str(out.relative_to(REPO)), "writer": writer})
+               meta={"date": date.isoformat(), "path": str(out.relative_to(REPO)), "writer": writer,
+                     "sources": report})
     log(f"wrote {out.relative_to(REPO)} (writer={writer})")
     print(out)
     return 0
