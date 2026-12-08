@@ -15,7 +15,7 @@ echo "==> System packages"
 if command -v pacman >/dev/null; then
   # Python, git, and the libraries Playwright's Chromium needs on Arch.
   sudo pacman -S --needed --noconfirm python git nss at-spi2-core libcups libdrm \
-    libxkbcommon libxcomposite libxdamage libxrandr mesa pango cairo alsa-lib
+    libxkbcommon libxcomposite libxdamage libxrandr mesa pango cairo alsa-lib gtk3
 elif command -v apt-get >/dev/null; then
   sudo apt-get update
   sudo apt-get install -y python3 python3-venv python3-pip git curl
