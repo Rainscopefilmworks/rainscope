@@ -1,0 +1,68 @@
+---
+nav: blog
+theme: rentals
+permalink: /blog/
+---
+{% set base = page.url | basePath %}
+{% set posts = collections.posts | reverse %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  {% set pageTitle = "Trending Film & Live AV Gear | Rainscope Gear Blog, Vancouver" %}
+  {% set pageDescription = "Weekly roundup of the film and live-production AV gear everyone is talking about, and the cameras, lenses, lighting, audio and switching you can rent today from Rainscope in Vancouver." %}
+  {% set schemaJson %}
+{
+  "@context": "https://schema.org",
+  "@type": "Blog",
+  "name": "Rainscope Gear Blog",
+  "url": "{{ siteSettings.domain }}/blog/",
+  "description": {{ pageDescription | dump | safe }},
+  "publisher": { "@type": "Organization", "name": "Rainscope", "url": "{{ siteSettings.domain }}" },
+  "blogPost": [
+    {% for p in posts %}
+    { "@type": "BlogPosting", "headline": {{ p.data.title | dump | safe }}, "url": "{{ siteSettings.domain }}{{ p.url }}", "datePublished": "{{ p.date.toISOString() }}" }{% if not loop.last %},{% endif %}
+    {% endfor %}
+  ]
+}
+  {% endset %}
+  {% include "seo-head.njk" %}
+  <link rel="stylesheet" href="{{ base }}css/style.css?v={{ buildVersion }}">
+  <link rel="stylesheet" href="{{ base }}css/cinematic.css?v={{ buildVersion }}">
+  {% include "blog-styles.njk" %}
+</head>
+<body class="theme-rentals hero-cinematic">
+  {% include "header.njk" %}
+
+  <main class="site-content commerce-atmosphere">
+    <section class="commerce-hero" aria-labelledby="blog-hero-title">
+      <div class="commerce-hero-inner">
+        <h1 class="section-title" id="blog-hero-title">
+          <span>Updated weekly</span>
+          Trending Gear
+        </h1>
+        <p class="commerce-hero-lead">The film and live-production gear getting talked about this week, and what you can rent from us in Vancouver to get the same look or sound today.</p>
+        <p class="commerce-hero-crosslink">Ready to book? Go straight to <a href="{{ base }}rentals/">Rentals</a>.</p>
+      </div>
+    </section>
+
+    <section class="container">
+      <div class="content-narrow blog-list">
+        {% for p in posts %}
+        <a class="blog-list-item glass-panel" href="{{ p.url }}">
+          <time class="blog-list-date font-tech" datetime="{{ p.date | isoDate }}">{{ p.date | readableDate }}</time>
+          <h2>{{ p.data.title }}</h2>
+          <p>{{ p.data.description }}</p>
+        </a>
+        {% else %}
+        <p style="text-align:center; color: var(--color-text-secondary);">The first weekly roundup is on its way. In the meantime, <a href="{{ base }}rentals/" style="color: var(--color-accent);">browse our rentals</a>.</p>
+        {% endfor %}
+      </div>
+    </section>
+  </main>
+
+  {% include "footer.njk" %}
+  <script src="{{ base }}js/main.js?v={{ buildVersion }}"></script>
+</body>
+</html>

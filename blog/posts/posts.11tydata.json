@@ -1,0 +1,7 @@
+{
+  "layout": "blog-post.njk",
+  "tags": ["posts"],
+  "nav": "blog",
+  "theme": "rentals",
+  "templateEngineOverride": "md"
+}

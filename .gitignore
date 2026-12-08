@@ -7,3 +7,7 @@ studio/.env
 studio/.sanity/
 .design/*/screenshots/
 .playwright-mcp/
+blog-pipeline/.venv/
+blog-pipeline/logs/
+blog-pipeline/.env
+blog-pipeline/__pycache__/

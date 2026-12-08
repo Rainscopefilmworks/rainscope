@@ -49,6 +49,12 @@ module.exports = function (eleventyConfig) {
     return `${base}${url}`;
   });
 
+  eleventyConfig.addFilter("isoDate", (d) => new Date(d).toISOString().slice(0, 10));
+
+  eleventyConfig.addFilter("readableDate", (d) =>
+    new Date(d).toLocaleDateString("en-CA", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })
+  );
+
   eleventyConfig.addFilter("json", (value) => JSON.stringify(value ?? null));
 
   eleventyConfig.addFilter("withTag", (items, tag) => {
