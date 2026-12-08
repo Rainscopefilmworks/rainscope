@@ -55,6 +55,14 @@ module.exports = function (eleventyConfig) {
     new Date(d).toLocaleDateString("en-CA", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })
   );
 
+  // JSON for <script type="application/ld+json">: escape <, >, & so text can't close the script tag.
+  eleventyConfig.addFilter("jsonld", (value) =>
+    JSON.stringify(value ?? null)
+      .replace(/</g, "\\u003c")
+      .replace(/>/g, "\\u003e")
+      .replace(/&/g, "\\u0026")
+  );
+
   eleventyConfig.addFilter("json", (value) => JSON.stringify(value ?? null));
 
   eleventyConfig.addFilter("withTag", (items, tag) => {

@@ -15,14 +15,14 @@
   "@graph": [
     {
       "@type": "BlogPosting",
-      "headline": {{ title | dump | safe }},
-      "description": {{ description | dump | safe }},
+      "headline": {{ title | jsonld | safe }},
+      "description": {{ description | jsonld | safe }},
       "datePublished": "{{ page.date.toISOString() }}",
       "dateModified": "{{ page.date.toISOString() }}",
       "url": "{{ siteSettings.domain }}{{ page.url }}",
       "mainEntityOfPage": "{{ siteSettings.domain }}{{ page.url }}",
-      {% if keywords %}"keywords": {{ keywords | join(", ") | dump | safe }},{% endif %}
-      {% if gear and gear[0] and gear[0].image %}"image": {{ gear[0].image | dump | safe }},{% endif %}
+      {% if keywords %}"keywords": {{ keywords | join(", ") | jsonld | safe }},{% endif %}
+      {% if gear and gear[0] and gear[0].image %}"image": {{ gear[0].image | jsonld | safe }},{% endif %}
       "author": { "@type": "Organization", "name": "Rainscope", "url": "{{ siteSettings.domain }}" },
       "publisher": {
         "@type": "Organization",
@@ -39,7 +39,7 @@
           "@type": "ListItem",
           "position": {{ loop.index }},
           "url": "{{ siteSettings.domain }}{{ g.url }}",
-          "name": {{ g.name | dump | safe }}
+          "name": {{ g.name | jsonld | safe }}
         }{% if not loop.last %},{% endif %}
         {% endfor %}
       ]
@@ -49,7 +49,7 @@
       "itemListElement": [
         { "@type": "ListItem", "position": 1, "name": "Rainscope", "item": "{{ siteSettings.domain }}/" },
         { "@type": "ListItem", "position": 2, "name": "Gear Blog", "item": "{{ siteSettings.domain }}/blog/" },
-        { "@type": "ListItem", "position": 3, "name": {{ title | dump | safe }}, "item": "{{ siteSettings.domain }}{{ page.url }}" }
+        { "@type": "ListItem", "position": 3, "name": {{ title | jsonld | safe }}, "item": "{{ siteSettings.domain }}{{ page.url }}" }
       ]
     }
   ]

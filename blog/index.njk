@@ -18,11 +18,11 @@ permalink: /blog/
   "@type": "Blog",
   "name": "Rainscope Gear Blog",
   "url": "{{ siteSettings.domain }}/blog/",
-  "description": {{ pageDescription | dump | safe }},
+  "description": {{ pageDescription | jsonld | safe }},
   "publisher": { "@type": "Organization", "name": "Rainscope", "url": "{{ siteSettings.domain }}" },
   "blogPost": [
     {% for p in posts %}
-    { "@type": "BlogPosting", "headline": {{ p.data.title | dump | safe }}, "url": "{{ siteSettings.domain }}{{ p.url }}", "datePublished": "{{ p.date.toISOString() }}" }{% if not loop.last %},{% endif %}
+    { "@type": "BlogPosting", "headline": {{ p.data.title | jsonld | safe }}, "url": "{{ siteSettings.domain }}{{ p.url }}", "datePublished": "{{ p.date.toISOString() }}" }{% if not loop.last %},{% endif %}
     {% endfor %}
   ]
 }

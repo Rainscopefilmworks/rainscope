@@ -409,7 +409,20 @@ def write_with_template(crawl: list[dict], inventory: list[dict]) -> dict:
 # 4. Validate + render
 # --------------------------------------------------------------------------
 
+def strip_html(value):
+    """Remove any HTML from model-written text (it is shaped by crawled pages)."""
+    if isinstance(value, str):
+        value = re.sub(r"<[^>]*>", "", value)
+        return value.replace("<", "&lt;").replace(">", "&gt;")
+    if isinstance(value, list):
+        return [strip_html(v) for v in value]
+    if isinstance(value, dict):
+        return {k: strip_html(v) for k, v in value.items()}
+    return value
+
+
 def validate(post: dict, inventory: list[dict], crawl: list[dict]) -> dict:
+    post = strip_html(post)
     by_id = {i["id"]: i for i in inventory}
     known_urls = {a["url"] for c in crawl for a in c["articles"]} | {c["url"] for c in crawl}
     known_text = "\n".join(c["text"] for c in crawl)
