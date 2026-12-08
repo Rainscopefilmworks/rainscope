@@ -1,6 +1,6 @@
 # Weekly trending-gear blog
 
-Every Monday at 7:00 AM the always-on Arch Linux box (or a Mac, see below):
+Every Monday at 7:00 AM the always-on Linux server (or a Mac, see below):
 
 1. crawls the gear news sites in `sources.json` with [crawl4AI](https://github.com/unclecode/crawl4ai),
 2. loads the live rental inventory from the Square catalog proxy (same feed as `/rentals/`),
@@ -17,12 +17,13 @@ Each post lives at `/blog/<slug>/` and every gear mention links to `/rentals/?q=
 
 If Claude Code is unavailable, a no-AI template writer (brand mentions in headlines matched to inventory) publishes instead, so a week is never skipped.
 
-## One-time setup on the Linux box (Arch)
+## One-time setup on the Linux server (Debian, Ubuntu or Arch)
 
 1. Install Claude Code and sign in with the subscription:
    `curl -fsSL https://claude.ai/install.sh | bash`, then run `claude` once, log in, and `/exit`.
+   The CPU must support AVX (`grep -m1 -ow avx /proc/cpuinfo` prints `avx`), or Claude Code crashes with `Illegal instruction`.
 2. Clone the repo with push access to `main`, e.g. `git clone git@github.com:Rainscopefilmworks/rainscope.git ~/rainscope` (needs an SSH key added to GitHub, or `gh auth login`).
-3. `bash ~/rainscope/blog-pipeline/install-linux.sh`. It installs Chromium's libraries with pacman, creates a Python venv with crawl4AI, installs the systemd user timers `gearblog.timer` (weekly) and `gearblog-review.timer` (Discord check every 5 minutes), enables lingering so they run with nobody logged in, and creates `blog-pipeline/.env` from `env.example`.
+3. `bash ~/rainscope/blog-pipeline/install-linux.sh`. It installs Python, git and Chromium's libraries (apt or pacman), creates a Python venv with crawl4AI, installs the systemd user timers `gearblog.timer` (weekly) and `gearblog-review.timer` (Discord check every 5 minutes), enables lingering so they run with nobody logged in, and creates `blog-pipeline/.env` from `env.example`.
 4. Discord bot (see below), then fill in `blog-pipeline/.env`.
 5. Test: `~/rainscope/blog-pipeline/.venv/bin/python ~/rainscope/blog-pipeline/gear_blog.py --dry-run`
 

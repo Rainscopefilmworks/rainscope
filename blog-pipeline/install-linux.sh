@@ -1,6 +1,5 @@
 #!/bin/bash
-# One-time setup on the always-on Linux box (written for Arch; works on other
-# systemd distros). Run as the user that owns the repo clone, not root:
+# One-time setup on the always-on Linux box (Debian/Ubuntu or Arch, systemd). Run as the user that owns the repo clone, not root:
 #   bash blog-pipeline/install-linux.sh
 set -euo pipefail
 
@@ -17,8 +16,16 @@ if command -v pacman >/dev/null; then
   # Python, git, and the libraries Playwright's Chromium needs on Arch.
   sudo pacman -S --needed --noconfirm python git nss at-spi2-core libcups libdrm \
     libxkbcommon libxcomposite libxdamage libxrandr mesa pango cairo alsa-lib
+elif command -v apt-get >/dev/null; then
+  sudo apt-get update
+  sudo apt-get install -y python3 python3-venv python3-pip git curl
 else
-  echo "Not Arch: make sure python3, git and Chromium's runtime libraries are installed."
+  echo "Unknown distro: make sure python3 (with venv), git and Chromium's runtime libraries are installed."
+fi
+
+if grep -qm1 -ow avx /proc/cpuinfo; then :; else
+  echo "WARNING: this CPU doesn't report AVX. Claude Code's native binary needs it and will crash"
+  echo "with 'Illegal instruction'. Posts would fall back to the no-AI template writer."
 fi
 
 if ! command -v claude >/dev/null; then
@@ -34,7 +41,12 @@ echo "==> Python venv + crawl4AI"
 python3 -m venv "$HERE/.venv"
 "$HERE/.venv/bin/pip" install --upgrade pip
 "$HERE/.venv/bin/pip" install -r "$HERE/requirements.txt"
-"$HERE/.venv/bin/crawl4ai-setup" || "$HERE/.venv/bin/python" -m playwright install chromium
+"$HERE/.venv/bin/python" -m playwright install chromium
+if command -v apt-get >/dev/null; then
+  # Chromium's system libraries (Playwright knows the Debian/Ubuntu package names).
+  sudo "$HERE/.venv/bin/python" -m playwright install-deps chromium
+fi
+"$HERE/.venv/bin/crawl4ai-setup" || true
 
 echo "==> systemd user timers (weekly post Mondays 7:00, Discord check every 5 min)"
 UNIT_DIR="$HOME/.config/systemd/user"
