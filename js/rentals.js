@@ -422,7 +422,9 @@
                 '" alt="' +
                 title +
                 '">'
-              : '<div class="gear-image-placeholder" aria-hidden="true"></div>') +
+              : '<div class="gear-image-placeholder" aria-hidden="true">' +
+                '<img src="https://media.rainscope.ca/android-chrome-512x512.png" alt="" width="56" height="56">' +
+                '<span class="font-tech">' + catLabel + "</span></div>") +
             "</div>" +
             '<div class="gear-body">' +
             '<div class="gear-header">' +
