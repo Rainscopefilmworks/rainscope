@@ -18,7 +18,7 @@ theme: filmworks
   "@type": "ProfessionalService",
   "name": "Rainscope Filmworks",
   "url": "{{ siteSettings.domain }}/filmworks/",
-  "image": "{{ siteSettings.defaultOgImage }}",
+  "image": "{{ siteSettings.defaultOgImage | default('https://media.rainscope.ca/og-default.jpg') }}",
   "description": {{ pd.description | dump | safe }},
   "email": "{{ siteSettings.contactEmail }}",
   "areaServed": {
@@ -431,6 +431,7 @@ theme: filmworks
         Need gear or an event crew? Explore our <a href="{{ base }}rentals/">equipment rentals</a> and <a href="{{ base }}live/">audio visual services</a>.
       </p>
 
+      <h2 class="section-title font-display"><span>What We Make</span> Video Production Services</h2>
       <div class="service-ledger dept-ledger">
         {% for service in filmworksServices %}
         <article class="service-ledger-row dept-row">

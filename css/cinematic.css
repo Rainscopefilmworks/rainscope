@@ -73,6 +73,21 @@ body.hero-cinematic .commerce-hero {
   margin-bottom: 0.65rem;
 }
 
+/* Eyebrow kept outside the h1 (same look as the in-heading span). */
+.commerce-hero .commerce-hero-eyebrow {
+  margin-bottom: 0;
+}
+
+.commerce-hero-lead.blog-intro {
+  margin-top: 1rem;
+}
+
+.commerce-hero-lead.blog-intro a {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 .commerce-hero-lead {
   font-size: clamp(1rem, 1.3vw, 1.1rem);
   color: var(--color-text-secondary);
