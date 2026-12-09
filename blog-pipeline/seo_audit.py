@@ -261,7 +261,8 @@ def page_issues(pg: dict, origin: str) -> list[dict]:
     canon = pg["canonical"]
     if not canon:
         out.append(issue("warn", "canonical-missing", u, "no canonical link"))
-    elif urllib.parse.urlsplit(canon).path.rstrip("/") != u.rstrip("/"):
+    elif (lambda c, o: (c.scheme, c.netloc.lower(), c.path.rstrip("/")) != (o.scheme, o.netloc.lower(), u.rstrip("/")))(
+            urllib.parse.urlsplit(urllib.parse.urljoin(pg["url"], canon)), urllib.parse.urlsplit(SITE)):
         out.append(issue("warn", "canonical-other", u, f"canonical points elsewhere: {canon}"))
     if len(pg["h1"]) != 1:
         out.append(issue("warn", "h1-count", u, f"{len(pg['h1'])} <h1> tags (want exactly 1)"))
@@ -335,7 +336,8 @@ def host_issues(origin: str) -> list[dict]:
     if origin == "https://rainscope.ca":
         for src in ("http://rainscope.ca/", "https://www.rainscope.ca/"):
             s, final, _, _ = http_get(src)
-            if not final.startswith("https://rainscope.ca"):
+            f = urllib.parse.urlsplit(final)
+            if (f.scheme, f.netloc.lower()) != ("https", "rainscope.ca"):
                 out.append(issue("error", "redirect", src, f"ends at {final} (HTTP {s}), not https://rainscope.ca"))
     return out
 
