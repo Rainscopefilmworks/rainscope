@@ -48,14 +48,15 @@ if command -v apt-get >/dev/null; then
 fi
 "$HERE/.venv/bin/crawl4ai-setup" || true
 
-echo "==> systemd user timers (weekly post Mondays 7:00, Discord check every 5 min)"
+echo "==> systemd user timers (blog Mondays 7:00, SEO audit Thursdays 7:00, Discord check every 5 min)"
 UNIT_DIR="$HOME/.config/systemd/user"
 mkdir -p "$UNIT_DIR" "$HERE/logs"
-for f in gearblog.service gearblog.timer gearblog-review.service gearblog-review.timer; do
+for f in gearblog.service gearblog.timer gearblog-review.service gearblog-review.timer \
+         seoaudit.service seoaudit.timer; do
   sed "s#__REPO__#$REPO#g" "$HERE/systemd/$f" > "$UNIT_DIR/$f"
 done
 systemctl --user daemon-reload
-systemctl --user enable --now gearblog.timer gearblog-review.timer
+systemctl --user enable --now gearblog.timer gearblog-review.timer seoaudit.timer
 # Keep the user's timers running when nobody is logged in.
 sudo loginctl enable-linger "$USER"
 
@@ -67,10 +68,12 @@ fi
 
 echo
 echo "Installed. Timers:"
-systemctl --user list-timers 'gearblog*' --no-pager || true
+systemctl --user list-timers 'gearblog*' 'seoaudit*' --no-pager || true
 echo
 echo "Preview a post without publishing:"
 echo "  $HERE/.venv/bin/python $HERE/gear_blog.py --dry-run"
 echo "Run the real weekly job now (posts the draft to Discord):"
 echo "  systemctl --user start gearblog.service"
-echo "Logs: $HERE/logs/gear-blog.log and $HERE/logs/gear-review.log"
+echo "Run the SEO audit now (posts the report to Discord):"
+echo "  systemctl --user start seoaudit.service"
+echo "Logs: $HERE/logs/gear-blog.log, gear-review.log and seo-audit.log"

@@ -1,5 +1,5 @@
 [Unit]
-Description=Check Discord for review replies to the gear blog draft
+Description=Check Discord for replies to the gear blog draft and SEO audit
 Wants=network-online.target
 After=network-online.target
 
@@ -7,4 +7,4 @@ After=network-online.target
 Type=oneshot
 WorkingDirectory=__REPO__
 ExecStart=/bin/bash __REPO__/blog-pipeline/run-review.sh
-TimeoutStartSec=30min
+TimeoutStartSec=45min
