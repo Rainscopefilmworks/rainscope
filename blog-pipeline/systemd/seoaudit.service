@@ -1,0 +1,10 @@
+[Unit]
+Description=Rainscope weekly SEO audit of rainscope.ca
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=__REPO__
+ExecStart=/bin/bash __REPO__/blog-pipeline/run-seo.sh
+TimeoutStartSec=60min
