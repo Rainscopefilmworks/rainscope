@@ -80,7 +80,7 @@
           {% for g in gear %}
           <a class="blog-gear-card glass-panel" href="{{ g.url }}">
             <div class="blog-gear-media">
-              {% if g.image %}<img src="{{ g.image }}" alt="{{ g.name }}" loading="lazy">{% endif %}
+              {% if g.image %}<img src="{{ g.image }}" alt="{{ g.name }}" loading="lazy">{% else %}<div class="blog-gear-placeholder" aria-hidden="true"><img src="https://media.rainscope.ca/android-chrome-512x512.png" alt="" width="56" height="56"><span class="font-tech">{{ g.category or "Rainscope Rentals" }}</span></div>{% endif %}
             </div>
             <div class="blog-gear-info">
               <span class="blog-gear-trend font-tech">Like: {{ g.trend }}</span>

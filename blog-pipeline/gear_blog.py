@@ -123,7 +123,11 @@ def rental_items(catalog: dict) -> list[dict]:
             if pm and pm.get("amount") is not None:
                 price = pm["amount"] / 100
         img_url = ""
-        for img_id in d.get("image_ids") or []:
+        # Item photo first; fall back to a photo attached to one of its variations.
+        img_ids = list(d.get("image_ids") or [])
+        for v in variations:
+            img_ids += (v.get("item_variation_data") or {}).get("image_ids") or []
+        for img_id in img_ids:
             url = ((images.get(img_id) or {}).get("image_data") or {}).get("url", "")
             if url.startswith("http"):
                 img_url = url
@@ -333,7 +337,8 @@ TASK
 2. For each, choose 1-3 items from OUR RENTAL INVENTORY that a reader could
    rent today as the same thing or a close alternative. Use only the exact
    inventory ids listed. If nothing in inventory is a reasonable match, skip
-   that trend and pick another.
+   that trend and pick another. When two items fit about equally well, prefer
+   the one marked "photo" (it shows a product picture on the post).
 3. Write the post: a specific, keyword-rich title (include a product name and
    "rental" or "Vancouver" where natural), a meta description, a short intro,
    one section per trend, and a short closing.
@@ -346,7 +351,7 @@ RULES
 - Don't repeat these recently covered topics unless there's real news: {recent}
 - Return only the JSON object matching the schema.
 
-OUR RENTAL INVENTORY (id | name | category | CAD/day)
+OUR RENTAL INVENTORY (id | name | category | CAD/day | photo)
 {inventory}
 
 CRAWLED NEWS
@@ -358,6 +363,7 @@ def inventory_lines(inventory: list[dict]) -> str:
     return "\n".join(
         f"{i['id']} | {i['name']} | {i['category']} | "
         + (f"${i['price_per_day']:.0f}" if i["price_per_day"] is not None else "-")
+        + (" | photo" if i.get("image") else " | -")
         for i in inventory
     )
 
@@ -431,7 +437,7 @@ OWNER FEEDBACK
 CURRENT DRAFT (JSON)
 {draft}
 
-OUR RENTAL INVENTORY (id | name | category | CAD/day)
+OUR RENTAL INVENTORY (id | name | category | CAD/day | photo)
 {inventory}
 
 CRAWLED NEWS
