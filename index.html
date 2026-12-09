@@ -80,6 +80,31 @@ layout: false
       padding-left: 0.5em;
     }
 
+    .landing-h1 {
+      margin: 0;
+      font-size: 0.65rem;
+      letter-spacing: 0.25em;
+      line-height: 1.6;
+      padding-left: 0.25em;
+    }
+
+    .landing-about {
+      flex-shrink: 0;
+      padding: 0.9rem 2rem;
+      background: #050507;
+      border-top: 1px solid rgba(255, 255, 255, 0.03);
+    }
+
+    .landing-about p {
+      max-width: 1100px;
+      margin: 0 auto;
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      line-height: 1.6;
+      color: rgba(255, 255, 255, 0.5);
+      text-align: center;
+    }
+
     .split-container {
       display: flex;
       flex: 1;
@@ -360,6 +385,16 @@ layout: false
         padding-left: 0.2em;
       }
 
+      .landing-h1 {
+        font-size: 0.55rem;
+        letter-spacing: 0.12em;
+        padding-left: 0.12em;
+      }
+
+      .landing-about {
+        padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom, 0px));
+      }
+
       .panel {
         min-height: clamp(230px, 30dvh, 320px);
         padding: 0.5rem 0.75rem;
@@ -451,6 +486,7 @@ layout: false
         <div class="landing-logo-text">{{ siteSettings.siteName }}</div>
       </div>
       <span class="landing-logo-tagline">{{ siteSettings.tagline }}</span>
+      <h1 class="landing-logo-tagline landing-h1">Film Rentals, Video Production and Live Event AV in Vancouver, BC</h1>
       <div class="landing-progress landing-logo-progress" aria-hidden="true"></div>
     </div>
   </header>
@@ -482,6 +518,10 @@ layout: false
     {% endfor %}
 
   </div>
+
+  <section class="landing-about" aria-label="About Rainscope">
+    <p>Rainscope is a Vancouver, BC production company with three lines under one roof. Rainscope Rentals supplies cinema cameras, lenses, lighting, grip and AV gear to productions across Vancouver. Filmworks handles video production, from narrative films to commercials and branded content. Live runs event AV, from camera switching, audio and vision to webcasting for corporate events and performances. Rent the gear, hire the crew, or bring us the whole show.</p>
+  </section>
 
   <script src="js/landing-intro.js?v={{ buildVersion }}"></script>
 </body>
