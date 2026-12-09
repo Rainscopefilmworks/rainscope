@@ -46,9 +46,9 @@ Same steps, but run `bash blog-pipeline/install-macmini.sh`, which registers lau
 Every Thursday at 7:00 AM the same server audits rainscope.ca itself:
 
 1. reads `sitemap.xml` and renders every page with crawl4AI (headless Chromium, so client-rendered content like `/rentals/` counts),
-2. checks each page: title and meta description (missing, length, duplicates), canonical, `noindex`, exactly one `<h1>` and heading order, images without `alt`, structured data (present and valid JSON-LD), Open Graph tags, thin content, mixed content, and links to `/rentals/`,
+2. checks each page: title and meta description (missing, length, duplicates), canonical, `noindex`, exactly one `<h1>` and heading order, images without `alt`, structured data (present and valid JSON-LD), Open Graph tags, thin content, mixed content, and links to each business line (`/rentals/`, `/filmworks/`, `/live/`),
 3. checks the site: broken internal and external links, pages linked but missing from the sitemap, orphan pages (nothing links to them), `robots.txt`, and the `http://` and `www.` redirects,
-4. asks Claude (same Claude Code login as the blog, read-only access to the repo) to rank the real problems and write up to 10 concrete fixes, each marked **repo** (fixable in code), **sanity** (edit in Sanity Studio) or **cloudflare**,
+4. asks Claude (same Claude Code login as the blog, read-only access to the repo) to rank the real problems, weighing Rentals, Filmworks and Live equally, and write up to 10 concrete fixes, each marked **repo** (fixable in code), **sanity** (edit in Sanity Studio) or **cloudflare**,
 5. posts the ranked list to Discord in the review channel, with the full report attached as Markdown. The report also says how many findings are new or resolved since last week.
 
 Reply to the report:

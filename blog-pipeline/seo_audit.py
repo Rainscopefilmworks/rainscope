@@ -199,7 +199,7 @@ def analyze(url: str, html: str, status: int, origin: str) -> dict:
         "imgs": len(p.imgs), "imgs_no_alt": [i["src"] for i in p.imgs if i["alt"] is None][:20],
         "jsonld_types": types, "jsonld_errors": ld_errors,
         "internal": sorted(internal), "external": sorted(external),
-        "rentals_links": sum(1 for h in p.links if "/rentals" in h),
+        "line_links": {k: any(k in h for h in p.links) for k in ("/rentals", "/filmworks", "/live")},
         "insecure": sorted({h for h in re.findall(r'(?:src|href)="(http://[^"]+)"', html)
                             if "localhost" not in h})[:10],
     }
@@ -290,8 +290,9 @@ def page_issues(pg: dict, origin: str) -> list[dict]:
         out.append(issue("warn", "viewport", u, "no viewport meta"))
     if pg["insecure"]:
         out.append(issue("warn", "mixed-content", u, "http:// resources: " + ", ".join(pg["insecure"][:3])))
-    if pg["rentals_links"] == 0 and not u.startswith("/rentals"):
-        out.append(issue("info", "no-rentals-link", u, "no link to /rentals/"))
+    missing_lines = [k + "/" for k, ok in pg["line_links"].items() if not ok and not u.startswith(k)]
+    if missing_lines:
+        out.append(issue("info", "no-line-links", u, "no link to " + ", ".join(missing_lines)))
     return out
 
 
@@ -366,8 +367,13 @@ REPORT_SCHEMA = {
     },
 }
 
-AUDIT_PROMPT = """You are the SEO lead for rainscope.ca, a film production, live-event AV and
-gear rental company in Vancouver, BC. The site is Eleventy (this repo, your
+AUDIT_PROMPT = """You are the SEO lead for rainscope.ca, Vancouver, BC. Rainscope is three
+equally important business lines, each with its own section of the site:
+  - Rentals: film/camera, lens, grip and AV gear rental (/rentals/)
+  - Filmworks: video production, narrative films, commercials (/filmworks/)
+  - Live: live event AV and production, webcasting (/live/)
+Weigh all three when ranking; don't skew priorities toward one line, and
+favour fixes that help each line rank for its own local searches. The site is Eleventy (this repo, your
 working directory) on Cloudflare Pages. Page text, titles and descriptions for
 most pages come from Sanity CMS: they are fetched at build time into
 _data/*.json, so changes to that copy must be made in Sanity Studio
@@ -376,8 +382,7 @@ and JS are in the repo (where="repo"). You may read repo files to find where
 a problem comes from and name the files.
 
 Below are this week's automated crawl findings and per-page data. Rank the
-real problems by likely search impact for a local rental/production business
-and propose up to 10 concrete fixes. Merge repeated issues into one fix.
+real problems by likely search impact across the three lines and propose up to 10 concrete fixes. Merge repeated issues into one fix.
 Ignore noise (e.g. an "info" with no real impact). Write suggested new titles
 and meta descriptions in full. Rental items have no pages of their own on
 purpose (they will come with a future app): do not suggest per-item rental
@@ -585,7 +590,9 @@ FIX_SCHEMA = {
 }
 
 FIX_PROMPT = """You are fixing SEO issues on rainscope.ca, an Eleventy site (this directory)
-deployed by Cloudflare Pages. Make the smallest correct edits to templates,
+deployed by Cloudflare Pages. Rainscope has three equal business lines: Rentals,
+Filmworks (video production) and Live (event AV/production); keep copy accurate to
+the page's line. Make the smallest correct edits to templates,
 layouts, pages, blog posts, CSS or JS in this repo to fix the items below.
 
 Rules:
