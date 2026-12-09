@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  {% set pageTitle = title ~ " | Rainscope Gear Blog" %}
+  {% set pageTitle = title ~ " | Rainscope" if title | length <= 48 else title %}
   {% set pageDescription = description %}
   {% set ogType = "article" %}
   {% set ogTitle = title %}
