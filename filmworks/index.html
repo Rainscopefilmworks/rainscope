@@ -18,7 +18,7 @@ theme: filmworks
   "@type": "ProfessionalService",
   "name": "Rainscope Filmworks",
   "url": "{{ siteSettings.domain }}/filmworks/",
-  "image": "{{ siteSettings.defaultOgImage }}",
+  "image": "{{ siteSettings.defaultOgImage | default(siteSettings.domain ~ '/assets/og-default.jpg') }}",
   "description": {{ pd.description | dump | safe }},
   "email": "{{ siteSettings.contactEmail }}",
   "areaServed": {

@@ -211,8 +211,8 @@ async def crawl(urls: list[str]) -> dict[str, tuple[int, str]]:
     """Render every page in a headless browser (so client-rendered content counts)."""
     from crawl4ai import AsyncWebCrawler, BrowserConfig, CacheMode, CrawlerRunConfig
 
-    cfg = CrawlerRunConfig(cache_mode=CacheMode.BYPASS, page_timeout=60000, wait_until="networkidle",
-                           delay_before_return_html=1.0, check_robots_txt=True)
+    cfg = CrawlerRunConfig(cache_mode=CacheMode.BYPASS, page_timeout=60000, wait_until="load",
+                           delay_before_return_html=3.0, check_robots_txt=True)
     out = {}
     async with AsyncWebCrawler(config=BrowserConfig(headless=True, verbose=False, user_agent=UA)) as c:
         for r in await c.arun_many(urls, config=cfg):
