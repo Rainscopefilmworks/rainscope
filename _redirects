@@ -1,6 +1,4 @@
-# Legacy domain → primary site (301 passes backlink equity)
-https://rainscopefilmworks.com/* https://rainscope.ca/:splat 301
-https://www.rainscopefilmworks.com/* https://rainscope.ca/:splat 301
-
-# Canonical host
-https://www.rainscope.ca/* https://rainscope.ca/:splat 301
+# Host-level redirects (www.rainscope.ca, rainscopefilmworks.com and
+# www.rainscopefilmworks.com -> https://rainscope.ca, path and query kept) live in
+# Cloudflare Redirect Rules on each zone, not here: Cloudflare Pages ignores
+# _redirects rules that match a whole domain. Put path-level redirects below.

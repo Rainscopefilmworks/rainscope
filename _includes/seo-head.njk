@@ -12,14 +12,15 @@
 <meta property="og:title" content="{{ ogTitle | default(pageTitle) }}">
 <meta property="og:description" content="{{ ogDescription | default(pageDescription) }}">
 <meta property="og:url" content="{{ siteSettings.domain }}{{ page.url }}">
-<meta property="og:image" content="{{ ogImage | default(siteSettings.defaultOgImage) | default('https://media.rainscope.ca/og-default.jpg') }}">
+<meta property="og:image" content="{{ ogImage | default(siteSettings.defaultOgImage) | default(siteSettings.domain ~ '/assets/og-default.jpg') }}">
+<meta property="og:image:alt" content="{{ ogImageAlt | default('Rainscope: Rentals, Filmworks and Live AV in Vancouver, BC') }}">
 <meta property="og:site_name" content="{{ siteSettings.siteName }}">
 <meta property="og:locale" content="en_CA">
 
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{{ ogTitle | default(pageTitle) }}">
 <meta name="twitter:description" content="{{ ogDescription | default(pageDescription) }}">
-<meta name="twitter:image" content="{{ ogImage | default(siteSettings.defaultOgImage) | default('https://media.rainscope.ca/og-default.jpg') }}">
+<meta name="twitter:image" content="{{ ogImage | default(siteSettings.defaultOgImage) | default(siteSettings.domain ~ '/assets/og-default.jpg') }}">
 
 {% set orgSchema = {
   "@context": "https://schema.org",

@@ -520,7 +520,7 @@ layout: false
   </div>
 
   <section class="landing-about" aria-label="About Rainscope">
-    <p>Rainscope is a Vancouver, BC production company with three lines under one roof. Rainscope Rentals supplies cinema cameras, lenses, lighting, grip and AV gear to productions across Vancouver. Filmworks handles video production, from narrative films to commercials and branded content. Live runs event AV, from camera switching, audio and vision to webcasting for corporate events and performances. Rent the gear, hire the crew, or bring us the whole show.</p>
+    <p>{{ pd.intro | default("Rainscope is a Vancouver, BC production company with three lines under one roof. Rainscope Rentals supplies cinema cameras, lenses, lighting, grip and AV gear to productions across Vancouver. Filmworks handles video production, from narrative films to commercials and branded content. Live runs event AV, from camera switching, audio and vision to webcasting for corporate events and performances. Rent the gear, hire the crew, or bring us the whole show.") }}</p>
   </section>
 
   <script src="js/landing-intro.js?v={{ buildVersion }}"></script>

@@ -211,8 +211,8 @@ async def crawl(urls: list[str]) -> dict[str, tuple[int, str]]:
     """Render every page in a headless browser (so client-rendered content counts)."""
     from crawl4ai import AsyncWebCrawler, BrowserConfig, CacheMode, CrawlerRunConfig
 
-    cfg = CrawlerRunConfig(cache_mode=CacheMode.BYPASS, page_timeout=60000, wait_until="networkidle",
-                           delay_before_return_html=1.0, check_robots_txt=True)
+    cfg = CrawlerRunConfig(cache_mode=CacheMode.BYPASS, page_timeout=60000, wait_until="load",
+                           delay_before_return_html=3.0, check_robots_txt=True)
     out = {}
     async with AsyncWebCrawler(config=BrowserConfig(headless=True, verbose=False, user_agent=UA)) as c:
         for r in await c.arun_many(urls, config=cfg):
@@ -562,19 +562,23 @@ def audit(args) -> int:
     (STATE / f"{date}.md").write_text(md, encoding="utf-8")
     last_path.write_text(json.dumps({"date": date, "issues": issues, "pages": pages, "report": report}, indent=1))
 
-    old = load_pending()
-    if old and old.get("branch"):
-        review.git("push", "origin", "--delete", old["branch"], check=False)
-        remove_worktree()
-    repo_fixes = [n for n, f in enumerate(report["fixes"], 1) if f["where"] == "repo"]
-    howto = ("Reply to this message with **fix** to have Claude make the repo fixes "
-             f"({', '.join(map(str, repo_fixes))}) on a preview branch, **fix 1 3** for only some, "
-             "or **skip**. Sanity/Cloudflare items need a manual change." if repo_fixes else
-             "Nothing here can be fixed in the repo; the items above need a manual change in Sanity or Cloudflare.")
-    msg = discord_upload(f"🔎 Weekly SEO audit of {origin}: {diff}.\n{howto}", fixes_embed(report, date),
-                         f"seo-audit-{date}.md", md.encode())
-    save_pending({"date": date, "report": report, "bot_message_ids": [msg["id"]], "last_seen_id": msg["id"],
-                  "stage": "report"})
+    lock = review.Lock().__enter__()  # serialize with poll() so it can't overwrite the new report's state
+    try:
+        old = load_pending()
+        if old and old.get("branch"):
+            review.git("push", "origin", "--delete", old["branch"], check=False)
+            remove_worktree()
+        repo_fixes = [n for n, f in enumerate(report["fixes"], 1) if f["where"] == "repo"]
+        howto = ("Reply to this message with **fix** to have Claude make the repo fixes "
+                 f"({', '.join(map(str, repo_fixes))}) on a preview branch, **fix 1 3** for only some, "
+                 "or **skip**. Sanity/Cloudflare items need a manual change." if repo_fixes else
+                 "Nothing here can be fixed in the repo; the items above need a manual change in Sanity or Cloudflare.")
+        msg = discord_upload(f"🔎 Weekly SEO audit of {origin}: {diff}.\n{howto}", fixes_embed(report, date),
+                             f"seo-audit-{date}.md", md.encode())
+        save_pending({"date": date, "report": report, "bot_message_ids": [msg["id"]], "last_seen_id": msg["id"],
+                      "stage": "report"})
+    finally:
+        lock.__exit__(None, None, None)
     log("posted report to Discord")
     return 0
 
