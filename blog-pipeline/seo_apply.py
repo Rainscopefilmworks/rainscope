@@ -121,27 +121,41 @@ def apply_sanity(edits: list[dict]) -> tuple[list[str], list[dict]]:
             if len(published) != 1:
                 raise ApplyError(f"expected one {doc['type']} {doc.get('slug', '')}, found {len(published)}")
             pub = published[0]
-            container, key, patch_path = _walk(pub, e["path"])
-            old = container.get(key) if isinstance(container, dict) else container[key]
-            if old is not None and not isinstance(old, str):
-                raise ApplyError(f"{e['path']} is not a text field")
-            targets = [pub["_id"]] + [d["_id"] for d in docs if d["_id"] == "drafts." + pub["_id"]]
-            for tid in targets:
+            targets = [pub] + [d for d in docs if d["_id"] == "drafts." + pub["_id"]]
+            plan = []
+            for t in targets:  # each document keeps its own previous value for undo
+                try:
+                    container, key, patch_path = _walk(t, e["path"])
+                except ApplyError:
+                    if t is pub:
+                        raise
+                    continue  # draft has a different shape; leave it alone
+                prev = container.get(key) if isinstance(container, dict) else container[key]
+                if prev is not None and not isinstance(prev, str):
+                    raise ApplyError(f"{e['path']} is not a text field")
+                plan.append((t["_id"], patch_path, prev))
+            for tid, patch_path, prev in plan:
                 _sanity("POST", f"/data/mutate/{SANITY_DATASET}",
                         {"mutations": [{"patch": {"id": tid, "set": {patch_path: e["value"]}}}]})
-                undo.append({"id": tid, "path": patch_path, "old": old})
+                undo.append({"id": tid, "path": patch_path, "old": prev})
             lines.append(f"Sanity {doc['type']}{' ' + doc['slug'] if doc.get('slug') else ''} · {e['path']}")
-    except Exception:
-        undo_sanity(undo)
+    except Exception as exc:
+        exc.group, exc.leftover = "sanity", undo_sanity(undo)  # type: ignore[attr-defined]
         raise
     return lines, undo
 
 
-def undo_sanity(undo: list[dict]) -> None:
+def undo_sanity(undo: list[dict]) -> list[dict]:
+    """Revert what we can; returns the records that could not be reverted (for a retry)."""
+    left = []
     for u in reversed(undo):
         patch = {"id": u["id"], "set": {u["path"]: u["old"]}} if u["old"] is not None \
             else {"id": u["id"], "unset": [u["path"]]}
-        _sanity("POST", f"/data/mutate/{SANITY_DATASET}", {"mutations": [{"patch": patch}]})
+        try:
+            _sanity("POST", f"/data/mutate/{SANITY_DATASET}", {"mutations": [{"patch": patch}]})
+        except Exception:  # noqa: BLE001
+            left.append(u)
+    return left[::-1]
 
 
 # ---------------------------------------------------------------- Cloudflare
@@ -206,12 +220,17 @@ def apply_redirects(redirects: list[dict]) -> tuple[list[str], list[dict]]:
             new = [x for x in rs["rules"] if x.get("description") == desc]
             undo.append({"zone": zone, "ruleset": rs["id"], "rule": new[0]["id"]})
             lines.append(f"Cloudflare redirect {host} -> {TARGET_ORIGIN}")
-    except Exception:
-        undo_redirects(undo)
+    except Exception as exc:
+        exc.group, exc.leftover = "redirects", undo_redirects(undo)  # type: ignore[attr-defined]
         raise
     return lines, undo
 
 
-def undo_redirects(undo: list[dict]) -> None:
+def undo_redirects(undo: list[dict]) -> list[dict]:
+    left = []
     for u in reversed(undo):
-        _cf("DELETE", f"/zones/{u['zone']}/rulesets/{u['ruleset']}/rules/{u['rule']}")
+        try:
+            _cf("DELETE", f"/zones/{u['zone']}/rulesets/{u['ruleset']}/rules/{u['rule']}")
+        except Exception:  # noqa: BLE001
+            left.append(u)
+    return left[::-1]

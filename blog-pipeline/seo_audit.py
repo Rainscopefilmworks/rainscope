@@ -752,11 +752,18 @@ def run_approved(p: dict, nums: list[int], extra: str, reply_to: str) -> bool:
             wt_git("push", "origin", "HEAD:main")
     except Exception as e:  # noqa: BLE001
         log(f"apply failed, rolling back: {e}")
-        for fn, key in ((seo_apply.undo_sanity, "sanity"), (seo_apply.undo_redirects, "redirects")):
-            try:
-                fn(undo[key])
-            except Exception as e2:  # noqa: BLE001
-                log(f"rollback of {key} failed: {e2}")
+        # A group that failed midway already rolled itself back and attached what it couldn't revert.
+        for key, fn in (("sanity", seo_apply.undo_sanity), ("redirects", seo_apply.undo_redirects)):
+            undo[key] = e.leftover if getattr(e, "group", None) == key else fn(undo[key])
+        stuck = [k for k in ("sanity", "redirects") if undo[k]]
+        if stuck:
+            msg = review.send(f"⚠️ It failed ({str(e)[:300]}) and I couldn't roll back everything: "
+                              f"{', '.join(stuck)} changes are still live. Reply **undo** to retry the rollback.",
+                              reply_to=reply_to)
+            p.update({"stage": "done", "undo": undo, "bot_message_ids": [msg["id"]],
+                      "last_seen_id": msg["id"], "done_at": time.time()})
+            review.add_reactions(msg["id"], [review.UNDO])
+            return True
         review.send(f"⚠️ Nothing was left half-applied. It failed with: {str(e)[:400]}\n"
                     "Reply **approve** to try again, or **skip**.", reply_to=reply_to)
         return False
@@ -776,7 +783,8 @@ def run_approved(p: dict, nums: list[int], extra: str, reply_to: str) -> bool:
     return True
 
 
-def undo_all(p: dict, reply_to: str) -> None:
+def undo_all(p: dict, reply_to: str) -> bool:
+    """Revert everything. Returns True when fully reverted; otherwise keeps what's left in p['undo'] for a retry."""
     u = p.get("undo") or {}
     problems = []
     if u.get("merge"):
@@ -786,16 +794,21 @@ def undo_all(p: dict, reply_to: str) -> None:
             review.git("worktree", "add", "--force", "--detach", str(WORKTREE), "origin/main")
             wt_git("revert", "-m", "1", "--no-edit", u["merge"])
             wt_git("push", "origin", "HEAD:main")
+            u["merge"] = None
         except Exception as e:  # noqa: BLE001
-            problems.append(f"repo revert failed ({str(e)[:200]}), revert the merge commit {u['merge'][:8]} by hand")
+            problems.append(f"repo revert failed ({str(e)[:200]}); revert merge commit {u['merge'][:8]} by hand")
         finally:
             remove_worktree()
-    for fn, key in ((seo_apply.undo_sanity, "sanity"), (seo_apply.undo_redirects, "redirects")):
-        try:
-            fn(u.get(key) or [])
-        except Exception as e:  # noqa: BLE001
-            problems.append(f"{key} undo failed: {str(e)[:200]}")
-    review.send("↩️ Reverted." if not problems else "⚠️ Partly reverted: " + "; ".join(problems), reply_to=reply_to)
+    for key, fn in (("sanity", seo_apply.undo_sanity), ("redirects", seo_apply.undo_redirects)):
+        u[key] = fn(u.get(key) or [])
+        if u[key]:
+            problems.append(f"{key} undo failed for {len(u[key])} change(s)")
+    p["undo"] = u
+    if problems:
+        review.send("⚠️ Partly reverted: " + "; ".join(problems) + ". Reply **undo** to retry.", reply_to=reply_to)
+        return False
+    review.send("↩️ Reverted.", reply_to=reply_to)
+    return True
 
 
 APPROVE_WORDS = review.APPROVE | {"fix", "apply", "all", "ok", "okay", "do it", "approve all", "fix all"}
@@ -812,9 +825,9 @@ def poll(_args=None) -> int:
                 if time.time() - p.get("done_at", 0) > 3 * 86400:
                     save_pending(None)
                     return 0
-                if review.reacted(mid, review.UNDO):
-                    undo_all(p, mid)
-                    save_pending(None)
+                if not p.get("undo_tried") and review.reacted(mid, review.UNDO):
+                    p["undo_tried"] = True  # a retry after a partial failure needs a reply, not the same tap
+                    save_pending(p if not undo_all(p, mid) else None)
                     return 0
             else:
                 if not p.get("reactions_off") and review.reacted(mid, review.NO):
@@ -844,8 +857,7 @@ def poll(_args=None) -> int:
             try:
                 if p["stage"] == "done":
                     if first == "undo" or word in {"revert", "roll back", "rollback"}:
-                        undo_all(p, m["id"])
-                        save_pending(None)
+                        save_pending(p if not undo_all(p, m["id"]) else None)
                         return 0
                     review.send("Reply **undo** to revert this, otherwise nothing more is needed.", reply_to=m["id"])
                 elif word in review.SKIP:
