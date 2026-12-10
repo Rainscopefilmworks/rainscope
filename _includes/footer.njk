@@ -1,5 +1,5 @@
 {% set base = page.url | basePath %}
-{% set studioAddress = siteSettings.studioAddress | default("1868 Glen Drive, Vancouver, BC") %}
+{% set studioAddress = business.addressOneLine %}
 {% set mapLat = siteSettings.mapLat | default(49.2684126) %}
 {% set mapLng = siteSettings.mapLng | default(-123.0808085) %}
 {% set googleMapsUrl = siteSettings.googleMapsUrl | default("https://maps.app.goo.gl/UfKXqDaY4pjSpGc16") %}
@@ -24,8 +24,15 @@
     </div>
     <div class="footer-contact">
       <h4>Office / Studio</h4>
-      <p>{{ studioAddress | default(siteSettings.contactLocation) }}</p>
-      <p style="margin-top: 0.5rem;">{{ siteSettings.contactEmail }}</p>
+      <address class="footer-nap">
+        <p>{{ business.name }}<br>{{ business.streetAddress }}<br>{{ business.addressLocality }}, {{ business.addressRegion }} {{ business.postalCode }}</p>
+        <p style="margin-top: 0.5rem;"><a href="tel:{{ business.phoneE164 }}">{{ business.phone }}</a></p>
+        <p><a href="mailto:{{ business.email }}">{{ business.email }}</a></p>
+        <p><a href="mailto:{{ business.rentalsEmail }}">{{ business.rentalsEmail }}</a></p>
+        <p><a href="{{ business.instagramUrl }}" target="_blank" rel="noopener noreferrer">Instagram {{ business.instagramHandle }}</a></p>
+      </address>
+      <h4 style="margin-top: 1.25rem;">Hours</h4>
+      <p>{% for line in business.hoursText %}{{ line }}{% if not loop.last %}<br>{% endif %}{% endfor %}</p>
     </div>
     <div class="footer-map">
       <h4>Find Us</h4>

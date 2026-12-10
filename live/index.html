@@ -23,7 +23,8 @@ theme: live
   "url": "{{ siteSettings.domain }}/live/",
   "image": "{{ siteSettings.defaultOgImage | default(siteSettings.domain ~ '/assets/og-default.jpg') }}",
   "description": {{ pd.description | dump | safe }},
-  "email": "{{ siteSettings.contactEmail }}",
+  "email": "{{ business.email }}",
+  "telephone": "{{ business.phoneE164 }}",
   "areaServed": {
     "@type": "City",
     "name": "Vancouver",
@@ -34,7 +35,9 @@ theme: live
   },
   "address": {
     "@type": "PostalAddress",
+    "streetAddress": "{{ business.streetAddress }}",
     "addressLocality": "Vancouver",
+    "postalCode": "{{ business.postalCode }}",
     "addressRegion": "BC",
     "addressCountry": "CA"
   },
