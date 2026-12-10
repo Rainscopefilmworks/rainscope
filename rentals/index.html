@@ -36,7 +36,8 @@ theme: rentals
       "url": "{{ siteSettings.domain }}/rentals/",
       "image": "{{ siteSettings.defaultOgImage | default(siteSettings.domain ~ '/assets/og-default.jpg') }}",
       "description": {{ pd.description | dump | safe }},
-      "email": "{{ siteSettings.contactEmail }}",
+      "email": "{{ business.rentalsEmail }}",
+      "telephone": "{{ business.phoneE164 }}",
       "areaServed": {
         "@type": "City",
         "name": "Vancouver",
@@ -47,7 +48,9 @@ theme: rentals
       },
       "address": {
         "@type": "PostalAddress",
+        "streetAddress": "{{ business.streetAddress }}",
         "addressLocality": "Vancouver",
+        "postalCode": "{{ business.postalCode }}",
         "addressRegion": "BC",
         "addressCountry": "CA"
       },

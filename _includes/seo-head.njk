@@ -31,14 +31,26 @@
   "logo": "https://media.rainscope.ca/android-chrome-512x512.png",
   "image": "https://media.rainscope.ca/android-chrome-512x512.png",
   "description": siteSettings.footerAbout,
-  "email": siteSettings.contactEmail,
+  "email": business.email,
+  "telephone": business.phoneE164,
+  "foundingDate": business.foundingDate,
+  "sameAs": [business.instagramUrl],
   "address": {
     "@type": "PostalAddress",
-    "streetAddress": "1868 Glen Drive",
-    "addressLocality": "Vancouver",
-    "addressRegion": "BC",
-    "addressCountry": "CA"
+    "streetAddress": business.streetAddress,
+    "addressLocality": business.addressLocality,
+    "addressRegion": business.addressRegion,
+    "postalCode": business.postalCode,
+    "addressCountry": business.addressCountry
   },
+  "openingHoursSpecification": [
+    {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": business.openingHours[0].days,
+      "opens": business.openingHours[0].opens,
+      "closes": business.openingHours[0].closes
+    }
+  ],
   "geo": {
     "@type": "GeoCoordinates",
     "latitude": siteSettings.mapLat | default(49.2684126),

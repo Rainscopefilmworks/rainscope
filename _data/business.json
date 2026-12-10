@@ -1,0 +1,23 @@
+{
+  "name": "Rainscope",
+  "streetAddress": "Unit 245, 1868 Glen Drive",
+  "addressLocality": "Vancouver",
+  "addressRegion": "BC",
+  "postalCode": "V6A 4K4",
+  "addressCountry": "CA",
+  "addressOneLine": "Unit 245, 1868 Glen Drive, Vancouver, BC V6A 4K4",
+  "phone": "(604) 566-8855",
+  "phoneE164": "+16045668855",
+  "email": "info@rainscope.ca",
+  "rentalsEmail": "rentals@rainscope.ca",
+  "instagramHandle": "@rainscope.ca",
+  "instagramUrl": "https://www.instagram.com/rainscope.ca/",
+  "foundingDate": "2021-12-14",
+  "hoursText": [
+    "Mon & Fri: 9 am – 5 pm",
+    "Tue – Thu: by appointment"
+  ],
+  "openingHours": [
+    { "days": ["Monday", "Friday"], "opens": "09:00", "closes": "17:00" }
+  ]
+}

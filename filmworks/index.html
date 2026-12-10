@@ -20,7 +20,8 @@ theme: filmworks
   "url": "{{ siteSettings.domain }}/filmworks/",
   "image": "{{ siteSettings.defaultOgImage | default(siteSettings.domain ~ '/assets/og-default.jpg') }}",
   "description": {{ pd.description | dump | safe }},
-  "email": "{{ siteSettings.contactEmail }}",
+  "email": "{{ business.email }}",
+  "telephone": "{{ business.phoneE164 }}",
   "areaServed": {
     "@type": "City",
     "name": "Vancouver",
@@ -31,7 +32,9 @@ theme: filmworks
   },
   "address": {
     "@type": "PostalAddress",
+    "streetAddress": "{{ business.streetAddress }}",
     "addressLocality": "Vancouver",
+    "postalCode": "{{ business.postalCode }}",
     "addressRegion": "BC",
     "addressCountry": "CA"
   },

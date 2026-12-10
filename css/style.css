@@ -276,6 +276,19 @@ footer.site-footer {
   color: var(--color-text-primary);
 }
 
+.footer-nap {
+  font-style: normal;
+}
+
+.footer-nap a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.footer-nap a:hover {
+  color: var(--color-accent);
+}
+
 .footer-links h4,
 .footer-contact h4,
 .footer-map h4 {
