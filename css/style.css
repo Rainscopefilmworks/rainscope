@@ -466,7 +466,8 @@ main.site-content > section {
   letter-spacing: -0.02em;
 }
 
-.section-title span {
+.section-title span,
+.section-eyebrow {
   display: block;
   font-size: 0.85rem;
   text-transform: uppercase;
@@ -474,6 +475,17 @@ main.site-content > section {
   color: var(--color-accent);
   margin-bottom: 0.5rem;
   font-family: var(--font-sans);
+}
+
+/* Eyebrow kept outside the h2 (same look as the in-heading span). */
+.section-eyebrow {
+  text-align: center;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.testimonials .section-eyebrow {
+  padding: 0 1.5rem;
 }
 
 .section-intro {

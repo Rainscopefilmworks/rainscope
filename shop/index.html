@@ -96,10 +96,8 @@ theme: shop
   <main class="site-content commerce-atmosphere">
     <section class="commerce-hero" aria-labelledby="commerce-hero-title">
       <div class="commerce-hero-inner">
-        <h1 class="section-title" id="commerce-hero-title">
-          <span>{{ pd.heroTagline | default(pd.sectionSubtitle) }}</span>
-          {{ pd.sectionTitle }}
-        </h1>
+        <p class="section-title commerce-hero-eyebrow"><span>{{ pd.heroTagline | default(pd.sectionSubtitle) }}</span></p>
+        <h1 class="section-title" id="commerce-hero-title">{{ pd.sectionTitle }}</h1>
         <p class="commerce-hero-lead">{{ pd.heroLead | default(pd.description) }}</p>
         <p class="commerce-hero-crosslink">Need it for a shoot, not to keep? <a href="{{ base }}rentals/">Rent it instead</a>.</p>
       </div>

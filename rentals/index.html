@@ -14,18 +14,50 @@ theme: rentals
   {% set schemaJson %}
 {
   "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {% for item in faqItems | byTag("rentals") %}
+  "@graph": [
     {
-      "@type": "Question",
-      "name": {{ item.question | dump | safe }},
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": {{ item.answer | dump | safe }}
-      }
-    }{% if not loop.last %},{% endif %}
-    {% endfor %}
+      "@type": "FAQPage",
+      "mainEntity": [
+        {% for item in faqItems | byTag("rentals") %}
+        {
+          "@type": "Question",
+          "name": {{ item.question | dump | safe }},
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": {{ item.answer | dump | safe }}
+          }
+        }{% if not loop.last %},{% endif %}
+        {% endfor %}
+      ]
+    },
+    {
+      "@type": "LocalBusiness",
+      "name": "Rainscope Rentals",
+      "url": "{{ siteSettings.domain }}/rentals/",
+      "image": "{{ siteSettings.defaultOgImage | default(siteSettings.domain ~ '/assets/og-default.jpg') }}",
+      "description": {{ pd.description | dump | safe }},
+      "email": "{{ siteSettings.contactEmail }}",
+      "areaServed": {
+        "@type": "City",
+        "name": "Vancouver",
+        "containedInPlace": {
+          "@type": "AdministrativeArea",
+          "name": "British Columbia"
+        }
+      },
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Vancouver",
+        "addressRegion": "BC",
+        "addressCountry": "CA"
+      },
+      "parentOrganization": {
+        "@type": "Organization",
+        "name": "{{ siteSettings.siteName }}",
+        "url": "{{ siteSettings.domain }}/"
+      },
+      "knowsAbout": ["Camera rentals", "Cinema lens rentals", "Grip equipment rentals", "Lighting rentals", "Audio equipment rentals"]
+    }
   ]
 }
   {% endset %}
@@ -173,12 +205,10 @@ theme: rentals
   <main class="site-content commerce-atmosphere">
     <section class="commerce-hero" aria-labelledby="commerce-hero-title">
       <div class="commerce-hero-inner">
-        <h1 class="section-title" id="commerce-hero-title">
-          <span>{{ pd.heroTagline | default(pd.sectionSubtitle) }}</span>
-          {{ pd.sectionTitle }}
-        </h1>
+        <p class="section-title commerce-hero-eyebrow"><span>{{ pd.heroTagline | default(pd.sectionSubtitle) }}</span></p>
+        <h1 class="section-title" id="commerce-hero-title">{{ pd.sectionTitle }}</h1>
         <p class="commerce-hero-lead">{{ pd.heroLead | default(pd.description) }}</p>
-        <p class="commerce-hero-crosslink">Need a full crew, not just gear? Explore <a href="{{ base }}filmworks/">Filmworks</a> or <a href="{{ base }}live/">Live AV</a>. See what's trending in our <a href="{{ base }}blog/">Gear Blog</a>.</p>
+        <p class="commerce-hero-crosslink">Need a full crew, not just gear? Explore <a href="{{ base }}filmworks/">video production with Filmworks</a> or <a href="{{ base }}live/">live event AV and webcasting</a>. See what's trending in our <a href="{{ base }}blog/">Gear Blog</a>.</p>
       </div>
     </section>
 
