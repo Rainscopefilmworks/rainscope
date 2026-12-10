@@ -431,6 +431,7 @@ theme: filmworks
         Need gear or an event crew? Explore our <a href="{{ base }}rentals/">equipment rentals</a> and <a href="{{ base }}live/">audio visual services</a>.
       </p>
 
+      <h2 class="section-title font-display">Video Production Services in Vancouver</h2>
       <div class="service-ledger dept-ledger">
         {% for service in filmworksServices %}
         <article class="service-ledger-row dept-row">
@@ -444,10 +445,8 @@ theme: filmworks
 
     <!-- Commercial & Corporate Section -->
     <section class="container work-gallery-section section-band reveal">
-      <h2 class="section-title font-display">
-        <span>Brand & Corporate</span>
-        {{ pd.sectionCommercialTitle | default('Commercial Showcase') }}
-      </h2>
+      <p class="section-eyebrow">Brand & Corporate</p>
+      <h2 class="section-title font-display">{{ pd.sectionCommercialTitle | default('Commercial Showcase') }}</h2>
       <p class="section-intro">{{ pd.sectionCommercialIntro }}</p>
       
       <div class="video-gallery-grid">
@@ -479,10 +478,8 @@ theme: filmworks
 
     <!-- Narrative Films Section -->
     <section class="container film-gallery-section section-band reveal">
-      <h2 class="section-title font-display">
-        <span>{{ pd.sectionFilmsSubtitle | default('Narrative') }}</span>
-        {{ pd.sectionFilmsTitle }}
-      </h2>
+      <p class="section-eyebrow">{{ pd.sectionFilmsSubtitle | default('Narrative') }}</p>
+      <h2 class="section-title font-display">{{ pd.sectionFilmsTitle }}</h2>
       <p class="section-intro">{{ pd.sectionFilmsIntro }}</p>
       
       <div class="film-grid">
@@ -523,10 +520,8 @@ theme: filmworks
     <!-- Client Lead / Project Planner Form -->
     <section class="container section-band cta-section reveal">
       <div class="glass-panel planner-form-container">
-        <h2 class="section-title font-display" style="font-size: 2rem; margin-bottom: 2rem;">
-          <span>Get In Touch</span>
-          Start Your Project
-        </h2>
+        <p class="section-eyebrow">Get In Touch</p>
+        <h2 class="section-title font-display" style="font-size: 2rem; margin-bottom: 2rem;">Start Your Project</h2>
         
         <form id="project-planner-form" novalidate data-endpoint="https://script.google.com/macros/s/AKfycbzMvRqqR_oA5YBljGVrkbpl3EFjQljEu-_uHaHwIJdQPdFw_jWvrxznR7ik-Lu_dURkdw/exec">
           <div class="form-group">

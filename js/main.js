@@ -313,6 +313,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const container = form.parentElement;
       const originalTitle = container.querySelector('.section-title');
+      const originalEyebrow = container.querySelector('.section-eyebrow');
       const usesGoogleForms = googleFormIds.has(form.id) && window.GoogleForms;
 
       if (usesGoogleForms) {
@@ -336,6 +337,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       setTimeout(() => {
         if (originalTitle) originalTitle.style.display = 'none';
+        if (originalEyebrow) originalEyebrow.style.display = 'none';
         
         let successMessage = '';
         if (form.id === 'project-planner-form') {

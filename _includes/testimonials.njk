@@ -1,10 +1,8 @@
 {% set shownTestimonials = testimonials | withTag(testimonialTag) %}
 {% if shownTestimonials.length > 0 %}
 <section class="testimonials reveal" id="testimonials" aria-label="Client testimonials">
-  <h2 class="section-title font-display testimonials-heading">
-    <span>What Clients Say</span>
-    Testimonials
-  </h2>
+  <p class="section-eyebrow">What Clients Say</p>
+  <h2 class="section-title font-display testimonials-heading">Testimonials</h2>
   <div class="testimonials-slider">
     {% for testimonial in shownTestimonials %}
     <div class="testimonial-slide{% if loop.first %} active{% endif %}" style="background-image: url('{{ testimonial.image }}');">

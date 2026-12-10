@@ -445,10 +445,8 @@ nav: about
 
     <!-- Story -->
     <section class="container section-band reveal">
-      <h2 class="section-title font-display">
-        <span>{{ pd.sectionStorySubtitle }}</span>
-        {{ pd.sectionStoryTitle }}
-      </h2>
+      {% if pd.sectionStorySubtitle %}<p class="section-eyebrow">{{ pd.sectionStorySubtitle }}</p>{% endif %}
+      <h2 class="section-title font-display">{{ pd.sectionStoryTitle }}</h2>
       <p class="intro-lead content-narrow">
         {{ pd.intro }}
         Need production, gear, or an event crew? Start with <a class="divlink-filmworks" href="{{ base }}filmworks/">Filmworks</a>, browse <a class="divlink-rentals" href="{{ base }}rentals/">Rentals</a>, or book <a class="divlink-live" href="{{ base }}live/">Live</a>.
@@ -457,10 +455,8 @@ nav: about
 
     <!-- Values -->
     <section class="container section-band reveal">
-      <h2 class="section-title font-display">
-        <span>{{ pd.sectionValuesSubtitle }}</span>
-        {{ pd.sectionValuesTitle }}
-      </h2>
+      {% if pd.sectionValuesSubtitle %}<p class="section-eyebrow">{{ pd.sectionValuesSubtitle }}</p>{% endif %}
+      <h2 class="section-title font-display">{{ pd.sectionValuesTitle }}</h2>
       <p class="section-intro">{{ pd.sectionValuesIntro }}</p>
 
       <div class="value-grid">
@@ -477,10 +473,8 @@ nav: about
 
     <!-- Team Profiles Section -->
     <section class="container section-band reveal">
-      <h2 class="section-title font-display">
-        <span>The Crew</span>
-        {{ pd.sectionTeamTitle }}
-      </h2>
+      <p class="section-eyebrow">The Crew</p>
+      <h2 class="section-title font-display">{{ pd.sectionTeamTitle }}</h2>
       <p class="section-intro">{{ pd.sectionTeamIntro }}</p>
 
       <div class="team-grid">
@@ -500,10 +494,8 @@ nav: about
 
     <!-- FAQ -->
     <section class="container section-band reveal">
-      <h2 class="section-title font-display">
-        <span>{{ pd.sectionFaqSubtitle }}</span>
-        {{ pd.sectionFaqTitle }}
-      </h2>
+      {% if pd.sectionFaqSubtitle %}<p class="section-eyebrow">{{ pd.sectionFaqSubtitle }}</p>{% endif %}
+      <h2 class="section-title font-display">{{ pd.sectionFaqTitle }}</h2>
 
       <div class="about-faq-list content-narrow">
         {% for item in faqItems | byTag("about") %}
@@ -518,10 +510,8 @@ nav: about
     <!-- Closing: pick a division -->
     <section class="container section-band reveal">
       <div class="gradient-rule" style="margin-top: 0; margin-bottom: 2rem;"></div>
-      <h2 class="section-title font-display">
-        <span>{{ pd.sectionClosingSubtitle }}</span>
-        {{ pd.sectionClosingTitle }}
-      </h2>
+      {% if pd.sectionClosingSubtitle %}<p class="section-eyebrow">{{ pd.sectionClosingSubtitle }}</p>{% endif %}
+      <h2 class="section-title font-display">{{ pd.sectionClosingTitle }}</h2>
       <p class="section-intro">{{ pd.sectionClosingIntro }}</p>
 
       <div class="division-cta-grid">
