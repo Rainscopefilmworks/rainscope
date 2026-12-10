@@ -48,7 +48,7 @@ if command -v apt-get >/dev/null; then
 fi
 "$HERE/.venv/bin/crawl4ai-setup" || true
 
-echo "==> systemd user timers (blog Mondays 7:00, SEO audit Thursdays 7:00, Discord check every 5 min)"
+echo "==> systemd user timers (blog Mondays 7:00, SEO audit Thursdays 7:00, Discord check every minute)"
 UNIT_DIR="$HOME/.config/systemd/user"
 mkdir -p "$UNIT_DIR" "$HERE/logs"
 for f in gearblog.service gearblog.timer gearblog-review.service gearblog-review.timer \

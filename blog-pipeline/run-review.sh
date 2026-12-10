@@ -1,5 +1,5 @@
 #!/bin/bash
-# Run every 5 minutes: checks Discord for replies to the pending gear blog
+# Run every minute: checks Discord for replies to the pending gear blog
 # draft and to the weekly SEO audit report / fixes.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"

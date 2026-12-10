@@ -7,13 +7,13 @@ Weekly on-page SEO audit of rainscope.ca, with fixes on approval.
           data, thin content, broken links, sitemap coverage, links to
           /rentals/), have Claude (Claude Code CLI, subscription login) rank
           the problems and suggest fixes, and post the report to Discord.
-  poll    Check Discord for replies to the report (run every 5 minutes):
-            fix            Claude fixes everything it can in the repo
-            fix 1 3        only those numbered fixes
-            fix <words>    fixes with extra instructions
-            skip           dismiss this week's report
-          The fixes go on an seo-fix/<date> branch (Cloudflare preview). Reply
-          to that message with approve (merge to main), skip, or more changes.
+  poll    Check Discord (run every minute while a report is waiting):
+            ✅ reaction / "approve" / "fix"   do everything: repo fixes are merged to
+                                             main, Sanity copy is edited and published,
+                                             Cloudflare redirects are added
+            1️⃣ 2️⃣ ... then ✅ / "fix 1 3"      only those numbered items
+            ❌ reaction / "skip"              dismiss this week's report
+            ↩️ reaction / "undo"              (on the result message) revert it all
   status  Print what's waiting for a reply.
 
 Usage:
@@ -44,6 +44,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import review  # noqa: E402  (Discord + git helpers shared with the blog review bot)
+import seo_apply  # noqa: E402  (Sanity + Cloudflare changes)
 
 REPO = HERE.parent
 STATE = HERE / "state" / "seo"
@@ -363,6 +364,17 @@ REPORT_SCHEMA = {
                 "where": {"type": "string", "enum": ["repo", "sanity", "cloudflare", "other"],
                           "description": "repo = a template/page/CSS/JS file in the git repo; sanity = content edited in Sanity Studio"},
                 "files": {"type": "array", "items": {"type": "string"}},
+                "sanity_edits": {"type": "array", "description": "Exact text edits to apply automatically when where=sanity",
+                    "items": {"type": "object", "additionalProperties": False,
+                              "required": ["doc_type", "path", "value"],
+                              "properties": {
+                                  "doc_type": {"type": "string", "enum": ["page", "siteSettings"]},
+                                  "slug": {"type": "string", "description": "page slug: landing, filmworks, live, rentals, shop or about"},
+                                  "path": {"type": "string", "description": "field path, e.g. title, description, heroSubtitle, or panels[id==\"live\"].subtitle"},
+                                  "value": {"type": "string", "description": "the complete new text"}}}},
+                "redirects": {"type": "array", "description": "Cloudflare host redirects to add when where=cloudflare",
+                    "items": {"type": "object", "additionalProperties": False, "required": ["from_host"],
+                              "properties": {"from_host": {"type": "string", "description": "e.g. www.rainscope.ca; always redirects to https://rainscope.ca keeping the path"}}}},
             }}},
     },
 }
@@ -376,8 +388,14 @@ Weigh all three when ranking; don't skew priorities toward one line, and
 favour fixes that help each line rank for its own local searches. The site is Eleventy (this repo, your
 working directory) on Cloudflare Pages. Page text, titles and descriptions for
 most pages come from Sanity CMS: they are fetched at build time into
-_data/*.json, so changes to that copy must be made in Sanity Studio
-(where="sanity"), not by editing _data. Templates, layouts, blog posts, CSS
+_data/*.json, so changes to that copy must be made in Sanity (where="sanity"),
+not by editing _data. For every sanity fix, fill sanity_edits with the exact
+final text for each field (read _data/sitePages.json and studio/schemas/ to
+get the doc slug and field names right; each edit replaces one text field in
+full, and titles should stay under 60 characters, descriptions under 160).
+For a cloudflare fix about a host that should redirect to https://rainscope.ca,
+fill redirects. Fixes are applied automatically as soon as the owner approves,
+so only put text in sanity_edits that you are confident is right. Templates, layouts, blog posts, CSS
 and JS are in the repo (where="repo"). You may read repo files to find where
 a problem comes from and name the files.
 
@@ -568,28 +586,29 @@ def audit(args) -> int:
         if old and old.get("branch"):
             review.git("push", "origin", "--delete", old["branch"], check=False)
             remove_worktree()
-        repo_fixes = [n for n, f in enumerate(report["fixes"], 1) if f["where"] == "repo"]
-        howto = ("Reply to this message with **fix** to have Claude make the repo fixes "
-                 f"({', '.join(map(str, repo_fixes))}) on a preview branch, **fix 1 3** for only some, "
-                 "or **skip**. Sanity/Cloudflare items need a manual change." if repo_fixes else
-                 "Nothing here can be fixed in the repo; the items above need a manual change in Sanity or Cloudflare.")
+        auto = [n for n, f in enumerate(report["fixes"], 1) if automatable(f)]
+        howto = ("Tap ✅ to apply everything automatically (repo fixes go live, Sanity copy is edited, "
+                 f"redirects added: items {', '.join(map(str, auto))}), or pick numbers first to apply only those. "
+                 "❌ dismisses. Replying **approve**, **fix 1 3** or **skip** works too." if auto else
+                 "Nothing here can be applied automatically; the items above need a manual change.")
         msg = discord_upload(f"🔎 Weekly SEO audit of {origin}: {diff}.\n{howto}", fixes_embed(report, date),
                              f"seo-audit-{date}.md", md.encode())
         save_pending({"date": date, "report": report, "bot_message_ids": [msg["id"]], "last_seen_id": msg["id"],
                       "stage": "report"})
+        review.add_reactions(msg["id"], [review.OK, review.NO] + review.NUMBERS[:len(report["fixes"])])
     finally:
         lock.__exit__(None, None, None)
     log("posted report to Discord")
     return 0
 
 
-# ---------------------------------------------------------------- fixes
+# ---------------------------------------------------------------- applying an approval
 
 FIX_SCHEMA = {
     "type": "object", "additionalProperties": False, "required": ["summary", "manual"],
     "properties": {
         "summary": {"type": "string", "description": "What you changed, 1-5 short bullet lines"},
-        "manual": {"type": "string", "description": "Anything that still needs a manual change (Sanity, Cloudflare), or empty"},
+        "manual": {"type": "string", "description": "Anything that still needs a manual change, or empty"},
     },
 }
 
@@ -598,12 +617,13 @@ deployed by Cloudflare Pages. Rainscope has three equal business lines: Rentals,
 Filmworks (video production) and Live (event AV/production); keep copy accurate to
 the page's line. Make the smallest correct edits to templates,
 layouts, pages, blog posts, CSS or JS in this repo to fix the items below.
+These changes go live as soon as you finish, so be careful and keep every
+page valid.
 
 Rules:
 - Do NOT edit _data/*.json (generated from Sanity CMS at build time),
-  blog-pipeline/, worker/, studio/, package files or any .env file. If a fix
-  needs a Sanity content change, don't fake it in a template: list it in
-  "manual" with the exact new text.
+  blog-pipeline/, worker/, studio/, package files or any .env file. Sanity
+  copy changes are applied separately; don't fake them in a template.
 - Keep the design and wording style; don't restructure pages.
 - Don't add per-item rental pages.
 - Only change what the fixes call for.
@@ -611,6 +631,11 @@ Rules:
 {extra}FIXES TO MAKE (JSON)
 {fixes}
 """
+
+
+def automatable(f: dict) -> bool:
+    return (f["where"] == "repo" or (f["where"] == "sanity" and bool(f.get("sanity_edits")))
+            or (f["where"] == "cloudflare" and bool(f.get("redirects"))))
 
 
 def remove_worktree() -> None:
@@ -644,74 +669,149 @@ def apply_fixes(fixes: list[dict], extra: str) -> tuple[str, str, list[str]]:
     return out["summary"], out.get("manual", ""), changed
 
 
-def compare_url(branch: str) -> str:
-    remote = review.git("remote", "get-url", "origin")
-    m = re.search(r"github\.com[:/](.+?)(?:\.git)?$", remote)
-    return f"https://github.com/{m.group(1)}/compare/main...{branch}" if m else ""
+def build_check() -> str:
+    """Build the committed worktree with Eleventy before anything goes live. Skipped if deps aren't installed."""
+    eleventy = REPO / "node_modules" / ".bin" / "eleventy"
+    if not eleventy.exists():
+        return "build not checked (run `npm ci` in the repo on RS SERVER to enable the pre-merge build check)"
+    link = WORKTREE / "node_modules"
+    out = STATE / "build-check"
+    shutil.rmtree(out, ignore_errors=True)
+    try:
+        link.symlink_to(REPO / "node_modules")
+        proc = subprocess.run([str(eleventy), f"--output={out}"], cwd=WORKTREE, capture_output=True, text=True, timeout=600)
+    finally:
+        link.unlink(missing_ok=True)
+        shutil.rmtree(out, ignore_errors=True)
+    if proc.returncode != 0:
+        raise RuntimeError("the site failed to build with these changes: " + (proc.stderr or proc.stdout)[-400:])
+    return "site build passed"
 
 
-def post_fix(p: dict, summary: str, manual: str, changed: list[str], reply_to: str) -> None:
-    url = review.preview_url(p["branch"], "/")
-    embed = {"title": f"SEO fixes {p['date']} (revision {p.get('revision', 0)})", "url": compare_url(p["branch"]),
-             "description": (summary + (f"\n\n**Still manual:**\n{manual}" if manual.strip() else "")
-                             + "\n\n**Files:** " + ", ".join(changed))[:4000]}
-    msg = review.send(f"🛠️ Fixes are on `{p['branch']}`. Preview (ready ~2 min): {url}\n"
-                      "Reply to this message with **approve** to merge to the live site, **skip** to drop it, "
-                      "or tell me what to change.", embed, reply_to)
-    p["bot_message_ids"].append(msg["id"])
-    p["last_seen_id"] = msg["id"]
+def parse_selection(text: str) -> tuple[list[int], str]:
+    """'fix 1 3' -> ([1, 3], ''); 'fix keep the home title' -> ([], 'keep the home title')."""
+    rest = re.sub(r"^\s*\w+[\s:,]*", "", text, count=1)
+    if rest and re.fullmatch(r"[\d\s,&]*(?:and[\d\s,&]*)*", rest):
+        return [int(n) for n in re.findall(r"\d+", rest)], ""
+    return [], rest.strip()
 
 
-def start_fix(p: dict, text: str, reply_to: str) -> None:
-    rest = re.sub(r"^\s*fix\w*[\s:,]*", "", text, flags=re.I)
-    # "fix 1 3" / "fix 1, 3 and 5" picks fixes by number; any other words are instructions.
-    nums = ([int(n) for n in re.findall(r"\d+", rest)]
-            if rest and re.fullmatch(r"[\d\s,&]*(?:and[\d\s,&]*)*", rest) else [])
-    fixes = [f for n, f in enumerate(p["report"]["fixes"], 1) if (n in nums if nums else f["where"] == "repo")]
-    if not fixes:
-        review.send("There's nothing to fix in the repo for those numbers.", reply_to=reply_to)
-        return
-    review.send(f"🛠️ Working on {len(fixes)} fix(es)…", reply_to=reply_to)
-    p["branch"] = f"seo-fix/{p['date']}"
-    remove_worktree()
-    review.git("fetch", "origin", "main")
-    review.git("worktree", "add", "--force", "-B", p["branch"], str(WORKTREE), "origin/main")
-    summary, manual, changed = apply_fixes(fixes, "" if nums else rest)
-    if not changed:
-        review.send("Claude made no repo changes." + (f"\n**Manual:** {manual}"[:1800] if manual else ""), reply_to=reply_to)
-        return
-    wt_git("add", "-A")
-    wt_git("commit", "-m", f"SEO fixes from weekly audit {p['date']}\n\n{summary}")
-    wt_git("push", "-f", "-u", "origin", p["branch"])
-    p["stage"], p["revision"] = "fix", 0
-    post_fix(p, summary, manual, changed, reply_to)
+def run_approved(p: dict, nums: list[int], extra: str, reply_to: str) -> bool:
+    """One approval does it all: repo fixes -> Sanity -> Cloudflare -> merge to main."""
+    picked = [f for n, f in enumerate(p["report"]["fixes"], 1) if (n in nums if nums else True)]
+    todo = [f for f in picked if automatable(f)]
+    manual = [f["title"] for f in picked if not automatable(f)]
+    if not todo:
+        review.send("There's nothing here I can apply automatically for that selection.", reply_to=reply_to)
+        return False
+    review.send(f"🛠️ Applying {len(todo)} item(s)…", reply_to=reply_to)
+    repo_fixes = [f for f in todo if f["where"] == "repo"]
+    sanity_edits = [{"doc": {"type": e["doc_type"], **({"slug": e["slug"]} if e.get("slug") else {})},
+                     "path": e["path"], "value": e["value"]}
+                    for f in todo if f["where"] == "sanity" for e in f["sanity_edits"]]
+    redirects = [r for f in todo if f["where"] == "cloudflare" for r in f["redirects"]]
+    cfg = seo_apply.configured()
+    if sanity_edits and not cfg["sanity"]:
+        manual += [f["title"] + " (SANITY_WRITE_TOKEN missing)" for f in todo if f["where"] == "sanity"]
+        sanity_edits = []
+    if redirects and not cfg["cloudflare"]:
+        manual += [f["title"] + " (CLOUDFLARE_API_TOKEN missing)" for f in todo if f["where"] == "cloudflare"]
+        redirects = []
+
+    done: list[str] = []
+    undo: dict = {"sanity": [], "redirects": [], "merge": None}
+    branch = f"seo-fix/{p['date']}"
+    try:
+        changed: list[str] = []
+        note = ""
+        if repo_fixes:
+            remove_worktree()
+            review.git("fetch", "origin", "main")
+            review.git("worktree", "add", "--force", "-B", branch, str(WORKTREE), "origin/main")
+            summary, claude_manual, changed = apply_fixes(repo_fixes, extra)
+            if claude_manual.strip():
+                manual.append(claude_manual.strip())
+            if changed:
+                wt_git("add", "-A")
+                wt_git("commit", "-m", f"SEO fixes from weekly audit {p['date']}\n\n{summary}")
+                note = build_check()
+                done.append("Repo: " + summary.strip() + f"\nFiles: {', '.join(changed)} ({note})")
+            else:
+                manual.append("repo fixes: Claude made no changes")
+        if sanity_edits:
+            lines, undo["sanity"] = seo_apply.apply_sanity(sanity_edits)
+            done += lines
+        if redirects:
+            lines, undo["redirects"] = seo_apply.apply_redirects(redirects)
+            done += lines
+        if changed:
+            review.git("fetch", "origin", "main")
+            wt_git("checkout", "--detach", "origin/main")
+            wt_git("merge", "--no-ff", "-m", f"Merge SEO fixes from audit {p['date']}", branch)
+            undo["merge"] = wt_git("rev-parse", "HEAD")
+            wt_git("push", "origin", "HEAD:main")
+    except Exception as e:  # noqa: BLE001
+        log(f"apply failed, rolling back: {e}")
+        # A group that failed midway already rolled itself back and attached what it couldn't revert.
+        for key, fn in (("sanity", seo_apply.undo_sanity), ("redirects", seo_apply.undo_redirects)):
+            undo[key] = e.leftover if getattr(e, "group", None) == key else fn(undo[key])
+        stuck = [k for k in ("sanity", "redirects") if undo[k]]
+        if stuck:
+            msg = review.send(f"⚠️ It failed ({str(e)[:300]}) and I couldn't roll back everything: "
+                              f"{', '.join(stuck)} changes are still live. Reply **undo** to retry the rollback.",
+                              reply_to=reply_to)
+            p.update({"stage": "done", "undo": undo, "bot_message_ids": [msg["id"]],
+                      "last_seen_id": msg["id"], "done_at": time.time()})
+            review.add_reactions(msg["id"], [review.UNDO])
+            return True
+        review.send(f"⚠️ Nothing was left half-applied. It failed with: {str(e)[:400]}\n"
+                    "Reply **approve** to try again, or **skip**.", reply_to=reply_to)
+        return False
+    finally:
+        remove_worktree()
+        review.git("push", "origin", "--delete", branch, check=False)
+        review.git("branch", "-D", branch, check=False)
+
+    body = "\n".join(f"• {d}" for d in done)
+    if manual:
+        body += "\n\n**Still manual:** " + "; ".join(manual)
+    msg = review.send(f"✅ Done. Everything you approved is applied; the site rebuilds in a couple of minutes.\n"
+                      f"{body}\n\nTap ↩️ or reply **undo** to revert all of it.", reply_to=reply_to)
+    review.add_reactions(msg["id"], [review.UNDO])
+    p.update({"stage": "done", "undo": undo, "bot_message_ids": [msg["id"]], "last_seen_id": msg["id"],
+              "done_at": time.time()})
+    return True
 
 
-def revise_fix(p: dict, text: str, reply_to: str) -> None:
-    review.send("✏️ Got it, revising the fixes…", reply_to=reply_to)
-    if not WORKTREE.exists():
-        review.git("fetch", "origin", p["branch"])
-        review.git("worktree", "add", "--force", "-B", p["branch"], str(WORKTREE), f"origin/{p['branch']}")
-    summary, manual, changed = apply_fixes([], text)
-    if not changed:
-        review.send("No further changes were made.", reply_to=reply_to)
-        return
-    wt_git("add", "-A")
-    wt_git("commit", "-m", f"SEO fixes {p['date']}: revision\n\n{summary}")
-    wt_git("push", "origin", p["branch"])
-    p["revision"] = p.get("revision", 0) + 1
-    post_fix(p, summary, manual, changed, reply_to)
+def undo_all(p: dict, reply_to: str) -> bool:
+    """Revert everything. Returns True when fully reverted; otherwise keeps what's left in p['undo'] for a retry."""
+    u = p.get("undo") or {}
+    problems = []
+    if u.get("merge"):
+        try:
+            remove_worktree()
+            review.git("fetch", "origin", "main")
+            review.git("worktree", "add", "--force", "--detach", str(WORKTREE), "origin/main")
+            wt_git("revert", "-m", "1", "--no-edit", u["merge"])
+            wt_git("push", "origin", "HEAD:main")
+            u["merge"] = None
+        except Exception as e:  # noqa: BLE001
+            problems.append(f"repo revert failed ({str(e)[:200]}); revert merge commit {u['merge'][:8]} by hand")
+        finally:
+            remove_worktree()
+    for key, fn in (("sanity", seo_apply.undo_sanity), ("redirects", seo_apply.undo_redirects)):
+        u[key] = fn(u.get(key) or [])
+        if u[key]:
+            problems.append(f"{key} undo failed for {len(u[key])} change(s)")
+    p["undo"] = u
+    if problems:
+        review.send("⚠️ Partly reverted: " + "; ".join(problems) + ". Reply **undo** to retry.", reply_to=reply_to)
+        return False
+    review.send("↩️ Reverted.", reply_to=reply_to)
+    return True
 
 
-def merge_fix(p: dict, reply_to: str) -> None:
-    review.git("fetch", "origin", "main", p["branch"])
-    wt_git("checkout", "--detach", "origin/main")
-    wt_git("merge", "--no-ff", "-m", f"Merge SEO fixes from audit {p['date']}", f"origin/{p['branch']}")
-    wt_git("push", "origin", "HEAD:main")
-    review.git("push", "origin", "--delete", p["branch"], check=False)
-    remove_worktree()
-    review.git("branch", "-D", p["branch"], check=False)
-    review.send(f"✅ Merged. Live on {SITE} in a couple of minutes.", reply_to=reply_to)
+APPROVE_WORDS = review.APPROVE | {"fix", "apply", "all", "ok", "okay", "do it", "approve all", "fix all"}
 
 
 def poll(_args=None) -> int:
@@ -719,6 +819,30 @@ def poll(_args=None) -> int:
         p = load_pending()
         if not p:
             return 0
+        mid = p["bot_message_ids"][-1]
+        try:
+            if p["stage"] == "done":
+                if time.time() - p.get("done_at", 0) > 3 * 86400:
+                    save_pending(None)
+                    return 0
+                if not p.get("undo_tried") and review.reacted(mid, review.UNDO):
+                    p["undo_tried"] = True  # a retry after a partial failure needs a reply, not the same tap
+                    save_pending(p if not undo_all(p, mid) else None)
+                    return 0
+            else:
+                if not p.get("reactions_off") and review.reacted(mid, review.NO):
+                    review.send("🗑️ Dismissed. See you at next week's audit.", reply_to=mid)
+                    save_pending(None)
+                    return 0
+                if not p.get("reactions_off") and review.reacted(mid, review.OK):
+                    nums = [n for n, e in enumerate(review.NUMBERS[:len(p["report"]["fixes"])], 1)
+                            if review.reacted(mid, e)]
+                    if not run_approved(p, nums, "", mid):
+                        p["reactions_off"] = True  # don't retry the same ✅ every minute; a reply still can
+                    save_pending(p)
+                    return 0
+        except Exception as e:  # noqa: BLE001
+            log(f"reaction handling failed: {e}")
         msgs = review.discord("GET", f"/channels/{review.channel()}/messages?after={p['last_seen_id']}&limit=100") or []
         for m in sorted(msgs, key=lambda m: int(m["id"])):
             p["last_seen_id"] = m["id"]
@@ -728,27 +852,26 @@ def poll(_args=None) -> int:
                 continue
             text = (m.get("content") or "").strip()
             word = re.sub(r"[^a-z ]", "", text.lower()).strip()
+            first = word.split(" ")[0] if word else ""
             log(f"reply: {text[:80]!r}")
             try:
-                if word in review.SKIP:
-                    if p.get("branch"):
-                        review.git("push", "origin", "--delete", p["branch"], check=False)
-                        remove_worktree()
+                if p["stage"] == "done":
+                    if first == "undo" or word in {"revert", "roll back", "rollback"}:
+                        save_pending(p if not undo_all(p, m["id"]) else None)
+                        return 0
+                    review.send("Reply **undo** to revert this, otherwise nothing more is needed.", reply_to=m["id"])
+                elif word in review.SKIP:
                     review.send("🗑️ Dismissed. See you at next week's audit.", reply_to=m["id"])
                     save_pending(None)
                     return 0
-                if p["stage"] == "report":
-                    if text.lower().startswith("fix"):
-                        start_fix(p, text, m["id"])
-                    else:
-                        review.send("Reply **fix** (or **fix 1 3**) to have Claude make the repo fixes, or **skip**.",
-                                    reply_to=m["id"])
-                elif word in review.APPROVE:
-                    merge_fix(p, m["id"])
-                    save_pending(None)
+                elif first in APPROVE_WORDS or word in APPROVE_WORDS:
+                    nums, extra = parse_selection(text)
+                    run_approved(p, nums, extra, m["id"])
+                    save_pending(p)
                     return 0
                 else:
-                    revise_fix(p, text, m["id"])
+                    review.send("Tap ✅ (or reply **approve**) to apply everything, **fix 1 3** for only some items, "
+                                "or **skip**.", reply_to=m["id"])
             except Exception as e:  # noqa: BLE001
                 log(f"failed: {e}")
                 review.send(f"⚠️ That didn't work: {str(e)[:300]}", reply_to=m["id"])
