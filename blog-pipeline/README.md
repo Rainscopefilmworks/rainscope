@@ -51,14 +51,16 @@ Every Thursday at 7:00 AM the same server audits rainscope.ca itself:
 4. asks Claude (same Claude Code login as the blog, read-only access to the repo) to rank the real problems, weighing Rentals, Filmworks and Live equally, and write up to 10 concrete fixes, each marked **repo** (fixable in code), **sanity** (edit in Sanity Studio) or **cloudflare**,
 5. posts the ranked list to Discord in the review channel, with the full report attached as Markdown. The report also says how many findings are new or resolved since last week.
 
-Reply to the report:
+Approve it once and everything is applied. On the report message:
 
-- **fix**: Claude makes all the **repo** fixes on an `seo-fix/<date>` branch and posts the Cloudflare preview plus a GitHub diff link,
-- **fix 1 3**: only those numbered fixes,
-- **fix** followed by words (e.g. "fix, but keep the home page title as is"): all repo fixes with your instructions,
-- **skip**: dismiss this week's report.
+- tap ✅ (or reply **approve** / **fix**): Claude makes the **repo** fixes and checks the site still builds, Sanity copy edits are written and published, Cloudflare redirects are added, and the repo changes are merged to `main`. If any step fails, the earlier steps are rolled back and nothing is left half-applied.
+- tap number reactions (1️⃣ 2️⃣ ...) first, then ✅ (or reply **fix 1 3**): only those items,
+- **fix** followed by words (e.g. "fix, but keep the home page title as is"): everything, with your instructions for the repo changes,
+- tap ❌ (or reply **skip**): dismiss this week's report.
 
-Then reply to the fixes message with **approve** to merge them to `main` (the site rebuilds), **skip** to drop them, or anything else to have Claude revise. Claude can't touch `_data/*.json` (generated from Sanity), `blog-pipeline/`, `worker/`, `studio/` or `.env` files; edits there are reverted, and Sanity text changes are listed under "Still manual" with the exact new copy. If Claude Code fails, the raw findings are posted instead.
+The result message lists what changed. Tap ↩️ (or reply **undo**) on it within 3 days to revert all of it (git revert of the merge, previous Sanity text restored, Cloudflare rules deleted). Items Claude can't automate (anything but repo fixes, exact Sanity text edits, and redirects to rainscope.ca) are listed as "Still manual". Guard rails: Claude can't touch `_data/*.json`, `blog-pipeline/`, `worker/`, `studio/` or `.env` files; Sanity edits are limited to text fields on `page` and `siteSettings` documents; redirects are limited to rainscope.ca and rainscopefilmworks.com hosts pointing at https://rainscope.ca. If Claude Code fails, the raw findings are posted instead.
+
+Reactions need no extra bot intents, only the channel permissions **Add Reactions** and **Read Message History**. The Sanity and Cloudflare steps need `SANITY_WRITE_TOKEN` and `CLOUDFLARE_API_TOKEN` in `.env` (see `env.example`); without them those items are listed as manual. For the pre-merge build check, run `npm ci` once in the repo on RS SERVER.
 
 - Run it now: `systemctl --user start seoaudit.service`
 - Preview without posting: `blog-pipeline/.venv/bin/python blog-pipeline/seo_audit.py audit --dry-run`
@@ -66,7 +68,7 @@ Then reply to the fixes message with **approve** to merge them to `main` (the si
 - Log: `blog-pipeline/logs/seo-audit.log`; reports are kept in `blog-pipeline/state/seo/<date>.md`
 - Change the day: edit `systemd/seoaudit.timer`, then rerun `install-linux.sh`.
 
-Replies are picked up by the same 5-minute `gearblog-review.timer`. The audit is Linux (systemd) only for now.
+Reactions and replies are picked up by the `gearblog-review.timer` (every minute; it exits immediately when nothing is waiting). The gear blog drafts also take ✅ / ❌ reactions now. The audit is Linux (systemd) only for now.
 
 ## Everyday use
 

@@ -1,9 +1,9 @@
 [Unit]
-Description=Check Discord for gear blog review replies every 5 minutes
+Description=Check Discord for gear blog review replies every minute
 
 [Timer]
 OnBootSec=2min
-OnUnitActiveSec=5min
+OnUnitActiveSec=1min
 
 [Install]
 WantedBy=timers.target

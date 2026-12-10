@@ -4,7 +4,7 @@ Discord review step for the weekly gear blog.
 
   review.py announce   Post the draft (already pushed to its gear-blog/<date>
                        branch) to Discord with its Cloudflare preview link.
-  review.py poll       Read replies to the bot's preview messages and act:
+  review.py poll       Read ✅ / ❌ reactions and replies to the bot's preview messages and act:
                          approve / publish / ship   -> publish to main
                          skip / cancel / reject     -> drop the draft
                          anything else              -> Claude revises the post
@@ -32,6 +32,7 @@ import subprocess
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -73,6 +74,35 @@ def discord(method: str, path: str, body: dict | None = None):
                 time.sleep(float(retry) + 0.5)
                 continue
             raise RuntimeError(f"Discord {method} {path} -> {e.code}: {e.read()[:500]!r}") from None
+
+
+NUMBERS = ["1\ufe0f\u20e3", "2\ufe0f\u20e3", "3\ufe0f\u20e3", "4\ufe0f\u20e3", "5\ufe0f\u20e3",
+           "6\ufe0f\u20e3", "7\ufe0f\u20e3", "8\ufe0f\u20e3", "9\ufe0f\u20e3", "\U0001f51f"]
+OK, NO, UNDO = "\u2705", "\u274c", "\u21a9\ufe0f"
+
+
+def add_reactions(msg_id: str, emojis: list[str]) -> None:
+    """Pre-add the bot's own buttons (needs Add Reactions + Read Message History; no intents)."""
+    for e in emojis:
+        try:
+            discord("PUT", f"/channels/{channel()}/messages/{msg_id}/reactions/{urllib.parse.quote(e)}/@me")
+        except RuntimeError as ex:
+            log(f"couldn't add reaction {e}: {ex}")
+            return
+        time.sleep(0.4)
+
+
+def reactors(msg_id: str, emoji: str) -> list[dict]:
+    try:
+        return discord("GET", f"/channels/{channel()}/messages/{msg_id}/reactions/"
+                              f"{urllib.parse.quote(emoji)}?limit=100") or []
+    except RuntimeError:
+        return []
+
+
+def reacted(msg_id: str, emoji: str) -> bool:
+    """True when an allowed reviewer (not a bot) has this reaction on the message."""
+    return any(is_reviewer(u) for u in reactors(msg_id, emoji))
 
 
 def channel() -> str:
@@ -168,12 +198,12 @@ def post_preview(p: dict, note: str, reply_to: str | None = None) -> str:
         src_line += "\n"
     content = (
         f"{note}\nPreview (ready ~2 min after this message): {url}\n{src_line}"
-        "Reply to this message with **approve** to publish, **skip** to drop it, "
-        "or tell me what to change."
+        "Tap ✅ to publish or ❌ to drop it, or reply **approve** / **skip** / what to change."
     )
     msg = send(content, embed, reply_to)
     p.setdefault("bot_message_ids", []).append(msg["id"])
     p["last_seen_id"] = msg["id"]
+    add_reactions(msg["id"], [OK, NO])
     return msg["id"]
 
 
@@ -251,6 +281,15 @@ def poll() -> int:
     with Lock():
         p = load_pending()
         if not p:
+            return 0
+        latest = p["bot_message_ids"][-1]
+        if reacted(latest, OK):
+            publish(p, latest)
+            save_pending(None)
+            return 0
+        if reacted(latest, NO):
+            drop(p, latest)
+            save_pending(None)
             return 0
         msgs = discord("GET", f"/channels/{channel()}/messages?after={p['last_seen_id']}&limit=100") or []
         msgs.sort(key=lambda m: int(m["id"]))
