@@ -1,0 +1,63 @@
+---
+permalink: /api-check/index.html
+eleventyExcludeFromCollections: true
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API check · Rainscope</title>
+<style>
+  body { font-family: system-ui, sans-serif; background:#0f1013; color:#e8eaee; margin:0; padding:40px 24px; }
+  main { max-width:640px; margin:0 auto; }
+  h1 { font-size:22px; margin:0 0 6px; }
+  p { color:#9ea5b4; }
+  .row { display:flex; gap:12px; align-items:center; padding:14px 16px; border:1px solid #23262d; border-radius:3px; margin:10px 0; }
+  .dot { width:10px; height:10px; border-radius:50%; background:#555; flex:none; }
+  .ok .dot { background:#31e880; } .bad .dot { background:#ff5a5a; }
+  code, pre { font-family: ui-monospace, monospace; font-size:13px; }
+  pre { background:#090a0c; padding:12px; border-radius:3px; overflow:auto; }
+  button { background:#0094c6; color:#fff; border:0; border-radius:3px; padding:10px 16px; font-size:14px; cursor:pointer; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Website → app API check</h1>
+  <p>Calls <code>/api/app/health</code> on this site, which the Pages function forwards to the Rainscope app on RS-server. Only staging has this turned on.</p>
+  <div class="row" id="host"><span class="dot"></span><span></span></div>
+  <div class="row" id="health"><span class="dot"></span><span>Checking…</span></div>
+  <pre id="raw"></pre>
+  <button id="again" type="button">Check again</button>
+</main>
+<script>
+(function () {
+  var host = document.querySelector("#host span:last-child");
+  host.textContent = "Site: " + location.host;
+  var row = document.getElementById("health");
+  var label = row.querySelector("span:last-child");
+  var raw = document.getElementById("raw");
+  function check() {
+    row.className = "row"; label.textContent = "Checking…"; raw.textContent = "";
+    var t0 = performance.now();
+    fetch("/api/app/health", { cache: "no-store" })
+      .then(function (r) { return r.text().then(function (b) { return { r: r, b: b }; }); })
+      .then(function (x) {
+        var ms = Math.round(performance.now() - t0);
+        var data = null; try { data = JSON.parse(x.b); } catch (e) {}
+        var good = x.r.ok && data && data.ok === true;
+        row.className = "row " + (good ? "ok" : "bad");
+        label.textContent = (good ? "Connected to the app" : "Not connected") + " · HTTP " + x.r.status + " · " + ms + " ms";
+        raw.textContent = x.b.slice(0, 2000);
+      })
+      .catch(function (e) {
+        row.className = "row bad"; label.textContent = "Request failed"; raw.textContent = String(e);
+      });
+  }
+  document.getElementById("again").addEventListener("click", check);
+  check();
+})();
+</script>
+</body>
+</html>

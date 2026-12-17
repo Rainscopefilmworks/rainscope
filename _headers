@@ -16,3 +16,6 @@
 
 /js/*
   Cache-Control: public, max-age=31536000, immutable
+
+/api-check/*
+  X-Robots-Tag: noindex, nofollow
