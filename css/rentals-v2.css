@@ -400,3 +400,4 @@ body.rs {
 #rs-dates-cal .rs-pickret__c { padding: 6px 10px; }
 #rs-dates-cal .rs-pickret__k { font-size: 10.5px; }
 #rs-dates-cal .rs-pickret__v { font-size: 12.5px; }
+a.rs-btn, a.rs-quote-btn { display: inline-flex; align-items: center; text-decoration: none; color: var(--rs-bg-dark); }

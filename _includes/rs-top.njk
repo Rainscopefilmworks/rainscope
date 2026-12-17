@@ -7,7 +7,7 @@
       <a href="/{{ item.href }}"{% if item.slug == "rentals" %} aria-current="page"{% endif %}>{{ item.label }}</a>
       {% endfor %}
     </nav>
-    <button type="button" class="rs-quote-btn" data-open-quote>Quote <span data-quote-count>0</span></button>
+    <a class="rs-quote-btn" href="/rentals/quote/">Quote <span data-quote-count>0</span></a>
   </div>
 </header>
 <div class="rs-devbar" id="rs-devbar"></div>
