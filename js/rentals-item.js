@@ -119,8 +119,7 @@
           (d && kind === "weekend" ? " Your dates are a weekend: 3 days for the price of 1." : "") +
           (d && kind === "week" && days ? " Your dates bill " + days + " days." : "") + "</div>") +
       "</div>" +
-      '<div class="rs-pickret"><label>Pickup · after 1 pm<input type="date" id="rs-from" min="' + today + '" value="' + (d ? d.from : "") + '"></label>' +
-      '<label>Return · before 11 am<input type="date" id="rs-to" min="' + (d ? d.from : today) + '" value="' + (d ? d.to : "") + '"></label></div>' +
+      '<div class="rs-box__cal" id="rs-i-cal"></div>' +
       '<div class="rs-box__sum">' + (avail ? '<div class="rs-box__avail">' + avail + "</div>" : "") + sumLine +
       '<button type="button" class="rs-cta" id="rs-add" aria-pressed="' + (added ? "true" : "false") + '"' + (out || item.priceOnRequest ? " disabled" : "") + ">" +
       (out ? "Booked for these dates" : added ? "In your quote · remove" : "Add to quote") + "</button>" +
@@ -128,26 +127,19 @@
       rentedWith + similar;
 
     document.getElementById("rs-add").addEventListener("click", function () { RS.toggle(item); });
-    var $from = document.getElementById("rs-from");
-    var $to = document.getElementById("rs-to");
-    function onDates() {
-      if ($from.value) $to.min = $from.value;
-      if ($from.value && $to.value && $to.value > $from.value) {
-        RS.setDates({ from: $from.value, to: $to.value });
-        refresh();
-      }
-    }
-    $from.addEventListener("change", onDates);
+    RS.calendar(document.getElementById("rs-i-cal"), {
+      state: calState,
+      onPick: function (r) { RS.setDates(r); refresh(); },
+    });
     $root.querySelectorAll("[data-pick]").forEach(function (b) {
       b.addEventListener("click", function () {
         var r = pickRange(b.getAttribute("data-pick"));
+        calState.start = null;
+        calState.ym = r.from.slice(0, 7);
         RS.setDates(r);
-        $from.value = r.from; $to.value = r.to;
-        render();
         refresh();
       });
     });
-    $to.addEventListener("change", onDates);
   }
 
   $root.addEventListener("click", function (e) {
@@ -157,6 +149,7 @@
     var c = (item.rentedWith || []).concat(item.similar || []).find(function (x) { return x.slug === s; });
     if (c) RS.toggle(c);
   });
+  var calState = {};
   RS.on(render);
 
   function refresh() {

@@ -137,8 +137,11 @@
 
   // Product grid card, option D from the mockups ("Small icon button"):
   // name with a 26px add button beside it, then price with an availability dot.
+  var shownCards = {}; // fade a card in only the first time it appears
   function cardHTML(card, opts) {
     opts = opts || {};
+    var first = !shownCards[card.slug];
+    shownCards[card.slug] = true;
     var url = itemUrl(card);
     var added = inQuote(card.slug);
     var out = card.freeForDates != null && card.freeForDates <= 0;
@@ -147,7 +150,7 @@
       ? '<span class="rs-price">Ask us</span>'
       : '<span class="rs-price">' + money(card.dayCents) + "<small> / day</small></span>";
     return (
-      '<article class="rs-card rs-in">' +
+      '<article class="rs-card' + (first ? " rs-in" : "") + '">' +
       '<a class="rs-card__media" href="' + url + '" tabindex="-1" aria-hidden="true">' + photo(card) + "</a>" +
       '<div class="rs-card__body">' +
       (opts.tag ? '<span class="rs-tag">' + esc(opts.tag) + "</span>" : "") +
@@ -159,6 +162,86 @@
       '<div class="rs-card__row rs-card__row--base">' + price + avail(card) + "</div>" +
       "</div></article>"
     );
+  }
+
+  // Update add buttons in place after a quote change, so cards don't re-render
+  // (a re-render replays the fade-in and makes the grid stutter).
+  function syncAddButtons(root) {
+    (root || document).querySelectorAll("button[data-add]").forEach(function (b) {
+      var slug = b.getAttribute("data-add");
+      var added = inQuote(slug);
+      if ((b.getAttribute("aria-pressed") === "true") === added) return;
+      b.setAttribute("aria-pressed", added ? "true" : "false");
+      b.innerHTML = added ? ICON_CHECK : ICON_PLUS;
+      var name = b.getAttribute("aria-label").replace(/^(Add|Remove) /, "").replace(/ (to|from) quote$/, "");
+      b.setAttribute("aria-label", (added ? "Remove " : "Add ") + name + (added ? " from quote" : " to quote"));
+    });
+  }
+
+  // ---------- Date range calendar (mockup buy box, option A) ----------
+  // RS.calendar(el, { state, onPick }) draws a month grid with the picked range, plus the
+  // Pickup / Return summary under it. The first tap sets pickup, the second sets return.
+  // `state` is an object the caller keeps, so the month and a half-picked range survive re-renders.
+  function ymd(dt) { return dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0"); }
+  function todayYmd() { return ymd(new Date()); }
+  function calendar(el, opts) {
+    var st = opts.state || {};
+    function draw() {
+      var d = dates();
+      var from = st.start || (d && d.from);
+      var to = st.start ? null : d && d.to;
+      var today = todayYmd();
+      if (!st.ym) st.ym = (from || today).slice(0, 7);
+      var y = +st.ym.slice(0, 4), m = +st.ym.slice(5, 7) - 1;
+      var first = new Date(y, m, 1), days = new Date(y, m + 1, 0).getDate();
+      var title = first.toLocaleDateString("en-CA", { month: "long", year: "numeric" });
+      var cells = "";
+      for (var i = 0; i < first.getDay(); i++) cells += "<span></span>";
+      for (var n = 1; n <= days; n++) {
+        var v = ymd(new Date(y, m, n));
+        var cls = "rs-cal__d";
+        if (v < today) cls += " is-past";
+        if (v === from) cls += " is-start" + (to ? " has-end" : "");
+        if (v === to) cls += " is-end";
+        if (from && to && v > from && v < to) cls += " is-in";
+        if (v === today) cls += " is-today";
+        cells += '<button type="button" class="' + cls + '" data-day="' + v + '"' + (v < today ? " disabled" : "") +
+          ' aria-label="' + esc(fmtDate(v)) + '"' + (v === from || v === to ? ' aria-pressed="true"' : "") + ">" + n + "</button>";
+      }
+      var atNow = st.ym <= today.slice(0, 7);
+      el.innerHTML =
+        '<div class="rs-cal">' +
+        '<div class="rs-cal__head"><button type="button" class="rs-cal__nav" data-month="-1" aria-label="Previous month"' + (atNow ? " disabled" : "") + ">‹</button>" +
+        "<strong>" + esc(title) + '</strong><button type="button" class="rs-cal__nav" data-month="1" aria-label="Next month">›</button></div>' +
+        '<div class="rs-cal__grid"><span class="rs-cal__wd">Su</span><span class="rs-cal__wd">Mo</span><span class="rs-cal__wd">Tu</span><span class="rs-cal__wd">We</span><span class="rs-cal__wd">Th</span><span class="rs-cal__wd">Fr</span><span class="rs-cal__wd">Sa</span>' +
+        cells + "</div></div>" +
+        '<div class="rs-pickret">' +
+        '<div class="rs-pickret__c' + (st.start ? "" : (d ? "" : " is-next")) + '"><div class="rs-pickret__k">Pickup · after 1 pm</div><div class="rs-pickret__v">' + (from ? esc(fmtDate(from)) : "Pick a day") + "</div></div>" +
+        '<div class="rs-pickret__c' + (st.start ? " is-next" : "") + '"><div class="rs-pickret__k">Return · before 11 am</div><div class="rs-pickret__v">' + (to ? esc(fmtDate(to)) : st.start ? "Pick a day" : "—") + "</div></div>" +
+        "</div>";
+    }
+    if (el._rsCalOff) el._rsCalOff();
+    function onClick(e) {
+      var nav = e.target.closest("[data-month]");
+      if (nav && !nav.disabled) {
+        var y = +st.ym.slice(0, 4), m = +st.ym.slice(5, 7) - 1 + (+nav.getAttribute("data-month"));
+        st.ym = ymd(new Date(y, m, 1)).slice(0, 7);
+        draw();
+        return;
+      }
+      var b = e.target.closest("[data-day]");
+      if (!b || b.disabled) return;
+      var v = b.getAttribute("data-day");
+      if (!st.start || v <= st.start) { st.start = v; draw(); return; }
+      var r = { from: st.start, to: v };
+      st.start = null;
+      opts.onPick(r);
+      if (el.isConnected) draw();
+    }
+    el.addEventListener("click", onClick);
+    el._rsCalOff = function () { el.removeEventListener("click", onClick); };
+    draw();
+    return { redraw: draw, reset: function () { st.start = null; draw(); } };
   }
 
   // ---------- Quote bar + drawer (shared by both pages) ----------
@@ -248,7 +331,7 @@
 
   window.RS = {
     esc: esc, money: money, source: source, dates: dates, setDates: setDates,
-    inQuote: inQuote, toggle: toggle, lines: lines, on: on, itemUrl: itemUrl,
+    inQuote: inQuote, toggle: toggle, syncAddButtons: syncAddButtons, calendar: calendar, lines: lines, on: on, itemUrl: itemUrl,
     setQty: setQty, clearQuote: clearQuote,
     query: query, getJSON: getJSON, cardHTML: cardHTML, fmtDate: fmtDate, shortDate: shortDate,
     setBilledDays: setBilledDays, renderBar: renderBar, devbar: devbar, photo: photo,

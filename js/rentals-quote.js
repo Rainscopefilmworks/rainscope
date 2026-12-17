@@ -90,9 +90,7 @@
           '<div><div class="rs-q__k">Return · before 11 am</div><div class="rs-q__v">' + RS.fmtDate(d.to) + "</div></div>" + chip + "</div>"
         : '<div class="rs-q__datepair"><div class="rs-q__v">Pick your dates to see the price and what\'s free.</div></div>') +
       '<details class="rs-q__change"' + (d ? "" : " open") + "><summary>" + (d ? "Change dates" : "Pick dates") + "</summary>" +
-      '<div class="rs-q__dateform"><label>Pickup<input type="date" id="rs-q-from" min="' + today + '" value="' + (d ? d.from : "") + '"></label>' +
-      '<label>Return<input type="date" id="rs-q-to" min="' + (d ? d.from : today) + '" value="' + (d ? d.to : "") + '"></label>' +
-      '<button type="button" class="rs-btn" id="rs-q-setdates">Update</button></div></details>' +
+      '<div class="rs-q__dateform" id="rs-q-cal"></div></details>' +
       (dateErrors.length ? '<div class="rs-q__err" role="alert">' + dateErrors.map(function (e) { return RS.esc(e.message); }).join("<br>") + "</div>" : "") +
       "</section>"
     );
@@ -179,8 +177,9 @@
 
   function detailsForm() {
     return (
-      '<div class="rs-q__title"><h1 class="rs-q__h1">Your details</h1><a href="#gear" data-step="1">← Back to your gear</a></div>' +
+      '<h1 class="rs-visually-hidden">Your details</h1>' +
       '<form class="rs-q__panel rs-q__form" id="rs-q-form" novalidate>' +
+      '<div class="rs-q__formhead"><a href="#gear" data-step="1">← Back to your gear</a></div>' +
       '<div class="rs-q__fields">' +
       field("name", "Full name", "text", ' autocomplete="name" required') +
       field("email", "Email", "email", ' autocomplete="email" required') +
@@ -197,6 +196,7 @@
   }
 
   // ---------- Render ----------
+  var calState = {};
   function render() {
     var ls = RS.lines();
     document.querySelectorAll("[data-stepdot]").forEach(function (el) {
@@ -213,7 +213,8 @@
     }
     $est.hidden = false;
     if (step === 1) {
-      $left.innerHTML = '<h1 class="rs-q__h1" id="gear">Your gear</h1>' + datesStrip() + itemsPanel() + '<div id="rs-q-recs"></div>';
+      $left.innerHTML = '<h1 class="rs-visually-hidden" id="gear">Your gear</h1>' + datesStrip() + itemsPanel() + '<div id="rs-q-recs"></div>';
+      RS.calendar(document.getElementById("rs-q-cal"), { state: calState, onPick: function (r) { RS.setDates(r); } });
       $recs = document.getElementById("rs-q-recs");
       if (recHTML) $recs.innerHTML = recHTML;
     } else {
@@ -257,12 +258,6 @@
     if (add && $recs && $recs.contains(add)) {
       var c = recPool[add.getAttribute("data-add")];
       if (c) { RS.toggle(c); loadRecs(); }
-      return;
-    }
-    if (e.target.id === "rs-q-setdates") {
-      var f = document.getElementById("rs-q-from").value;
-      var t = document.getElementById("rs-q-to").value;
-      if (f && t && t > f) RS.setDates({ from: f, to: t });
       return;
     }
     if (e.target.id === "rs-q-next") { goStep(2); return; }

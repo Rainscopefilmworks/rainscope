@@ -121,8 +121,6 @@
   // ---------- Dates ----------
   var $dateBtn = document.getElementById("rs-datebtn");
   var $datePanel = document.getElementById("rs-dates");
-  var $from = document.getElementById("rs-from");
-  var $to = document.getElementById("rs-to");
   var lastRange = null;
 
   function renderDateBtn() {
@@ -141,38 +139,28 @@
     sub.hidden = !days;
   }
 
+  var sideCal = { state: {} };
+  function closeDates() {
+    $datePanel.classList.remove("is-open");
+    $dateBtn.setAttribute("aria-expanded", "false");
+  }
   $dateBtn.addEventListener("click", function () {
     var open = !$datePanel.classList.contains("is-open");
     $datePanel.classList.toggle("is-open", open);
     $dateBtn.setAttribute("aria-expanded", open ? "true" : "false");
-    var d = RS.dates();
-    var today = new Date().toISOString().slice(0, 10);
-    $from.min = today;
-    $to.min = today;
-    if (d) { $from.value = d.from; $to.value = d.to; }
-    if (open) $from.focus();
-  });
-  $from.addEventListener("change", function () {
-    $to.min = $from.value;
-    if ($to.value && $to.value <= $from.value) $to.value = "";
-  });
-  document.getElementById("rs-dates-apply").addEventListener("click", function () {
-    if (!$from.value || !$to.value || $to.value <= $from.value) {
-      $to.setCustomValidity("Return must be after pickup");
-      $to.reportValidity();
-      return;
+    if (open) {
+      sideCal.state.start = null;
+      var d = RS.dates();
+      sideCal.state.ym = d ? d.from.slice(0, 7) : null;
+      RS.calendar(document.getElementById("rs-dates-cal"), {
+        state: sideCal.state,
+        onPick: function (r) { RS.setDates(r); closeDates(); load(); },
+      });
     }
-    $to.setCustomValidity("");
-    RS.setDates({ from: $from.value, to: $to.value });
-    $datePanel.classList.remove("is-open");
-    $dateBtn.setAttribute("aria-expanded", "false");
-    load();
   });
   document.getElementById("rs-dates-clear").addEventListener("click", function () {
     RS.setDates(null);
-    $from.value = ""; $to.value = "";
-    $datePanel.classList.remove("is-open");
-    $dateBtn.setAttribute("aria-expanded", "false");
+    closeDates();
     load();
   });
 
@@ -197,7 +185,15 @@
     if (c) RS.toggle(c);
   });
   $status.addEventListener("click", function (e) { if (e.target.id === "rs-more") loadMore(); });
-  RS.on(function () { if (all.length) renderGrid(); });
+  // Dates or data source changed: availability changes, so re-render the grid.
+  // Only the quote changed: flip the add buttons in place (no fade-in replay, no layout shift).
+  var viewKey = JSON.stringify([RS.dates(), RS.source()]);
+  RS.on(function () {
+    if (!all.length) return;
+    var k = JSON.stringify([RS.dates(), RS.source()]);
+    if (k !== viewKey) { viewKey = k; renderGrid(); }
+    else RS.syncAddButtons($grid);
+  });
 
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(function (es) { if (es[0].isIntersecting) loadMore(); }, { rootMargin: "0px 0px 600px 0px" }).observe($sentinel);

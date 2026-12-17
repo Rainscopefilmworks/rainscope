@@ -205,9 +205,30 @@ body.rs {
 .rs-rate__s { font-size: 11px; color: var(--rs-faint); margin-top: 1px; }
 .rs-rate--hi .rs-rate__s { color: var(--rs-blue-soft); }
 .rs-pickret { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid #262b34; border-radius: var(--rs-radius); background: var(--rs-bg); }
-.rs-pickret label { padding: 8px 12px; display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: var(--rs-muted); }
-.rs-pickret label + label { border-left: 1px solid #262b34; }
-.rs-pickret input { font: inherit; font-size: 14px; font-weight: 600; color: var(--rs-text); background: transparent; border: 0; padding: 0; color-scheme: dark; }
+.rs-pickret__c { padding: 8px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rs-pickret__c + .rs-pickret__c { border-left: 1px solid #262b34; }
+.rs-pickret__k { font-size: 11px; color: var(--rs-muted); }
+.rs-pickret__v { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rs-pickret__c.is-next .rs-pickret__v { color: #5cc4ea; }
+/* Date range calendar (buy box option A) */
+.rs-box__cal, #rs-dates-cal, .rs-q__dateform#rs-q-cal { display: flex; flex-direction: column; gap: 10px; }
+.rs-q__dateform#rs-q-cal { max-width: 340px; align-items: stretch; }
+.rs-cal { display: flex; flex-direction: column; gap: 6px; }
+.rs-cal__head { display: flex; align-items: center; justify-content: space-between; }
+.rs-cal__head strong { font-size: 13px; font-weight: 600; }
+.rs-cal__nav { width: 28px; height: 28px; border-radius: var(--rs-radius); border: 1px solid #262b34; background: transparent; color: #d4d8df; cursor: pointer; font: inherit; font-size: 15px; line-height: 1; padding: 0; }
+.rs-cal__nav:hover:not([disabled]) { border-color: var(--rs-blue); }
+.rs-cal__nav[disabled] { opacity: .35; cursor: default; }
+.rs-cal__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 2px; text-align: center; }
+.rs-cal__wd { font-size: 10.5px; font-weight: 600; color: #7d8595; padding-bottom: 2px; }
+.rs-cal__d { height: 30px; display: flex; align-items: center; justify-content: center; font: inherit; font-size: 12.5px; font-variant-numeric: tabular-nums; color: #d4d8df; background: transparent; border: 0; border-radius: var(--rs-radius); padding: 0; cursor: pointer; }
+.rs-cal__d:hover:not([disabled]) { box-shadow: inset 0 0 0 1px var(--rs-blue); }
+.rs-cal__d.is-today { text-decoration: underline; text-underline-offset: 3px; }
+.rs-cal__d.is-past { color: #4a505c; cursor: default; }
+.rs-cal__d.is-in { background: rgba(0,148,198,.18); border-radius: 0; }
+.rs-cal__d.is-start, .rs-cal__d.is-end { background: var(--rs-blue); color: var(--rs-bg-dark); font-weight: 700; }
+.rs-cal__d.is-end { border-radius: 0 3px 3px 0; }
+.rs-cal__d.is-start.has-end { border-radius: 3px 0 0 3px; }
 .rs-box__sum { padding-top: 16px; border-top: 1px solid var(--rs-line); display: flex; flex-direction: column; gap: 10px; }
 .rs-box__line { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: var(--rs-muted); gap: 8px; }
 .rs-box__line b { font-size: 16px; font-weight: 600; color: var(--rs-text); font-variant-numeric: tabular-nums; }
@@ -354,3 +375,12 @@ body.rs {
 .rs-q__recshead span { font-size: 12px; color: var(--rs-ok); }
 .rs-q__recrow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 @media (max-width: 860px) { .rs-q__recrow { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.rs-q__formhead { display: flex; justify-content: flex-end; margin: -4px 0 -6px; font-size: 13px; }
+.rs-q__change summary { cursor: pointer; }
+.rs-q__dates .rs-q__err { margin-top: 10px; }
+/* The quote page shows the picked dates above the calendar, so skip the summary under it. */
+#rs-q-cal .rs-pickret { display: none; }
+/* Narrow left menu: stack pickup and return. */
+#rs-dates-cal .rs-pickret { grid-template-columns: 1fr; }
+#rs-dates-cal .rs-pickret__c + .rs-pickret__c { border-left: 0; border-top: 1px solid #262b34; }
+#rs-dates-clear { align-self: flex-start; min-height: 0; padding: 0; border: 0; background: none; color: var(--rs-muted); font-size: 12px; text-decoration: underline; }
