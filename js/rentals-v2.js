@@ -136,10 +136,9 @@
       return;
     }
     main.textContent = RS.shortDate(d.from) + " → " + RS.shortDate(d.to);
-    sub.hidden = false;
     var days = lastRange && lastRange.billedDays;
-    sub.textContent = (days ? days + " billed day" + (days === 1 ? "" : "s") : "Billed days need the app") +
-      (RS.source() === "app" ? " · showing what's free" : "");
+    sub.textContent = days ? days + " billed day" + (days === 1 ? "" : "s") : "";
+    sub.hidden = !days;
   }
 
   $dateBtn.addEventListener("click", function () {

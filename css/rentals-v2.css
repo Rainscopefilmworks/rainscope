@@ -73,9 +73,9 @@ body.rs {
 }
 .rs-datebtn { text-align: left; padding: 6px 12px; cursor: pointer; display: flex; align-items: center; gap: 10px; min-height: 38px; }
 .rs-side__dates { display: flex; flex-direction: column; gap: 8px; }
-.rs-datebtn__txt { display: flex; flex-direction: column; gap: 1px; }
-.rs-datebtn__main { font-size: 14px; font-weight: 500; }
-.rs-datebtn__sub { font-size: 12px; color: var(--rs-muted); }
+.rs-datebtn__txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.rs-datebtn__main { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rs-datebtn__sub { font-size: 12px; color: var(--rs-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rs-dates { display: none; flex-direction: column; gap: 8px; background: var(--rs-card); border: 1px solid var(--rs-line-2); border-radius: var(--rs-radius); padding: 12px; }
 .rs-dates.is-open { display: flex; }
 .rs-dates label { font-size: 12px; color: var(--rs-muted); display: flex; flex-direction: column; gap: 4px; }
