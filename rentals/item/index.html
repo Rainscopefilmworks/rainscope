@@ -1,0 +1,29 @@
+---
+permalink: /rentals/item/index.html
+eleventyExcludeFromCollections: true
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  {% set pageTitle = "Gear rental · Rainscope Rentals" %}
+  {% set pageDescription = "Camera, lighting and grip gear for rent in Vancouver from Rainscope." %}
+  {% include "seo-head.njk" %}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/rentals-v2.css?v={{ buildVersion }}">
+  <script type="application/json" id="item-data">null</script>
+  <script type="application/ld+json" id="item-ld">{}</script>
+</head>
+<body class="rs">
+{% include "rs-top.njk" %}
+<main class="rs-item" id="rs-item">
+  <div class="rs-item__top"><div class="rs-item__photo rs-sk"></div><div class="rs-box rs-sk" style="min-height:420px"></div></div>
+</main>
+{% include "rs-bottom.njk" %}
+<script src="/js/rentals-v2-core.js?v={{ buildVersion }}"></script>
+<script src="/js/rentals-item.js?v={{ buildVersion }}"></script>
+</body>
+</html>

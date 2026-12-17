@@ -1,0 +1,13 @@
+<a class="rs-visually-hidden" href="#rs-content">Skip to gear</a>
+<header class="rs-header">
+  <div class="rs-header__in">
+    <a class="rs-logo" href="/"><img src="https://media.rainscope.ca/android-chrome-192x192.png" alt="" width="24" height="24">Rainscope</a>
+    <nav class="rs-nav" aria-label="Main">
+      {% for item in siteSettings.nav %}
+      <a href="/{{ item.href }}"{% if item.slug == "rentals" %} aria-current="page"{% endif %}>{{ item.label }}</a>
+      {% endfor %}
+    </nav>
+    <button type="button" class="rs-quote-btn" data-open-quote>Quote <span data-quote-count>0</span></button>
+  </div>
+</header>
+<div class="rs-devbar" id="rs-devbar"></div>

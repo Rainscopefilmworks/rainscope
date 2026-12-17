@@ -1,0 +1,240 @@
+/* Rentals catalog (staging redesign). */
+(function () {
+  "use strict";
+  var RS = window.RS;
+  var PAGE = 24;
+
+  var all = [];
+  var departments = [];
+  var state = { dept: "all", q: "", sort: "popular", shown: PAGE, loading: false };
+
+  var $grid = document.getElementById("rs-grid");
+  var $depts = document.getElementById("rs-depts");
+  var $status = document.getElementById("rs-status");
+  var $q = document.getElementById("rs-q");
+  var $sort = document.getElementById("rs-sort");
+  var $sentinel = document.getElementById("rs-sentinel");
+  var $h1 = document.getElementById("rs-h1");
+
+  var params = new URLSearchParams(location.search);
+  if (params.get("dept")) state.dept = params.get("dept");
+  if (params.get("q")) state.q = params.get("q");
+  $q.value = state.q;
+
+  function skeletons(n) {
+    var s = "";
+    for (var i = 0; i < n; i++) {
+      s += '<div class="rs-skcard" aria-hidden="true"><div class="rs-sk"></div><div class="rs-skcard__b"><div class="rs-sk" style="width:80%"></div><div class="rs-sk" style="width:40%"></div></div></div>';
+    }
+    return s;
+  }
+
+  function filtered() {
+    var q = state.q.trim().toLowerCase();
+    var list = all.filter(function (x) {
+      return (state.dept === "all" || x.departmentSlug === state.dept) &&
+        (!q || x.name.toLowerCase().indexOf(q) >= 0 || x.department.toLowerCase().indexOf(q) >= 0);
+    });
+    var by = {
+      popular: function (a, b) { return (b.timesRented || 0) - (a.timesRented || 0) || a._i - b._i; },
+      low: function (a, b) { return (a.dayCents || 1e12) - (b.dayCents || 1e12); },
+      high: function (a, b) { return (b.dayCents || 0) - (a.dayCents || 0); },
+      name: function (a, b) { return a.name.localeCompare(b.name); },
+    }[state.sort];
+    // Gear that is booked for the chosen dates goes to the end.
+    return list.sort(function (a, b) {
+      var ao = a.freeForDates != null && a.freeForDates <= 0 ? 1 : 0;
+      var bo = b.freeForDates != null && b.freeForDates <= 0 ? 1 : 0;
+      return ao - bo || by(a, b);
+    });
+  }
+
+  function renderDepts() {
+    var total = all.length;
+    var rows = [{ slug: "all", name: "All gear", count: total }].concat(departments);
+    $depts.innerHTML = rows.map(function (d) {
+      return '<button type="button" class="rs-dept" data-dept="' + RS.esc(d.slug) + '"' +
+        (state.dept === d.slug ? ' aria-current="page"' : "") + "><span>" + RS.esc(d.name) +
+        '</span><span class="rs-dept__n">' + d.count + "</span></button>";
+    }).join("");
+    $q.placeholder = "Search " + total + " items";
+  }
+
+  function heading() {
+    var d = departments.find(function (x) { return x.slug === state.dept; });
+    $h1.textContent = d ? d.name + " rentals in Vancouver" : "Camera, lens, lighting and grip rentals in Vancouver";
+  }
+
+  function renderGrid() {
+    var list = filtered();
+    var show = list.slice(0, state.shown);
+    $grid.innerHTML = show.map(function (c) { return RS.cardHTML(c); }).join("") +
+      (state.loading ? skeletons(Math.min(5, list.length - show.length)) : "");
+    if (!list.length) {
+      $status.innerHTML = 'Nothing matches. Try another word, or <a href="mailto:rentals@rainscope.ca?subject=Sub-rental%20request">ask us to sub-rent it</a>.';
+    } else if (show.length < list.length) {
+      $status.innerHTML = state.loading
+        ? '<svg class="rs-spin" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#262b34" stroke-width="3"></circle><path d="M21 12a9 9 0 0 0-9-9" stroke="#0094c6" stroke-width="3" stroke-linecap="round"></path></svg><span>Loading more gear…</span>'
+        : '<button type="button" class="rs-btn rs-btn--ghost" id="rs-more">Show more</button>';
+    } else {
+      $status.textContent = list.length > PAGE ? "That's all " + list.length + " items." : "";
+    }
+  }
+
+  function loadMore() {
+    if (state.loading) return;
+    var n = filtered().length;
+    if (state.shown >= n) return;
+    state.loading = true;
+    renderGrid();
+    // Short pause so the loading state reads as intended; the data is already here.
+    setTimeout(function () {
+      state.shown += PAGE;
+      state.loading = false;
+      renderGrid();
+      check();
+    }, 250);
+  }
+
+  function check() {
+    var r = $sentinel.getBoundingClientRect();
+    if (r.top < window.innerHeight + 600) loadMore();
+  }
+
+  function syncUrl() {
+    var p = new URLSearchParams(location.search);
+    if (state.dept === "all") p.delete("dept"); else p.set("dept", state.dept);
+    if (state.q) p.set("q", state.q); else p.delete("q");
+    var s = p.toString();
+    history.replaceState(null, "", location.pathname + (s ? "?" + s : ""));
+  }
+
+  function reset() {
+    state.shown = PAGE;
+    syncUrl();
+    heading();
+    renderDepts();
+    renderGrid();
+    check();
+  }
+
+  // ---------- Dates ----------
+  var $dateBtn = document.getElementById("rs-datebtn");
+  var $datePanel = document.getElementById("rs-dates");
+  var $from = document.getElementById("rs-from");
+  var $to = document.getElementById("rs-to");
+  var lastRange = null;
+
+  function renderDateBtn() {
+    var d = RS.dates();
+    var main = $dateBtn.querySelector(".rs-datebtn__main");
+    var sub = $dateBtn.querySelector(".rs-datebtn__sub");
+    if (!d) {
+      main.textContent = "Pick your dates";
+      sub.textContent = "Pickup after 1 pm, return before 11 am";
+      return;
+    }
+    main.textContent = RS.shortDate(d.from) + " → " + RS.shortDate(d.to);
+    var days = lastRange && lastRange.billedDays;
+    sub.textContent = (days ? days + " billed day" + (days === 1 ? "" : "s") : "Billed days need the app") +
+      (RS.source() === "app" ? " · showing what's free" : "");
+  }
+
+  $dateBtn.addEventListener("click", function () {
+    var open = !$datePanel.classList.contains("is-open");
+    $datePanel.classList.toggle("is-open", open);
+    $dateBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    var d = RS.dates();
+    var today = new Date().toISOString().slice(0, 10);
+    $from.min = today;
+    $to.min = today;
+    if (d) { $from.value = d.from; $to.value = d.to; }
+    if (open) $from.focus();
+  });
+  $from.addEventListener("change", function () {
+    $to.min = $from.value;
+    if ($to.value && $to.value <= $from.value) $to.value = "";
+  });
+  document.getElementById("rs-dates-apply").addEventListener("click", function () {
+    if (!$from.value || !$to.value || $to.value <= $from.value) {
+      $to.setCustomValidity("Return must be after pickup");
+      $to.reportValidity();
+      return;
+    }
+    $to.setCustomValidity("");
+    RS.setDates({ from: $from.value, to: $to.value });
+    $datePanel.classList.remove("is-open");
+    $dateBtn.setAttribute("aria-expanded", "false");
+    load();
+  });
+  document.getElementById("rs-dates-clear").addEventListener("click", function () {
+    RS.setDates(null);
+    $from.value = ""; $to.value = "";
+    $datePanel.classList.remove("is-open");
+    $dateBtn.setAttribute("aria-expanded", "false");
+    load();
+  });
+
+  // ---------- Events ----------
+  $depts.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-dept]");
+    if (!b) return;
+    state.dept = b.getAttribute("data-dept");
+    window.scrollTo(0, 0);
+    reset();
+  });
+  var t;
+  $q.addEventListener("input", function () {
+    clearTimeout(t);
+    t = setTimeout(function () { state.q = $q.value; reset(); }, 150);
+  });
+  $sort.addEventListener("change", function () { state.sort = $sort.value; reset(); });
+  $grid.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-add]");
+    if (!b) return;
+    var c = all.find(function (x) { return x.slug === b.getAttribute("data-add"); });
+    if (c) RS.toggle(c);
+  });
+  $status.addEventListener("click", function (e) { if (e.target.id === "rs-more") loadMore(); });
+  RS.on(function () { if (all.length) renderGrid(); });
+
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (es) { if (es[0].isIntersecting) loadMore(); }, { rootMargin: "0px 0px 600px 0px" }).observe($sentinel);
+  } else {
+    window.addEventListener("scroll", check, { passive: true });
+  }
+
+  // ---------- Load ----------
+  function load() {
+    $grid.innerHTML = skeletons(10);
+    $status.textContent = "";
+    RS.getJSON("/api/rentals/catalog" + RS.query())
+      .then(function (data) {
+        all = (data.items || []).map(function (x, i) { x._i = i; return x; });
+        departments = data.departments || [];
+        if (state.dept !== "all" && !departments.some(function (d) { return d.slug === state.dept; })) state.dept = "all";
+        lastRange = data.range;
+        RS.setBilledDays(data.range && data.range.billedDays);
+        RS.devbar(devStatus(data));
+        renderDateBtn();
+        reset();
+      })
+      .catch(function (err) {
+        RS.devbar({ ok: false, text: err.message });
+        $grid.innerHTML = "";
+        $status.innerHTML = '<div class="rs-error">Couldn\'t load the gear list (' + RS.esc(err.message) +
+          '). Try again, or email <a href="mailto:rentals@rainscope.ca">rentals@rainscope.ca</a>.</div>';
+      });
+  }
+
+  function devStatus(data) {
+    if (data.source === "app") return { ok: true, text: "connected · " + data.total + " items from the app" };
+    if (!data.range) return { ok: null, text: "pick dates to call it for billed days" };
+    if (data.appStatus === "ok") return { ok: true, text: "connected · billed days from the app" };
+    return { ok: false, text: "not reachable (" + data.appStatus + ")" };
+  }
+
+  renderDateBtn();
+  RS.renderBar();
+  load();
+})();
