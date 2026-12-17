@@ -1,0 +1,92 @@
+---
+permalink: /links/
+eleventyExcludeFromCollections: true
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rainscope | Links</title>
+  <meta name="description" content="Rainscope: camera rentals, film production and live AV in Vancouver, BC.">
+  <meta name="robots" content="noindex, follow">
+  <meta name="theme-color" content="#0b0c0e">
+  <link rel="canonical" href="{{ siteSettings.domain }}/links/">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" sizes="180x180" href="https://media.rainscope.ca/apple-touch-icon.png">
+  <meta property="og:title" content="Rainscope">
+  <meta property="og:description" content="Rentals, Filmworks and Live AV in Vancouver, BC.">
+  <meta property="og:image" content="{{ siteSettings.domain }}/assets/og-default.jpg">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600&display=swap">
+  <style>
+    *{box-sizing:border-box;margin:0}
+    :root{--green:49,232,128;--blue:0,148,198;--lav:186,143,255}
+    html{-webkit-text-size-adjust:100%}
+    body{min-height:100vh;min-height:100dvh;background:#0b0c0e;color:#fff;font-family:'Outfit',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;display:flex;justify-content:center;padding:2.5rem 1.25rem 3rem;
+      background-image:radial-gradient(60rem 30rem at 50% -10rem,rgba(255,255,255,.07),transparent 70%)}
+    main{width:100%;max-width:30rem;display:flex;flex-direction:column;align-items:center}
+    .logo{width:88px;height:88px;border-radius:50%;display:block}
+    h1{font-size:1.9rem;font-weight:600;letter-spacing:.01em;margin-top:1rem}
+    .tag{font-family:'Space Grotesk',monospace;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:#9ea5b4;margin-top:.35rem;text-align:center}
+    .divs{width:100%;display:flex;flex-direction:column;gap:.8rem;margin-top:2rem}
+    .card{--c:255,255,255;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.15rem 1.25rem;border-radius:16px;text-decoration:none;color:#fff;
+      background:linear-gradient(135deg,rgba(var(--c),.16),rgba(var(--c),.04) 70%);border:1px solid rgba(var(--c),.35);transition:transform .15s,border-color .15s,background .15s}
+    .card:hover,.card:focus-visible{transform:translateY(-2px);border-color:rgba(var(--c),.8);outline:none}
+    .card:focus-visible{box-shadow:0 0 0 3px rgba(var(--c),.45)}
+    .card b{display:block;font-size:1.3rem;font-weight:600;color:rgb(var(--c))}
+    .card small{display:block;font-size:.92rem;font-weight:300;color:#c9ced8;margin-top:.15rem}
+    .card svg{flex:none;width:22px;height:22px;stroke:rgb(var(--c));fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .filmworks{--c:var(--green)}.rentals{--c:var(--blue)}.live{--c:var(--lav)}
+    .row{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-top:.8rem}
+    .pill{display:flex;align-items:center;justify-content:center;gap:.5rem;padding:.9rem 1rem;border-radius:14px;text-decoration:none;color:#fff;font-weight:500;font-size:1rem;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);transition:background .15s,border-color .15s}
+    .pill:hover,.pill:focus-visible{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.4);outline:none}
+    .pill svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .social{display:flex;gap:1.1rem;margin-top:1.75rem}
+    .social a{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);transition:background .15s}
+    .social a:hover,.social a:focus-visible{background:rgba(255,255,255,.14);outline:none}
+    .social svg{width:20px;height:20px;fill:#fff}
+    .loc{margin-top:1.75rem;font-size:.85rem;color:#8b92a1;text-align:center;line-height:1.5}
+    @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+  </style>
+</head>
+<body>
+<main>
+  <img class="logo" src="https://media.rainscope.ca/android-chrome-512x512.png" alt="Rainscope logo" width="88" height="88">
+  <h1>Rainscope</h1>
+  <p class="tag">Vancouver, BC</p>
+
+  <nav class="divs" aria-label="Rainscope divisions">
+    <a class="card filmworks" href="{{ siteSettings.domain }}/filmworks/?utm_source=bio&utm_medium=social">
+      <span><b>Filmworks</b><small>Film &amp; video production</small></span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+    <a class="card rentals" href="{{ siteSettings.domain }}/rentals/?utm_source=bio&utm_medium=social">
+      <span><b>Rentals</b><small>Cameras, lenses &amp; lighting</small></span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+    <a class="card live" href="{{ siteSettings.domain }}/live/?utm_source=bio&utm_medium=social">
+      <span><b>Live</b><small>Live AV &amp; event production</small></span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+  </nav>
+
+  <div class="row">
+    <a class="pill" href="{{ siteSettings.domain }}/?utm_source=bio&utm_medium=social">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Website</a>
+    <a class="pill" href="{{ siteSettings.domain }}/shop/?utm_source=bio&utm_medium=social">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7zM9 7a3 3 0 0 1 6 0"/></svg>Shop</a>
+    <a class="pill" href="mailto:{{ business.email }}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Email</a>
+    <a class="pill" href="tel:{{ business.phoneE164 }}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>Call</a>
+  </div>
+
+  <div class="social">
+    <a href="{{ business.instagramUrl }}" aria-label="Instagram" rel="noopener"><svg viewBox="0 0 24 24"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7zm5 3.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zm5.2-3.3a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2z"/></svg></a>
+    {# TODO: add YouTube and LinkedIn icon links once the URLs are confirmed #}
+  </div>
+
+  <p class="loc">{{ business.addressOneLine }}<br>{{ business.hoursText | join(" · ") }}</p>
+</main>
+</body>
+</html>
