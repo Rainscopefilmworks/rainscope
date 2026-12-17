@@ -384,3 +384,5 @@ body.rs {
 #rs-dates-cal .rs-pickret { grid-template-columns: 1fr; }
 #rs-dates-cal .rs-pickret__c + .rs-pickret__c { border-left: 0; border-top: 1px solid #262b34; }
 #rs-dates-clear { align-self: flex-start; min-height: 0; padding: 0; border: 0; background: none; color: var(--rs-muted); font-size: 12px; text-decoration: underline; }
+.rs-cal__d.is-closed { color: #4a505c; text-decoration: line-through; cursor: not-allowed; }
+.rs-cal__d.is-closed.is-in { color: #6f7785; }

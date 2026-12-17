@@ -184,8 +184,28 @@
   // `state` is an object the caller keeps, so the month and a half-picked range survive re-renders.
   function ymd(dt) { return dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0"); }
   function todayYmd() { return ymd(new Date()); }
+  // Closed days from the app (stat holidays, closure days). Weekends are closed as a rule.
+  var closedDays = {};
+  var closedLoad = null;
+  function loadClosed() {
+    if (!closedLoad) {
+      closedLoad = fetch("/api/rentals/calendar", { headers: { Accept: "application/json" } })
+        .then(function (r) { return r.json(); })
+        .then(function (d) { (d.closed || []).forEach(function (c) { closedDays[c.date] = c.reason; }); })
+        .catch(function () {});
+    }
+    return closedLoad;
+  }
+  function closedReason(v) {
+    var dow = new Date(v + "T12:00:00").getDay();
+    if (dow === 0 || dow === 6) return "Closed weekends";
+    if (closedDays[v] === "holiday") return "Closed for a holiday";
+    if (closedDays[v]) return "Closed";
+    return "";
+  }
   function calendar(el, opts) {
     var st = opts.state || {};
+    loadClosed().then(function () { if (el.isConnected) draw(); });
     function draw() {
       var d = dates();
       var from = st.start || (d && d.from);
@@ -200,13 +220,17 @@
       for (var n = 1; n <= days; n++) {
         var v = ymd(new Date(y, m, n));
         var cls = "rs-cal__d";
+        var shut = v >= today ? closedReason(v) : "";
         if (v < today) cls += " is-past";
+        if (shut) cls += " is-closed";
         if (v === from) cls += " is-start" + (to ? " has-end" : "");
         if (v === to) cls += " is-end";
         if (from && to && v > from && v < to) cls += " is-in";
         if (v === today) cls += " is-today";
-        cells += '<button type="button" class="' + cls + '" data-day="' + v + '"' + (v < today ? " disabled" : "") +
-          ' aria-label="' + esc(fmtDate(v)) + '"' + (v === from || v === to ? ' aria-pressed="true"' : "") + ">" + n + "</button>";
+        var off = v < today || (shut && v !== from && v !== to);
+        cells += '<button type="button" class="' + cls + '" data-day="' + v + '"' + (off ? " disabled" : "") +
+          (shut ? ' title="' + shut + '"' : "") +
+          ' aria-label="' + esc(fmtDate(v) + (shut ? ", " + shut.toLowerCase() : "")) + '"' + (v === from || v === to ? ' aria-pressed="true"' : "") + ">" + n + "</button>";
       }
       var atNow = st.ym <= today.slice(0, 7);
       el.innerHTML =
