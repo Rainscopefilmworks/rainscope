@@ -54,6 +54,7 @@ body.rs {
 /* Layout */
 .rs-shell { max-width: 1440px; margin: 0 auto; padding: 20px 24px 0; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
 .rs-side { flex: 1 1 210px; max-width: 232px; display: flex; flex-direction: column; gap: 8px; position: sticky; top: 76px; max-height: calc(100vh - 92px); overflow: auto; padding-bottom: 12px; }
+.rs-side > * { flex-shrink: 0; } /* a long department list must scroll, never squeeze the search, sort or date button */
 .rs-main { flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
 
 /* Inputs */
