@@ -1,0 +1,405 @@
+/* Quote page (staging). Two steps on one page:
+     1. Gear and dates: the items with quantities, the dates, and the estimate. "Continue".
+     2. Your details: a short form, with a compact list of the gear kept on screen so people can
+        check it before they send. "Request booking" reserves the gear at once (firm hold).
+   Prices, billed days, tax and availability come from the app (POST /api/rentals/booking/quote);
+   the booking itself is POST /api/rentals/booking/order. Layout pieces are separate functions so
+   the design can change without touching the data flow. */
+(function () {
+  "use strict";
+  var RS = window.RS;
+  var $left = document.getElementById("rs-q-left");
+  var $est = document.getElementById("rs-q-est");
+  var $recs = document.getElementById("rs-q-recs");
+  var $ok = document.getElementById("rs-ok-root");
+
+  var step = location.hash === "#details" ? 2 : 1;
+  var answer = null; // last quote answer from the app
+  var quoteErr = null; // { message } when the quote call failed
+  var dateErrors = []; // app errors about pickup / return
+  var loading = false;
+  var sending = false;
+  var formErrors = {};
+  var form = read("rs_form_v2", { name: "", email: "", phone: "", company: "", notes: "", insurance: "own", terms: false });
+
+  function read(k, f) { try { var v = JSON.parse(sessionStorage.getItem(k)); return v == null ? f : v; } catch (e) { return f; } }
+  function write(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignore */ } }
+
+  function money2(c) { return "$" + (c / 100).toLocaleString("en-CA", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  var ICON_ARROW = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0094c6" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+
+  function payload() {
+    var d = RS.dates();
+    return {
+      pickup: d ? d.from : "",
+      return: d ? d.to : "",
+      items: RS.lines().map(function (l) { return { slug: l.slug, qty: l.qty || 1 }; }),
+    };
+  }
+
+  function post(path, body) {
+    return fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) {
+        return r.json().catch(function () { return { ok: false, errors: [{ field: "form", message: "HTTP " + r.status }] }; });
+      });
+  }
+
+  // ---------- Quote ----------
+  var seq = 0;
+  function requote() {
+    var p = payload();
+    answer = null; quoteErr = null; dateErrors = [];
+    if (!p.items.length || !p.pickup) { render(); return; }
+    loading = true; render();
+    var mine = ++seq;
+    post("/api/rentals/booking/quote", p).then(function (data) {
+      if (mine !== seq) return;
+      loading = false;
+      if (data && data.ok) {
+        answer = data;
+        RS.setBilledDays(data.days);
+      } else {
+        var errs = (data && data.errors) || [{ field: "form", message: "Couldn't price this quote." }];
+        dateErrors = errs.filter(function (e) { return e.field === "pickup" || e.field === "return"; });
+        var other = errs.filter(function (e) { return e.field !== "pickup" && e.field !== "return"; });
+        if (other.length) quoteErr = { message: other.map(function (e) { return e.message; }).join(" ") };
+      }
+      render();
+    }).catch(function (e) {
+      if (mine !== seq) return;
+      loading = false; quoteErr = { message: "We couldn't reach the booking service (" + e.message + ")." }; render();
+    });
+  }
+
+  function itemAnswer(slug) {
+    if (!answer || !answer.items) return null;
+    for (var i = 0; i < answer.items.length; i++) if (answer.items[i].slug === slug) return answer.items[i];
+    return null;
+  }
+
+  // ---------- Pieces ----------
+  function datesStrip() {
+    var d = RS.dates();
+    var chip = answer ? '<span class="rs-q__chip">' + answer.days + " billed day" + (answer.days === 1 ? "" : "s") + "</span>" : "";
+    var today = new Date().toISOString().slice(0, 10);
+    return (
+      '<section class="rs-q__panel rs-q__dates" aria-label="Dates">' +
+      (d
+        ? '<div class="rs-q__datepair"><div><div class="rs-q__k">Pickup · after 1 pm</div><div class="rs-q__v">' + RS.fmtDate(d.from) + "</div></div>" + ICON_ARROW +
+          '<div><div class="rs-q__k">Return · before 11 am</div><div class="rs-q__v">' + RS.fmtDate(d.to) + "</div></div>" + chip + "</div>"
+        : '<div class="rs-q__datepair"><div class="rs-q__v">Pick your dates to see the price and what\'s free.</div></div>') +
+      '<details class="rs-q__change"' + (d ? "" : " open") + "><summary>" + (d ? "Change dates" : "Pick dates") + "</summary>" +
+      '<div class="rs-q__dateform"><label>Pickup<input type="date" id="rs-q-from" min="' + today + '" value="' + (d ? d.from : "") + '"></label>' +
+      '<label>Return<input type="date" id="rs-q-to" min="' + (d ? d.from : today) + '" value="' + (d ? d.to : "") + '"></label>' +
+      '<button type="button" class="rs-btn" id="rs-q-setdates">Update</button></div></details>' +
+      (dateErrors.length ? '<div class="rs-q__err" role="alert">' + dateErrors.map(function (e) { return RS.esc(e.message); }).join("<br>") + "</div>" : "") +
+      "</section>"
+    );
+  }
+
+  function itemRow(l, compact) {
+    var a = itemAnswer(l.slug);
+    var amount = a && a.ok ? a.amount.display : loading ? "…" : "";
+    var warn = a && !a.ok ? '<div class="rs-q__warn">' + RS.esc(a.message || "Not available for these dates.") + "</div>" : "";
+    var img = l.imageUrl ? '<img src="' + RS.esc(l.imageUrl) + '" alt="">' : '<span class="rs-q__ph"></span>';
+    if (compact) {
+      return '<div class="rs-q__mini">' + img + '<span class="rs-q__mininame">' + (l.qty > 1 ? l.qty + " × " : "") + RS.esc(l.name) + "</span><span>" + amount + "</span></div>";
+    }
+    return (
+      '<div class="rs-q__row">' +
+      '<div class="rs-q__item">' + img + '<div style="min-width:0"><a class="rs-q__name" href="' + RS.esc(l.url) + '">' + RS.esc(l.name) + "</a>" +
+      '<div class="rs-q__sub">' + RS.money(l.dayCents) + "/day</div>" + warn + "</div></div>" +
+      '<div class="rs-q__qty"><button type="button" data-qty="-1" data-slug="' + RS.esc(l.slug) + '" aria-label="Fewer ' + RS.esc(l.name) + '">−</button><span>' + (l.qty || 1) +
+      '</span><button type="button" data-qty="1" data-slug="' + RS.esc(l.slug) + '" aria-label="More ' + RS.esc(l.name) + '">+</button></div>' +
+      '<span class="rs-q__amt">' + amount + "</span>" +
+      '<button type="button" class="rs-x" data-remove="' + RS.esc(l.slug) + '" aria-label="Remove ' + RS.esc(l.name) + '"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>' +
+      "</div>"
+    );
+  }
+
+  function itemsPanel() {
+    var ls = RS.lines();
+    return (
+      '<section class="rs-q__panel rs-q__items" aria-label="Items">' +
+      ls.map(function (l) { return itemRow(l, false); }).join("") +
+      '<a class="rs-q__more" href="/rentals/">+ Add more gear</a></section>'
+    );
+  }
+
+  function estimate() {
+    var ls = RS.lines();
+    var count = ls.reduce(function (s, l) { return s + (l.qty || 1); }, 0);
+    var body;
+    if (!RS.dates()) body = '<p class="rs-q__muted">Pick dates to see your total.</p>';
+    else if (loading && !answer) body = '<div class="rs-sk" style="height:96px;border-radius:3px"></div>';
+    else if (quoteErr) body = '<div class="rs-q__err" role="alert">' + RS.esc(quoteErr.message) + "</div>";
+    else if (answer) {
+      var tax = (answer.taxes || []).filter(function (t) { return t.cents; });
+      var taxCents = tax.reduce(function (s, t) { return s + t.cents; }, 0);
+      body =
+        '<div class="rs-q__line"><span>' + count + " item" + (count === 1 ? "" : "s") + " × " + answer.days + " billed day" + (answer.days === 1 ? "" : "s") + "</span><span>" + answer.subtotal.display + "</span></div>" +
+        (taxCents ? '<div class="rs-q__line"><span>' + tax.map(function (t) { return t.name + " " + t.rate + "%"; }).join(" + ") + "</span><span>" + money2(taxCents) + "</span></div>" : "") +
+        '<div class="rs-q__total"><span>Total</span><span>' + answer.total.display + "</span></div>" +
+        '<div class="rs-q__muted">' + money2(Math.floor((answer.total.cents * 103 + 50) / 100)) + " if paid by card (3% fee).</div>";
+    } else body = '<p class="rs-q__muted">Add gear to see your total.</p>';
+
+    var canGo = answer && answer.available && !loading;
+    var cta = step === 1
+      ? '<button type="button" class="rs-cta" id="rs-q-next"' + (canGo ? "" : " disabled") + ">Continue</button>"
+      : '<button type="submit" form="rs-q-form" class="rs-cta" id="rs-q-send"' + (canGo && !sending ? "" : " disabled") + ">" + (sending ? "Sending…" : "Request booking") + "</button>" +
+        '<div class="rs-q__muted" style="text-align:center"><strong style="color:#fff">Reserved the moment you send it.</strong></div>';
+    if (answer && !answer.available && !loading) cta += '<div class="rs-q__warn" style="text-align:center">Some items can\'t be booked for these dates.</div>';
+    return "<h2>Estimate</h2>" + body + cta;
+  }
+
+  function field(name, label, type, extra) {
+    var err = formErrors[name];
+    return '<label class="rs-q__field">' + label +
+      '<input name="' + name + '" type="' + type + '" value="' + RS.esc(form[name] || "") + '"' + (extra || "") + (err ? ' aria-invalid="true"' : "") + ">" +
+      (err ? '<span class="rs-q__ferr">' + RS.esc(err) + "</span>" : "") + "</label>";
+  }
+
+  function detailsForm() {
+    var ls = RS.lines();
+    return (
+      '<section class="rs-q__panel rs-q__summary" aria-label="Your gear">' +
+      '<div class="rs-q__sumhead"><b>' + ls.length + " item" + (ls.length === 1 ? "" : "s") + "</b>" + (RS.dates() ? " · " + RS.shortDate(RS.dates().from) + " → " + RS.shortDate(RS.dates().to) : "") +
+      '<a href="#gear" data-step="1">Edit</a></div>' + ls.map(function (l) { return itemRow(l, true); }).join("") + "</section>" +
+      '<form class="rs-q__panel rs-q__form" id="rs-q-form" novalidate>' +
+      "<h2>Your details</h2>" +
+      '<div class="rs-q__fields">' +
+      field("name", "Full name", "text", ' autocomplete="name" required') +
+      field("email", "Email", "email", ' autocomplete="email" required') +
+      field("phone", "Phone", "tel", ' autocomplete="tel" required') +
+      field("company", "Company (optional)", "text", ' autocomplete="organization"') +
+      "</div>" +
+      '<label class="rs-q__field">Notes for the shop<textarea name="notes" rows="2" placeholder="Project name, PO number, who is picking up">' + RS.esc(form.notes) + "</textarea></label>" +
+      '<fieldset class="rs-q__ins"><legend>Insurance</legend>' +
+      '<label><input type="radio" name="insurance" value="own"' + (form.insurance !== "rainscope" ? " checked" : "") + "> My own certificate</label>" +
+      '<label><input type="radio" name="insurance" value="rainscope"' + (form.insurance === "rainscope" ? " checked" : "") + "> Add Rainscope's</label></fieldset>" +
+      '<label class="rs-q__terms"><input type="checkbox" name="terms"' + (form.terms ? " checked" : "") + "> I agree to the rental terms and privacy policy</label>" +
+      (formErrors.terms ? '<span class="rs-q__ferr">' + RS.esc(formErrors.terms) + "</span>" : "") +
+      (formErrors.form ? '<div class="rs-q__err" role="alert">' + RS.esc(formErrors.form) + "</div>" : "") +
+      "</form>"
+    );
+  }
+
+  // ---------- Render ----------
+  function render() {
+    var ls = RS.lines();
+    document.querySelectorAll("[data-stepdot]").forEach(function (el) { el.classList.toggle("is-on", +el.getAttribute("data-stepdot") === step); });
+    if (!ls.length) {
+      $left.innerHTML = '<h1 class="rs-q__h1">Your quote</h1><section class="rs-q__panel" style="padding:24px"><p style="margin:0 0 12px">Your quote is empty.</p><a class="rs-btn" href="/rentals/" style="display:inline-flex;align-items:center">Browse gear</a></section>';
+      $est.innerHTML = "";
+      $est.hidden = true;
+      return;
+    }
+    $est.hidden = false;
+    if (step === 1) {
+      $left.innerHTML = '<div class="rs-q__title"><h1 class="rs-q__h1" id="gear">Your quote</h1><span class="rs-q__muted">' + ls.length + " item" + (ls.length === 1 ? "" : "s") + "</span></div>" + datesStrip() + itemsPanel();
+    } else {
+      $left.innerHTML = detailsForm();
+    }
+    $est.innerHTML = estimate();
+  }
+
+  // ---------- Recommendations (under the list, step 1) ----------
+  var recPool = {};
+  function loadRecs() {
+    var ls = RS.lines();
+    if (!ls.length || step !== 1) { $recs.innerHTML = ""; return; }
+    var have = {};
+    ls.forEach(function (l) { have[l.slug] = true; });
+    RS.getJSON("/api/rentals/gear/" + encodeURIComponent(ls[0].slug) + RS.query()).then(function (item) {
+      var pool = (item.rentedWith || []).concat(item.similar || []).filter(function (c) {
+        if (have[c.slug]) return false;
+        have[c.slug] = true;
+        return true;
+      }).slice(0, 5);
+      if (!pool.length) { $recs.innerHTML = ""; return; }
+      pool.forEach(function (c) { recPool[c.slug] = c; });
+      $recs.innerHTML = '<section class="rs-section rs-q__recs" aria-labelledby="recs"><div><h2 id="recs">You might also want</h2><div class="rs-section__sub">Often rented with what\'s in your quote.</div></div>' +
+        '<div class="rs-row">' + pool.map(function (c) { return RS.cardHTML(c); }).join("") + "</div></section>";
+    }).catch(function () { $recs.innerHTML = ""; });
+  }
+
+  // ---------- Events ----------
+  document.addEventListener("click", function (e) {
+    var q = e.target.closest("[data-qty]");
+    if (q) {
+      var slug = q.getAttribute("data-slug");
+      var line = RS.lines().filter(function (l) { return l.slug === slug; })[0];
+      if (line) RS.setQty(slug, (line.qty || 1) + +q.getAttribute("data-qty"));
+      return;
+    }
+    var add = e.target.closest("[data-add]");
+    if (add && $recs.contains(add)) {
+      var c = recPool[add.getAttribute("data-add")];
+      if (c) { RS.toggle(c); loadRecs(); }
+      return;
+    }
+    if (e.target.id === "rs-q-setdates") {
+      var f = document.getElementById("rs-q-from").value;
+      var t = document.getElementById("rs-q-to").value;
+      if (f && t && t > f) RS.setDates({ from: f, to: t });
+      return;
+    }
+    if (e.target.id === "rs-q-next") { goStep(2); return; }
+    var s = e.target.closest("[data-step]");
+    if (s) { e.preventDefault(); goStep(+s.getAttribute("data-step")); }
+  });
+
+  document.addEventListener("input", function (e) {
+    var f = e.target.form;
+    if (!f || f.id !== "rs-q-form") return;
+    var n = e.target.name;
+    if (n === "terms") form.terms = e.target.checked;
+    else if (n) form[n] = e.target.value;
+    write("rs_form_v2", form);
+  });
+  document.addEventListener("change", function (e) {
+    if (e.target.name === "insurance" || e.target.name === "terms") {
+      if (e.target.name === "terms") form.terms = e.target.checked;
+      else form.insurance = e.target.value;
+      write("rs_form_v2", form);
+    }
+  });
+
+  document.addEventListener("submit", function (e) {
+    if (e.target.id !== "rs-q-form") return;
+    e.preventDefault();
+    send();
+  });
+
+  function goStep(n) {
+    step = n;
+    history.replaceState(null, "", n === 2 ? "#details" : location.pathname + location.search);
+    formErrors = {};
+    render();
+    loadRecs();
+    window.scrollTo(0, 0);
+    if (n === 2) { var first = $left.querySelector("input[name=name]"); if (first && !form.name) first.focus(); }
+  }
+
+  // ---------- Send ----------
+  function orderKey(body) {
+    // Same booking, same key: a retry or double click never makes a second job.
+    var sig = JSON.stringify(body);
+    var saved = read("rs_order_key_v2", null);
+    if (saved && saved.sig === sig) return saved.key;
+    var bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    var key = "web-" + Array.prototype.map.call(bytes, function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+    write("rs_order_key_v2", { sig: sig, key: key });
+    return key;
+  }
+
+  function validate() {
+    var errs = {};
+    if (!form.name.trim()) errs.name = "Enter your name.";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) errs.email = "Enter a valid email address.";
+    if (form.phone.replace(/\D/g, "").length < 7) errs.phone = "Enter a phone number.";
+    if (!form.terms) errs.terms = "Please agree to the rental terms.";
+    return errs;
+  }
+
+  function send() {
+    if (sending) return;
+    formErrors = validate();
+    if (Object.keys(formErrors).length) { render(); focusError(); return; }
+    var notes = [form.notes.trim(), "Insurance: " + (form.insurance === "rainscope" ? "add Rainscope's" : "own certificate")].filter(Boolean).join("\n");
+    var body = payload();
+    body.customer = { name: form.name.trim(), email: form.email.trim(), phone: form.phone.trim(), company: form.company.trim(), notes: notes };
+    body.key = orderKey(body);
+    sending = true; render();
+    post("/api/rentals/booking/order", body).then(function (data) {
+      sending = false;
+      if (data && data.ok && data.booked) {
+        write("rs_order_key_v2", null);
+        showSuccess(data);
+        RS.clearQuote();
+        return;
+      }
+      if (data && data.ok && data.booked === false) {
+        formErrors = { form: data.message || "Some of this gear isn't available any more." };
+        if (data.quote) answer = data.quote;
+      } else {
+        formErrors = {};
+        ((data && data.errors) || [{ field: "form", message: "Something went wrong. Please try again." }]).forEach(function (er) {
+          var k = ["name", "email", "phone", "terms"].indexOf(er.field) >= 0 ? er.field : "form";
+          formErrors[k] = (formErrors[k] ? formErrors[k] + " " : "") + er.message;
+        });
+      }
+      render(); focusError();
+    }).catch(function (e) {
+      sending = false;
+      formErrors = { form: "We couldn't send it (" + e.message + "). Please try again." };
+      render();
+    });
+  }
+
+  function focusError() {
+    var el = $left.querySelector('[aria-invalid="true"]') || $left.querySelector(".rs-q__err");
+    if (el && el.focus) { if (!el.hasAttribute("tabindex") && el.tagName === "DIV") el.setAttribute("tabindex", "-1"); el.focus(); }
+  }
+
+  // ---------- Success (board 10: "Booking request sent") ----------
+  function confetti() {
+    var colors = ["#0094c6", "#5cc4ea", "#9fdcf2", "#0077a0", "#ffffff"];
+    var out = "";
+    for (var i = 0; i < 70; i++) {
+      var w = [6, 7, 8, 10][i % 4], h = [4, 10, 12, 14][(i * 7) % 4];
+      out += '<span class="rs-cf" style="left:' + (Math.random() * 100).toFixed(1) + "%;width:" + w + "px;height:" + h + "px;background:" + colors[i % 5] +
+        ";border-radius:" + (i % 9 === 0 ? "50%" : "1px") + ";animation-delay:" + (Math.random() * 0.6).toFixed(2) + "s;animation-duration:" + (1.9 + Math.random()).toFixed(2) +
+        "s;--dx:" + Math.round(Math.random() * 150 - 75) + "px;--r:" + Math.round(Math.random() * 360) + 'deg"></span>';
+    }
+    return out;
+  }
+
+  function showSuccess(r) {
+    var pickupDay = r.pickup ? r.pickup.slice(0, 10) : "";
+    var returnDay = r.return ? r.return.slice(0, 10) : "";
+    var count = (r.items || []).reduce(function (s, i) { return s + (i.qty || 1); }, 0);
+    var weekday = pickupDay ? new Date(pickupDay + "T12:00:00").toLocaleDateString("en-CA", { weekday: "long" }) : "";
+    $ok.innerHTML =
+      '<div class="rs-ok" role="dialog" aria-modal="true" aria-labelledby="rs-ok-title">' +
+      '<div class="rs-ok__bg"></div><div class="rs-ok__cf" aria-hidden="true">' + confetti() + "</div>" +
+      '<div class="rs-ok__card rs-pop">' +
+      '<div class="rs-ok__head"><div class="rs-ok__ring rs-ring rs-glow"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#090a0c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="rs-tick" d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>' +
+      '<h2 id="rs-ok-title">Request sent. Your gear is reserved.</h2>' +
+      "<p>Nobody else can book " + (count === 1 ? "this item" : "these " + count + " items") + " for " + RS.fmtDate(pickupDay) + " to " + RS.fmtDate(returnDay) + ". We've emailed a copy to " + RS.esc(r.email) + ".</p></div>" +
+      '<div class="rs-ok__facts rs-up" style="animation-delay:.35s"><div><span>Booking</span><b>' + RS.esc(r.reference) + "</b></div><div><span>Pickup · after 1 pm</span><b>" + RS.fmtDate(pickupDay) + "</b></div><div><span>Total</span><b>" + RS.esc(r.total && r.total.display) + "</b></div></div>" +
+      '<ol class="rs-ok__steps rs-up" style="animation-delay:.5s">' +
+      "<li><span>1</span><span><b>Check your email</b>Your invoice and rental contract arrive in a minute.</span></li>" +
+      "<li><span>2</span><span><b>Sign and pay online</b>Or pay at the counter when you pick up.</span></li>" +
+      "<li><span>3</span><span><b>Pick up after 1 pm on " + RS.esc(weekday) + "</b>Unit 245, 1868 Glen Drive. Bring government ID.</span></li></ol>" +
+      '<div class="rs-ok__btns rs-up" style="animation-delay:.65s"><a href="' + icsHref(r) + '" download="rainscope-pickup.ics" class="rs-btn rs-btn--ghost">Add pickup to calendar</a><a href="/rentals/" class="rs-btn">Back to rentals</a></div>' +
+      "</div></div>";
+    var link = $ok.querySelector(".rs-btn:last-child");
+    if (link) link.focus();
+  }
+
+  function icsHref(r) {
+    var d = (r.pickup || "").slice(0, 10).replace(/-/g, "");
+    var ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Rainscope//Rentals//EN", "BEGIN:VEVENT",
+      "UID:" + (r.reference || "booking") + "@rainscope.ca", "DTSTAMP:" + new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z",
+      "DTSTART;TZID=America/Vancouver:" + d + "T130000", "DTEND;TZID=America/Vancouver:" + d + "T140000",
+      "SUMMARY:Pick up Rainscope rental " + (r.reference || ""), "LOCATION:Unit 245\\, 1868 Glen Drive\\, Vancouver BC",
+      "DESCRIPTION:Bring government ID.", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+    return "data:text/calendar;charset=utf-8," + encodeURIComponent(ics);
+  }
+
+  // ---------- Start ----------
+  var lastSig = "";
+  RS.on(function () {
+    var sig = JSON.stringify(payload());
+    if (sig !== lastSig) { lastSig = sig; requote(); }
+    else render();
+  });
+  lastSig = JSON.stringify(payload());
+  RS.devbar({ ok: null, text: "prices, availability and booking come from the app" });
+  RS.renderBar();
+  render();
+  requote();
+  loadRecs();
+})();

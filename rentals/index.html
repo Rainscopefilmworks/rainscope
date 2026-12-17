@@ -79,20 +79,16 @@ theme: rentals
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7d8595" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
       <input id="rs-q" class="rs-input" type="search" placeholder="Search gear" aria-label="Search gear" autocomplete="off">
     </div>
-    <div>
-      <label class="rs-label" for="rs-sort" style="display:block">Sort</label>
-      <select id="rs-sort" class="rs-select">
-        <option value="popular">Most rented</option>
-        <option value="low">Price: low to high</option>
-        <option value="high">Price: high to low</option>
-        <option value="name">Name A to Z</option>
-      </select>
-    </div>
-    <div style="display:flex;flex-direction:column;gap:8px">
-      <div class="rs-label" style="padding-bottom:0">Dates</div>
+    <select id="rs-sort" class="rs-select" aria-label="Sort">
+      <option value="popular">Sort: Most rented</option>
+      <option value="low">Sort: Price, low to high</option>
+      <option value="high">Sort: Price, high to low</option>
+      <option value="name">Sort: Name, A to Z</option>
+    </select>
+    <div class="rs-side__dates">
       <button type="button" class="rs-datebtn" id="rs-datebtn" aria-expanded="false" aria-controls="rs-dates">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5cc4ea" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>
-        <span class="rs-datebtn__txt"><span class="rs-datebtn__main">Pick your dates</span><span class="rs-datebtn__sub">Pickup after 1 pm, return before 11 am</span></span>
+        <span class="rs-datebtn__txt"><span class="rs-datebtn__main">Pick your dates</span><span class="rs-datebtn__sub" hidden></span></span>
       </button>
       <div class="rs-dates" id="rs-dates">
         <label>Pickup · after 1 pm<input type="date" id="rs-from"></label>

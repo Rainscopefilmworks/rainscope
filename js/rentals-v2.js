@@ -131,10 +131,12 @@
     var sub = $dateBtn.querySelector(".rs-datebtn__sub");
     if (!d) {
       main.textContent = "Pick your dates";
-      sub.textContent = "Pickup after 1 pm, return before 11 am";
+      sub.textContent = "";
+      sub.hidden = true;
       return;
     }
     main.textContent = RS.shortDate(d.from) + " → " + RS.shortDate(d.to);
+    sub.hidden = false;
     var days = lastRange && lastRange.billedDays;
     sub.textContent = (days ? days + " billed day" + (days === 1 ? "" : "s") : "Billed days need the app") +
       (RS.source() === "app" ? " · showing what's free" : "");

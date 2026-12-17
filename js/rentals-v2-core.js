@@ -62,6 +62,14 @@
     write(QUOTE_KEY, quote);
     emit();
   }
+  function setQty(slug, n) {
+    if (!quote[slug]) return;
+    n = Math.max(1, Math.min(20, n | 0));
+    quote[slug].qty = n;
+    write(QUOTE_KEY, quote);
+    emit();
+  }
+  function clearQuote() { quote = {}; write(QUOTE_KEY, quote); emit(); }
   function remove(slug) { delete quote[slug]; write(QUOTE_KEY, quote); emit(); }
   function lines() { return Object.keys(quote).map(function (k) { return quote[k]; }); }
 
@@ -241,6 +249,7 @@
   window.RS = {
     esc: esc, money: money, source: source, dates: dates, setDates: setDates,
     inQuote: inQuote, toggle: toggle, lines: lines, on: on, itemUrl: itemUrl,
+    setQty: setQty, clearQuote: clearQuote,
     query: query, getJSON: getJSON, cardHTML: cardHTML, fmtDate: fmtDate, shortDate: shortDate,
     setBilledDays: setBilledDays, renderBar: renderBar, devbar: devbar, photo: photo,
   };
