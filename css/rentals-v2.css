@@ -388,3 +388,15 @@ body.rs {
 #rs-dates-clear { align-self: flex-start; min-height: 0; padding: 0; border: 0; background: none; color: var(--rs-muted); font-size: 12px; text-decoration: underline; }
 .rs-cal__d.is-closed { color: #4a505c; text-decoration: line-through; cursor: not-allowed; }
 .rs-cal__d.is-closed.is-in { color: #6f7785; }
+/* `.rs button { font: inherit }` outranks single-class rules, so size calendar text with .rs in front. */
+.rs .rs-cal__d { font-size: 12.5px; font-weight: 400; }
+.rs .rs-cal__d.is-start, .rs .rs-cal__d.is-end { font-weight: 600; }
+.rs .rs-cal__nav { font-size: 14px; }
+/* Left menu: a compact calendar. */
+#rs-dates-cal .rs-cal__head strong { font-size: 12.5px; }
+#rs-dates-cal .rs-cal__nav { width: 24px; height: 24px; }
+#rs-dates-cal .rs-cal__wd { font-size: 10px; }
+.rs #rs-dates-cal .rs-cal__d { height: 26px; font-size: 11.5px; }
+#rs-dates-cal .rs-pickret__c { padding: 6px 10px; }
+#rs-dates-cal .rs-pickret__k { font-size: 10.5px; }
+#rs-dates-cal .rs-pickret__v { font-size: 12.5px; }
