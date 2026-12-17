@@ -113,7 +113,7 @@
       (item.priceOnRequest
         ? '<p class="rs-muted" style="margin:8px 0 0">Price on request. Email <a href="mailto:rentals@rainscope.ca">rentals@rainscope.ca</a>.</p>'
         : '<div class="rs-rates">' + rate("day", "Day", RS.money(item.dayCents), "1 pm to 11 am", kind === "day") +
-          rate("weekend", "Weekend", RS.money(item.weekendCents), "Fri pm to Mon am", kind === "weekend") +
+          rate("weekend", "Weekend", RS.money(item.weekendCents), "Fri to Mon", kind === "weekend") +
           rate("week", "7 days", RS.money(item.weekCents), "bills 4 days", kind === "week") + "</div>" +
           '<div class="rs-rates__hint">Tap a rate to pick those dates.' +
           (d && kind === "weekend" ? " Your dates are a weekend: 3 days for the price of 1." : "") +
