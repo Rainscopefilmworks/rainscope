@@ -11,6 +11,7 @@
   var $left = document.getElementById("rs-q-left");
   var $est = document.getElementById("rs-q-est");
   var $recs = document.getElementById("rs-q-recs");
+  var recHTML = "";
   var $ok = document.getElementById("rs-ok-root");
 
   var step = location.hash === "#details" ? 2 : 1;
@@ -117,39 +118,56 @@
     );
   }
 
+  function squareNote() {
+    var missing = answer && (answer.items || []).filter(function (i) { return i.reason === "not_found"; }).length;
+    if (!missing) return "";
+    return '<div class="rs-q__err" role="alert"><b>Staging:</b> ' + missing + " item" + (missing === 1 ? " is" : "s are") +
+      " from Square and not in the app yet, so " + (missing === 1 ? "it" : "they") + ' can\'t be booked. Remove ' + (missing === 1 ? "it" : "them") +
+      ', or <a href="/rentals/?source=app">switch to app data</a> to test a booking with the app\'s gear.</div>';
+  }
+
   function itemsPanel() {
     var ls = RS.lines();
-    return (
+    return squareNote() + (
       '<section class="rs-q__panel rs-q__items" aria-label="Items">' +
       ls.map(function (l) { return itemRow(l, false); }).join("") +
       '<a class="rs-q__more" href="/rentals/">+ Add more gear</a></section>'
     );
   }
 
-  function estimate() {
+  function counts() {
     var ls = RS.lines();
-    var count = ls.reduce(function (s, l) { return s + (l.qty || 1); }, 0);
-    var body;
-    if (!RS.dates()) body = '<p class="rs-q__muted">Pick dates to see your total.</p>';
-    else if (loading && !answer) body = '<div class="rs-sk" style="height:96px;border-radius:3px"></div>';
-    else if (quoteErr) body = '<div class="rs-q__err" role="alert">' + RS.esc(quoteErr.message) + "</div>";
-    else if (answer) {
-      var tax = (answer.taxes || []).filter(function (t) { return t.cents; });
-      var taxCents = tax.reduce(function (s, t) { return s + t.cents; }, 0);
-      body =
-        '<div class="rs-q__line"><span>' + count + " item" + (count === 1 ? "" : "s") + " × " + answer.days + " billed day" + (answer.days === 1 ? "" : "s") + "</span><span>" + answer.subtotal.display + "</span></div>" +
-        (taxCents ? '<div class="rs-q__line"><span>' + tax.map(function (t) { return t.name + " " + t.rate + "%"; }).join(" + ") + "</span><span>" + money2(taxCents) + "</span></div>" : "") +
-        '<div class="rs-q__total"><span>Total</span><span>' + answer.total.display + "</span></div>" +
-        '<div class="rs-q__muted">' + money2(Math.floor((answer.total.cents * 103 + 50) / 100)) + " if paid by card (3% fee).</div>";
-    } else body = '<p class="rs-q__muted">Add gear to see your total.</p>';
+    var n = ls.reduce(function (s, l) { return s + (l.qty || 1); }, 0);
+    return n + " item" + (n === 1 ? "" : "s") + (answer ? " · " + answer.days + " billed day" + (answer.days === 1 ? "" : "s") : "") + " · card adds 3%";
+  }
 
+  function totalBlock() {
+    if (!RS.dates()) return '<p class="rs-q__muted">Pick dates to see your total.</p>';
+    if (loading && !answer) return '<div class="rs-sk" style="height:56px;border-radius:3px"></div>';
+    if (quoteErr) return '<div class="rs-q__err" role="alert">' + RS.esc(quoteErr.message) + "</div>";
+    if (!answer) return '<p class="rs-q__muted">Add gear to see your total.</p>';
+    return '<div class="rs-q__total"><span>Total, tax incl.</span><span>' + answer.total.display + '</span></div><div class="rs-q__muted">' + counts() + "</div>";
+  }
+
+  // Right-hand panel. Step 1: total and Continue. Step 2: the booking summary beside the button.
+  function estimate() {
     var canGo = answer && answer.available && !loading;
-    var cta = step === 1
-      ? '<button type="button" class="rs-cta" id="rs-q-next"' + (canGo ? "" : " disabled") + ">Continue</button>"
-      : '<button type="submit" form="rs-q-form" class="rs-cta" id="rs-q-send"' + (canGo && !sending ? "" : " disabled") + ">" + (sending ? "Sending…" : "Request booking") + "</button>" +
-        '<div class="rs-q__muted" style="text-align:center"><strong style="color:#fff">Reserved the moment you send it.</strong></div>';
-    if (answer && !answer.available && !loading) cta += '<div class="rs-q__warn" style="text-align:center">Some items can\'t be booked for these dates.</div>';
-    return "<h2>Estimate</h2>" + body + cta;
+    var blocked = answer && !answer.available && !loading
+      ? '<div class="rs-q__warn" style="text-align:center">Some items can\'t be booked for these dates.</div>' : "";
+    if (step === 1) {
+      return totalBlock() +
+        '<button type="button" class="rs-cta" id="rs-q-next"' + (canGo ? "" : " disabled") + ">Continue to your details</button>" + blocked +
+        '<div class="rs-q__muted" style="text-align:center">Nothing is booked until the next step.</div>';
+    }
+    var d = RS.dates();
+    return '<div class="rs-q__sumhead"><b>Your booking</b><a href="#gear" data-step="1">Edit</a></div>' +
+      (d ? '<div class="rs-q__when"><b>' + RS.fmtDate(d.from) + '</b> after 1 pm → <b>' + RS.fmtDate(d.to) + "</b> before 11 am</div>" : "") +
+      '<div class="rs-q__minis">' + RS.lines().map(function (l) { return itemRow(l, true); }).join("") + "</div>" +
+      '<div class="rs-q__sep"></div>' + totalBlock() +
+      '<label class="rs-q__terms"><input type="checkbox" name="terms" form="rs-q-form"' + (form.terms ? " checked" : "") + "> I agree to the rental terms and privacy policy</label>" +
+      (formErrors.terms ? '<span class="rs-q__ferr">' + RS.esc(formErrors.terms) + "</span>" : "") +
+      '<button type="submit" form="rs-q-form" class="rs-cta" id="rs-q-send"' + (canGo && !sending ? "" : " disabled") + ">" + (sending ? "Sending…" : "Request booking") + "</button>" + blocked +
+      '<div class="rs-q__muted" style="text-align:center">Your gear is reserved the moment you send this.</div>';
   }
 
   function field(name, label, type, extra) {
@@ -160,13 +178,9 @@
   }
 
   function detailsForm() {
-    var ls = RS.lines();
     return (
-      '<section class="rs-q__panel rs-q__summary" aria-label="Your gear">' +
-      '<div class="rs-q__sumhead"><b>' + ls.length + " item" + (ls.length === 1 ? "" : "s") + "</b>" + (RS.dates() ? " · " + RS.shortDate(RS.dates().from) + " → " + RS.shortDate(RS.dates().to) : "") +
-      '<a href="#gear" data-step="1">Edit</a></div>' + ls.map(function (l) { return itemRow(l, true); }).join("") + "</section>" +
+      '<div class="rs-q__title"><h1 class="rs-q__h1">Your details</h1><a href="#gear" data-step="1">← Back to your gear</a></div>' +
       '<form class="rs-q__panel rs-q__form" id="rs-q-form" novalidate>' +
-      "<h2>Your details</h2>" +
       '<div class="rs-q__fields">' +
       field("name", "Full name", "text", ' autocomplete="name" required') +
       field("email", "Email", "email", ' autocomplete="email" required') +
@@ -177,8 +191,6 @@
       '<fieldset class="rs-q__ins"><legend>Insurance</legend>' +
       '<label><input type="radio" name="insurance" value="own"' + (form.insurance !== "rainscope" ? " checked" : "") + "> My own certificate</label>" +
       '<label><input type="radio" name="insurance" value="rainscope"' + (form.insurance === "rainscope" ? " checked" : "") + "> Add Rainscope's</label></fieldset>" +
-      '<label class="rs-q__terms"><input type="checkbox" name="terms"' + (form.terms ? " checked" : "") + "> I agree to the rental terms and privacy policy</label>" +
-      (formErrors.terms ? '<span class="rs-q__ferr">' + RS.esc(formErrors.terms) + "</span>" : "") +
       (formErrors.form ? '<div class="rs-q__err" role="alert">' + RS.esc(formErrors.form) + "</div>" : "") +
       "</form>"
     );
@@ -187,16 +199,23 @@
   // ---------- Render ----------
   function render() {
     var ls = RS.lines();
-    document.querySelectorAll("[data-stepdot]").forEach(function (el) { el.classList.toggle("is-on", +el.getAttribute("data-stepdot") === step); });
+    document.querySelectorAll("[data-stepdot]").forEach(function (el) {
+      var n = +el.getAttribute("data-stepdot");
+      el.classList.toggle("is-on", n === step);
+      el.classList.toggle("is-done", n < step);
+      el.querySelector("i").textContent = n < step ? "✓" : String(n);
+    });
     if (!ls.length) {
-      $left.innerHTML = '<h1 class="rs-q__h1">Your quote</h1><section class="rs-q__panel" style="padding:24px"><p style="margin:0 0 12px">Your quote is empty.</p><a class="rs-btn" href="/rentals/" style="display:inline-flex;align-items:center">Browse gear</a></section>';
+      $left.innerHTML = '<h1 class="rs-q__h1">Your gear</h1><section class="rs-q__panel" style="padding:24px"><p style="margin:0 0 12px">Your quote is empty.</p><a class="rs-btn" href="/rentals/" style="display:inline-flex;align-items:center">Browse gear</a></section>';
       $est.innerHTML = "";
       $est.hidden = true;
       return;
     }
     $est.hidden = false;
     if (step === 1) {
-      $left.innerHTML = '<div class="rs-q__title"><h1 class="rs-q__h1" id="gear">Your quote</h1><span class="rs-q__muted">' + ls.length + " item" + (ls.length === 1 ? "" : "s") + "</span></div>" + datesStrip() + itemsPanel();
+      $left.innerHTML = '<h1 class="rs-q__h1" id="gear">Your gear</h1>' + datesStrip() + itemsPanel() + '<div id="rs-q-recs"></div>';
+      $recs = document.getElementById("rs-q-recs");
+      if (recHTML) $recs.innerHTML = recHTML;
     } else {
       $left.innerHTML = detailsForm();
     }
@@ -207,19 +226,21 @@
   var recPool = {};
   function loadRecs() {
     var ls = RS.lines();
-    if (!ls.length || step !== 1) { $recs.innerHTML = ""; return; }
+    if (!ls.length || step !== 1) { recHTML = ""; if ($recs) $recs.innerHTML = ""; return; }
     var have = {};
     ls.forEach(function (l) { have[l.slug] = true; });
     RS.getJSON("/api/rentals/gear/" + encodeURIComponent(ls[0].slug) + RS.query()).then(function (item) {
       var pool = (item.rentedWith || []).concat(item.similar || []).filter(function (c) {
         if (have[c.slug]) return false;
+        if (c.freeForDates != null && c.freeForDates <= 0) return false;
         have[c.slug] = true;
         return true;
       }).slice(0, 5);
-      if (!pool.length) { $recs.innerHTML = ""; return; }
+      if (!pool.length) { recHTML = ""; $recs.innerHTML = ""; return; }
       pool.forEach(function (c) { recPool[c.slug] = c; });
-      $recs.innerHTML = '<section class="rs-section rs-q__recs" aria-labelledby="recs"><div><h2 id="recs">You might also want</h2><div class="rs-section__sub">Often rented with what\'s in your quote.</div></div>' +
-        '<div class="rs-row">' + pool.map(function (c) { return RS.cardHTML(c); }).join("") + "</div></section>";
+      recHTML = '<section class="rs-q__recs" aria-labelledby="recs"><div class="rs-q__recshead"><h2 id="recs">You might also need</h2>' + (RS.dates() ? "<span>Free for your dates</span>" : "") + "</div>" +
+        '<div class="rs-q__recrow">' + pool.map(function (c) { return RS.cardHTML(c); }).join("") + "</div></section>";
+      $recs.innerHTML = recHTML;
     }).catch(function () { $recs.innerHTML = ""; });
   }
 
@@ -233,7 +254,7 @@
       return;
     }
     var add = e.target.closest("[data-add]");
-    if (add && $recs.contains(add)) {
+    if (add && $recs && $recs.contains(add)) {
       var c = recPool[add.getAttribute("data-add")];
       if (c) { RS.toggle(c); loadRecs(); }
       return;
