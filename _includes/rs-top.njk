@@ -7,7 +7,22 @@
       <a href="/{{ item.href }}"{% if item.slug == "rentals" %} aria-current="page"{% endif %}>{{ item.label }}</a>
       {% endfor %}
     </nav>
-    <a class="rs-quote-btn" href="/rentals/quote/">Quote <span data-quote-count>0</span></a>
+    <div class="rs-header__actions">
+      <a class="rs-login" href="https://app.rainscope.ca/account" data-app-login>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+        Log in
+      </a>
+      <a class="rs-quote-btn" href="/rentals/quote/">Quote <span data-quote-count>0</span></a>
+    </div>
   </div>
 </header>
+<script>
+  // Log in opens the client account in the app (email, then a 6-digit code). Staging and preview
+  // sites point at the staging app.
+  (function () {
+    var h = location.hostname;
+    if (h === "rainscope.ca" || h === "www.rainscope.ca") return;
+    document.querySelectorAll("[data-app-login]").forEach(function (a) { a.href = "https://staging-app.rainscope.ca/account"; });
+  })();
+</script>
 <div class="rs-devbar" id="rs-devbar"></div>
