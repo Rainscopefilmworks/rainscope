@@ -13,3 +13,4 @@ blog-pipeline/.env
 blog-pipeline/__pycache__/
 blog-pipeline/state/
 .wrangler/
+.dev.vars

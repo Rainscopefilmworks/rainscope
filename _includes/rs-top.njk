@@ -8,21 +8,46 @@
       {% endfor %}
     </nav>
     <div class="rs-header__actions">
-      <a class="rs-login" href="https://app.rainscope.ca/account" data-app-login>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
-        Log in
-      </a>
+      <div class="rs-acct" data-acct>
+        <button type="button" class="rs-login" data-acct-btn aria-haspopup="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+          <span data-acct-label>Log in</span>
+        </button>
+        <div class="rs-acct__menu" data-acct-menu hidden>
+          <div class="rs-acct__who">Logged in as<strong data-acct-email></strong></div>
+          <a class="rs-acct__item" data-acct-link="" href="https://app.rainscope.ca/account">My account</a>
+          <a class="rs-acct__item" data-acct-link="invoices" href="https://app.rainscope.ca/account/invoices">Invoices</a>
+          <a class="rs-acct__item" data-acct-link="orders" href="https://app.rainscope.ca/account/orders">Past orders</a>
+          <a class="rs-acct__item" data-acct-link="company" href="https://app.rainscope.ca/account/company">Billing and contacts</a>
+          <button type="button" class="rs-acct__item" data-acct-logout>Log out</button>
+        </div>
+      </div>
       <a class="rs-quote-btn" href="/rentals/quote/">Quote <span data-quote-count>0</span></a>
     </div>
   </div>
 </header>
-<script>
-  // Log in opens the client account in the app (email, then a 6-digit code). Staging and preview
-  // sites point at the staging app.
-  (function () {
-    var h = location.hostname;
-    if (h === "rainscope.ca" || h === "www.rainscope.ca") return;
-    document.querySelectorAll("[data-app-login]").forEach(function (a) { a.href = "https://staging-app.rainscope.ca/account"; });
-  })();
-</script>
+<dialog class="rs-modal" data-login-modal aria-labelledby="rs-login-title">
+  <form method="dialog" class="rs-modal__x"><button aria-label="Close">&times;</button></form>
+  <h2 id="rs-login-title" class="rs-modal__title">Log in</h2>
+  <form class="rs-modal__step" data-login-email>
+    <p class="rs-modal__text">See your bookings, quotes and invoices. No password needed. We email you a code.</p>
+    <label class="rs-modal__label" for="rs-login-email">Email</label>
+    <input class="rs-modal__input" id="rs-login-email" type="email" required autocomplete="email" inputmode="email" placeholder="you@example.com">
+    <button class="rs-quote-btn rs-modal__go" type="submit">Email me a code</button>
+    <p class="rs-modal__err" data-login-err hidden></p>
+  </form>
+  <form class="rs-modal__step" data-login-code hidden>
+    <p class="rs-modal__text">We emailed a 6-digit code to <strong data-login-to></strong>. Type it below. It lasts 10 minutes.</p>
+    <input class="rs-modal__input rs-modal__code" type="text" required inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" aria-label="6-digit code">
+    <button class="rs-quote-btn rs-modal__go" type="submit">Log in</button>
+    <p class="rs-modal__err" data-login-err hidden></p>
+    <p class="rs-modal__note" data-login-note hidden></p>
+    <div class="rs-modal__links">
+      <button type="button" data-login-back>Use a different email</button>
+      <button type="button" data-login-resend>Send a new code</button>
+    </div>
+    <p class="rs-modal__hint">No email? Check your spam folder.</p>
+  </form>
+</dialog>
+<script src="/js/rentals-account.js" defer></script>
 <div class="rs-devbar" id="rs-devbar"></div>
