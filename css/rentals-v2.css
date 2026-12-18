@@ -412,3 +412,6 @@ a.rs-btn, a.rs-quote-btn { display: inline-flex; align-items: center; text-decor
 .rs-q__pop { position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; width: 320px; padding: 12px; background: var(--rs-card); border: 1px solid var(--rs-line-2); border-radius: var(--rs-radius); box-shadow: 0 18px 40px rgba(0,0,0,.55); }
 .rs-q__pop .rs-q__dateform { margin-top: 0; max-width: none; }
 @media (max-width: 600px) { .rs-q__change--pop { margin-left: 0; } .rs-q__pop { left: 0; right: auto; width: min(320px, 86vw); } }
+/* Link-buttons: keep the label dark on the blue fill (".rs a:hover" turned it blue on blue). */
+.rs a.rs-btn, .rs a.rs-btn:hover, .rs a.rs-quote-btn, .rs a.rs-quote-btn:hover, a.rs-btn:hover, a.rs-quote-btn:hover { color: var(--rs-bg-dark); }
+.rs a.rs-btn--ghost, .rs a.rs-btn--ghost:hover { color: var(--rs-text); }
