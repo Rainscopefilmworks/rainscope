@@ -170,7 +170,7 @@
       rows += '<div class="rs-q__brk"><span>' + RS.esc(t.name) + " " + t.rate + "%</span><span>" + t.display + "</span></div>";
     });
     return (rows ? '<div class="rs-q__brks">' + rows + "</div>" : "") +
-      '<div class="rs-q__total"><span>Total, tax incl.</span><span>' + answer.total.display + '</span></div><div class="rs-q__muted">' + counts() + "</div>";
+      '<div class="rs-q__total"><span>Total, tax incl.</span><span>' + answer.total.display + '</span></div><div class="rs-q__muted">' + counts() + "</div>" + insuranceNotice(answer.insurance);
   }
 
   // Right-hand panel. Step 1: total and Continue. Step 2: the booking summary beside the button.
