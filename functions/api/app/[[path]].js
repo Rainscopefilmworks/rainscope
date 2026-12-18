@@ -56,6 +56,7 @@ export async function onRequest({ request, env, params }) {
 
   const out = new Headers(upstream.headers);
   out.delete("set-cookie");
-  out.set("Cache-Control", "no-store");
+  // Photos can be cached (the app sets a day); everything else is live data.
+  if (!(path.startsWith("website/photo/") && upstream.ok)) out.set("Cache-Control", "no-store");
   return new Response(upstream.body, { status: upstream.status, headers: out });
 }

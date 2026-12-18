@@ -34,7 +34,7 @@ export async function onRequestGet({ request, env, params, waitUntil }) {
     name: item.name,
     category: item.department,
     url: canonical,
-    ...(item.imageUrl ? { image: item.imageUrl } : {}),
+    ...(item.imageUrl ? { image: new URL(item.imageUrl, url).toString() } : {}),
     ...(desc ? { description: desc.slice(0, 500) } : {}),
     ...(item.dayCents
       ? { offers: { "@type": "Offer", priceCurrency: "CAD", price: (item.dayCents / 100).toFixed(2), availability: "https://schema.org/InStock", url: canonical } }
@@ -49,7 +49,7 @@ export async function onRequestGet({ request, env, params, waitUntil }) {
     .on('meta[property="og:title"]', setAttr("content", title))
     .on('meta[property="og:description"]', setAttr("content", metaDesc))
     .on('meta[property="og:url"]', setAttr("content", canonical))
-    .on('meta[property="og:image"]', { element: (el) => item.imageUrl && el.setAttribute("content", item.imageUrl) })
+    .on('meta[property="og:image"]', { element: (el) => item.imageUrl && el.setAttribute("content", new URL(item.imageUrl, url).toString()) })
     .on("script#item-data", { element: (el) => el.setInnerContent(JSON.stringify(item).replace(/</g, "\\u003c"), { html: true }) })
     .on("script#item-ld", { element: (el) => el.setInnerContent(JSON.stringify(ld).replace(/</g, "\\u003c"), { html: true }) })
     .transform(new Response(tpl.body, { status: 200, headers: tpl.headers }));
