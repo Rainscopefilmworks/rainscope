@@ -16,6 +16,7 @@
 
   var step = location.hash === "#details" ? 2 : 1;
   var answer = null; // last quote answer from the app
+  var lastIns = null; // the insurance notice that went with the quote that was booked
   var quoteErr = null; // { message } when the quote call failed
   var dateErrors = []; // app errors about pickup / return
   var loading = false;
@@ -148,6 +149,14 @@
     var ls = RS.lines();
     var n = ls.reduce(function (s, l) { return s + (l.qty || 1); }, 0);
     return n + " item" + (n === 1 ? "" : "s") + (answer ? " · " + answer.days + " billed day" + (answer.days === 1 ? "" : "s") : "") + " · card adds 3%";
+  }
+
+  // The $6,000 rule: the app says when the gear is worth more than the threshold to replace. A notice, never a block.
+  function insuranceNotice(ins) {
+    if (!ins || !ins.required || !ins.message) return "";
+    var link = typeof ins.policyUrl === "string" && ins.policyUrl.indexOf("https://gearpolicy.ca/") === 0
+      ? ' <a href="' + RS.esc(ins.policyUrl) + '" target="_blank" rel="noopener">Get gear insurance</a>' : "";
+    return '<div class="rs-q__ins" role="note"><b>Insurance needed</b> ' + RS.esc(ins.message) + link + "</div>";
   }
 
   function totalBlock() {
@@ -349,6 +358,7 @@
       sending = false;
       if (data && data.ok && data.booked) {
         write("rs_order_key_v2", null);
+        lastIns = answer && answer.insurance;
         showSuccess(data);
         RS.clearQuote();
         return;
@@ -406,6 +416,7 @@
       "<li><span>1</span><span><b>Check your email</b>Your invoice and rental contract arrive in a minute.</span></li>" +
       "<li><span>2</span><span><b>Sign and pay online</b>Or pay at the counter when you pick up.</span></li>" +
       "<li><span>3</span><span><b>Pick up after 1 pm on " + RS.esc(weekday) + "</b>Unit 245, 1868 Glen Drive. Bring government ID.</span></li></ol>" +
+      insuranceNotice(lastIns) +
       '<div class="rs-ok__btns rs-up" style="animation-delay:.65s"><a href="' + icsHref(r) + '" download="rainscope-pickup.ics" class="rs-btn rs-btn--ghost">Add pickup to calendar</a><a href="/rentals/" class="rs-btn">Back to rentals</a></div>' +
       "</div></div>";
     var link = $ok.querySelector(".rs-btn:last-child");
