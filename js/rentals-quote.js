@@ -144,7 +144,13 @@
     if (loading && !answer) return '<div class="rs-sk" style="height:56px;border-radius:3px"></div>';
     if (quoteErr) return '<div class="rs-q__err" role="alert">' + RS.esc(quoteErr.message) + "</div>";
     if (!answer) return '<p class="rs-q__muted">Add gear to see your total.</p>';
-    return '<div class="rs-q__total"><span>Total, tax incl.</span><span>' + answer.total.display + '</span></div><div class="rs-q__muted">' + counts() + "</div>";
+    var rows = "";
+    if (answer.subtotal) rows += '<div class="rs-q__brk"><span>Subtotal</span><span>' + answer.subtotal.display + "</span></div>";
+    (answer.taxes || []).forEach(function (t) {
+      rows += '<div class="rs-q__brk"><span>' + RS.esc(t.name) + " " + t.rate + "%</span><span>" + t.display + "</span></div>";
+    });
+    return (rows ? '<div class="rs-q__brks">' + rows + "</div>" : "") +
+      '<div class="rs-q__total"><span>Total, tax incl.</span><span>' + answer.total.display + '</span></div><div class="rs-q__muted">' + counts() + "</div>";
   }
 
   // Right-hand panel. Step 1: total and Continue. Step 2: the booking summary beside the button.
@@ -152,8 +158,12 @@
     var canGo = answer && answer.available && !loading;
     var blocked = answer && !answer.available && !loading
       ? '<div class="rs-q__warn" style="text-align:center">Some items can\'t be booked for these dates.</div>' : "";
+    var d1 = RS.dates();
     if (step === 1) {
-      return totalBlock() +
+      return '<div class="rs-q__sumhead"><b>Your quote</b></div>' +
+        (d1 ? '<div class="rs-q__when"><b>' + RS.fmtDate(d1.from) + '</b> after 1 pm → <b>' + RS.fmtDate(d1.to) + "</b> before 11 am</div>" : "") +
+        '<div class="rs-q__minis">' + RS.lines().map(function (l) { return itemRow(l, true); }).join("") + "</div>" +
+        '<div class="rs-q__sep"></div>' + totalBlock() +
         '<button type="button" class="rs-cta" id="rs-q-next"' + (canGo ? "" : " disabled") + ">Continue to your details</button>" + blocked +
         '<div class="rs-q__muted" style="text-align:center">Nothing is booked until the next step.</div>';
     }
