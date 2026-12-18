@@ -312,8 +312,6 @@ body.rs {
 .rs-q__field input, .rs-q__field textarea { font: inherit; font-size: 14px; color: var(--rs-text); background: var(--rs-bg); border: 1px solid var(--rs-line-2); border-radius: var(--rs-radius); padding: 10px 12px; }
 .rs-q__field [aria-invalid="true"] { border-color: #ff6b6b; }
 .rs-q__ferr { font-size: 12px; color: #ffb3bd; }
-.rs-q__ins { border: 0; padding: 0; margin: 0; display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; }
-.rs-q__ins legend { font-size: 12px; color: var(--rs-muted); margin-bottom: 6px; }
 .rs-q__terms { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--rs-text-2); }
 .rs-q__recs { margin-top: 24px; }
 @media (max-width: 860px) {

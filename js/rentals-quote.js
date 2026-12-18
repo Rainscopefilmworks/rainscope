@@ -21,7 +21,7 @@
   var loading = false;
   var sending = false;
   var formErrors = {};
-  var form = read("rs_form_v2", { name: "", email: "", phone: "", company: "", notes: "", insurance: "own", terms: false });
+  var form = read("rs_form_v2", { name: "", email: "", phone: "", company: "", notes: "", terms: false });
 
   function read(k, f) { try { var v = JSON.parse(sessionStorage.getItem(k)); return v == null ? f : v; } catch (e) { return f; } }
   function write(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignore */ } }
@@ -208,9 +208,6 @@
       field("company", "Company (optional)", "text", ' autocomplete="organization"') +
       "</div>" +
       '<label class="rs-q__field">Notes for the shop<textarea name="notes" rows="2" placeholder="Project name, PO number, who is picking up">' + RS.esc(form.notes) + "</textarea></label>" +
-      '<fieldset class="rs-q__ins"><legend>Insurance</legend>' +
-      '<label><input type="radio" name="insurance" value="own"' + (form.insurance !== "rainscope" ? " checked" : "") + "> My own certificate</label>" +
-      '<label><input type="radio" name="insurance" value="rainscope"' + (form.insurance === "rainscope" ? " checked" : "") + "> Add Rainscope's</label></fieldset>" +
       (formErrors.form ? '<div class="rs-q__err" role="alert">' + RS.esc(formErrors.form) + "</div>" : "") +
       "</form>"
     );
@@ -295,9 +292,8 @@
     write("rs_form_v2", form);
   });
   document.addEventListener("change", function (e) {
-    if (e.target.name === "insurance" || e.target.name === "terms") {
-      if (e.target.name === "terms") form.terms = e.target.checked;
-      else form.insurance = e.target.value;
+    if (e.target.name === "terms") {
+      form.terms = e.target.checked;
       write("rs_form_v2", form);
     }
   });
@@ -344,7 +340,7 @@
     if (sending) return;
     formErrors = validate();
     if (Object.keys(formErrors).length) { render(); focusError(); return; }
-    var notes = [form.notes.trim(), "Insurance: " + (form.insurance === "rainscope" ? "add Rainscope's" : "own certificate")].filter(Boolean).join("\n");
+    var notes = form.notes.trim();
     var body = payload();
     body.customer = { name: form.name.trim(), email: form.email.trim(), phone: form.phone.trim(), company: form.company.trim(), notes: notes };
     body.key = orderKey(body);
