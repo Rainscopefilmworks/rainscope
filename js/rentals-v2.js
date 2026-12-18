@@ -6,7 +6,7 @@
 
   var all = [];
   var departments = [];
-  var state = { dept: "all", q: "", sort: "popular", shown: PAGE, loading: false };
+  var state = { dept: "all", sub: "", q: "", sort: "popular", shown: PAGE, loading: false };
 
   var $grid = document.getElementById("rs-grid");
   var $depts = document.getElementById("rs-depts");
@@ -18,6 +18,7 @@
 
   var params = new URLSearchParams(location.search);
   if (params.get("dept")) state.dept = params.get("dept");
+  if (params.get("sub")) state.sub = params.get("sub");
   if (params.get("q")) state.q = params.get("q");
   $q.value = state.q;
 
@@ -33,6 +34,7 @@
     var q = state.q.trim().toLowerCase();
     var list = all.filter(function (x) {
       return (state.dept === "all" || x.departmentSlug === state.dept) &&
+        (!state.sub || x.subcategorySlug === state.sub) &&
         (!q || x.name.toLowerCase().indexOf(q) >= 0 || x.department.toLowerCase().indexOf(q) >= 0);
     });
     var by = {
@@ -53,16 +55,27 @@
     var total = all.length;
     var rows = [{ slug: "all", name: "All gear", count: total }].concat(departments);
     $depts.innerHTML = rows.map(function (d) {
-      return '<button type="button" class="rs-dept" data-dept="' + RS.esc(d.slug) + '"' +
-        (state.dept === d.slug ? ' aria-current="page"' : "") + "><span>" + RS.esc(d.name) +
+      var open = state.dept === d.slug;
+      var html = '<button type="button" class="rs-dept" data-dept="' + RS.esc(d.slug) + '"' +
+        (open && !state.sub ? ' aria-current="page"' : "") + (open ? ' aria-expanded="true"' : "") + "><span>" + RS.esc(d.name) +
         '</span><span class="rs-dept__n">' + d.count + "</span></button>";
+      // The open department lists its subcategories right under it.
+      if (open && d.subcategories && d.subcategories.length) {
+        html += '<div class="rs-subs">' + d.subcategories.map(function (s) {
+          return '<button type="button" class="rs-dept rs-dept--sub" data-dept="' + RS.esc(d.slug) + '" data-sub="' + RS.esc(s.slug) + '"' +
+            (state.sub === s.slug ? ' aria-current="page"' : "") + "><span>" + RS.esc(s.name) +
+            '</span><span class="rs-dept__n">' + s.count + "</span></button>";
+        }).join("") + "</div>";
+      }
+      return html;
     }).join("");
     $q.placeholder = "Search " + total + " items";
   }
 
   function heading() {
     var d = departments.find(function (x) { return x.slug === state.dept; });
-    $h1.textContent = d ? d.name + " rentals in Vancouver" : "Camera, lens, lighting and grip rentals in Vancouver";
+    var sub = d && state.sub && (d.subcategories || []).find(function (x) { return x.slug === state.sub; });
+    $h1.textContent = sub ? sub.name + " rentals in Vancouver" : d ? d.name + " rentals in Vancouver" : "Camera, lens, lighting and grip rentals in Vancouver";
   }
 
   function renderGrid() {
@@ -104,6 +117,7 @@
   function syncUrl() {
     var p = new URLSearchParams(location.search);
     if (state.dept === "all") p.delete("dept"); else p.set("dept", state.dept);
+    if (state.sub && state.dept !== "all") p.set("sub", state.sub); else p.delete("sub");
     if (state.q) p.set("q", state.q); else p.delete("q");
     var s = p.toString();
     history.replaceState(null, "", location.pathname + (s ? "?" + s : ""));
@@ -169,6 +183,7 @@
     var b = e.target.closest("[data-dept]");
     if (!b) return;
     state.dept = b.getAttribute("data-dept");
+    state.sub = b.getAttribute("data-sub") || "";
     window.scrollTo(0, 0);
     reset();
   });
@@ -209,7 +224,9 @@
       .then(function (data) {
         all = (data.items || []).map(function (x, i) { x._i = i; return x; });
         departments = data.departments || [];
-        if (state.dept !== "all" && !departments.some(function (d) { return d.slug === state.dept; })) state.dept = "all";
+        if (state.dept !== "all" && !departments.some(function (d) { return d.slug === state.dept; })) { state.dept = "all"; state.sub = ""; }
+        var curDept = departments.find(function (d) { return d.slug === state.dept; });
+        if (state.sub && !(curDept && (curDept.subcategories || []).some(function (x) { return x.slug === state.sub; }))) state.sub = "";
         lastRange = data.range;
         RS.setBilledDays(data.range && data.range.billedDays);
         RS.devbar(devStatus(data));

@@ -130,6 +130,8 @@ button.rs-login { font: inherit; font-size: 14px; font-weight: 500; background: 
 .rs-dept { font-size: 14px; text-align: left; display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; min-height: 32px; padding: 0 10px; border: 0; border-radius: var(--rs-radius); cursor: pointer; background: transparent; color: var(--rs-text-2); }
 .rs-dept:hover { background: rgba(255,255,255,.04); }
 .rs-dept[aria-current="page"] { background: rgba(0,148,198,.16); color: var(--rs-text); font-weight: 600; }
+.rs-subs { display: flex; flex-direction: column; gap: 2px; margin: 2px 0 6px 12px; padding-left: 8px; border-left: 1px solid rgba(255,255,255,.12); }
+.rs-dept--sub { font-size: 13px; min-height: 28px; }
 .rs-dept__n { font-size: 12px; color: var(--rs-muted); font-variant-numeric: tabular-nums; }
 .rs-sidenote { border-top: 1px solid var(--rs-rule); margin-top: 8px; padding: 12px 10px 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.5; color: var(--rs-muted); }
 
