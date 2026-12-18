@@ -87,14 +87,25 @@
       '<section class="rs-q__panel rs-q__dates" aria-label="Dates">' +
       (d
         ? '<div class="rs-q__datepair"><div><div class="rs-q__k">Pickup · after 1 pm</div><div class="rs-q__v">' + RS.fmtDate(d.from) + "</div></div>" + ICON_ARROW +
-          '<div><div class="rs-q__k">Return · before 11 am</div><div class="rs-q__v">' + RS.fmtDate(d.to) + "</div></div>" + chip + "</div>"
-        : '<div class="rs-q__datepair"><div class="rs-q__v">Pick your dates to see the price and what\'s free.</div></div>') +
-      '<details class="rs-q__change"' + (d ? "" : " open") + "><summary>" + (d ? "Change dates" : "Pick dates") + "</summary>" +
-      '<div class="rs-q__dateform" id="rs-q-cal"></div></details>' +
+          '<div><div class="rs-q__k">Return · before 11 am</div><div class="rs-q__v">' + RS.fmtDate(d.to) + "</div></div>" + chip +
+          '<details class="rs-q__change rs-q__change--pop"><summary>Change</summary>' +
+          '<div class="rs-q__pop" role="dialog" aria-label="Change dates"><div class="rs-q__dateform" id="rs-q-cal"></div></div></details></div>'
+        : '<div class="rs-q__datepair"><div class="rs-q__v">Pick your dates to see the price and what\'s free.</div></div>' +
+          '<div class="rs-q__dateform" id="rs-q-cal"></div>') +
       (dateErrors.length ? '<div class="rs-q__err" role="alert">' + dateErrors.map(function (e) { return RS.esc(e.message); }).join("<br>") + "</div>" : "") +
       "</section>"
     );
   }
+
+  document.addEventListener("click", function (e) {
+    var pop = document.querySelector(".rs-q__change--pop[open]");
+    // The calendar redraws on the first tap, so a detached target was inside it.
+    if (pop && e.target.isConnected && !pop.contains(e.target)) pop.removeAttribute("open");
+  });
+  document.addEventListener("keydown", function (e) {
+    var pop = document.querySelector(".rs-q__change--pop[open]");
+    if (pop && e.key === "Escape") { pop.removeAttribute("open"); pop.querySelector("summary").focus(); }
+  });
 
   function itemRow(l, compact) {
     var a = itemAnswer(l.slug);
