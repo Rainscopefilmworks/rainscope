@@ -299,13 +299,26 @@
     if (n === "terms") form.terms = e.target.checked;
     else if (n) form[n] = e.target.value;
     write("rs_form_v2", form);
+    clearFixedError(n, e.target);
   });
   document.addEventListener("change", function (e) {
     if (e.target.name === "terms") {
       form.terms = e.target.checked;
       write("rs_form_v2", form);
+      clearFixedError("terms", e.target);
     }
   });
+
+  // Once a field is valid again, drop its error straight away (no re-render, so typing keeps focus).
+  function clearFixedError(name, el) {
+    if (!name || !formErrors[name] || validate()[name]) return;
+    delete formErrors[name];
+    el.removeAttribute("aria-invalid");
+    var wrap = el.closest("label");
+    var msg = wrap && wrap.querySelector(".rs-q__ferr");
+    if (!msg && name === "terms") { msg = wrap && wrap.nextElementSibling; if (msg && !msg.classList.contains("rs-q__ferr")) msg = null; }
+    if (msg) msg.remove();
+  }
 
   document.addEventListener("submit", function (e) {
     if (e.target.id !== "rs-q-form") return;
