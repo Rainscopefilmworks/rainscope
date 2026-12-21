@@ -33,12 +33,15 @@ body.rs {
 
 /* Header */
 .rs-header { border-bottom: 1px solid var(--rs-rule); background: var(--rs-bg-dark); position: sticky; top: 0; z-index: 20; }
-.rs-header__in { max-width: 1440px; margin: 0 auto; padding: 0 24px; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
-.rs-logo { display: flex; align-items: center; gap: 10px; color: var(--rs-text) !important; font-weight: 600; font-size: 18px; }
-.rs-logo img { width: 24px; height: 24px; }
-.rs-nav { display: flex; gap: 26px; font-size: 13px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
-.rs-nav a { color: var(--rs-muted); padding-bottom: 3px; border-bottom: 2px solid transparent; }
-.rs-nav a[aria-current="page"] { color: var(--rs-text); border-bottom-color: var(--rs-blue); }
+/* Same header as Filmworks, Live and Shop: logo left, nav biased right, Outfit type. */
+.rs-header__in { width: 100%; margin: 0; padding: 0 clamp(1.25rem, 4vw, 3.5rem); min-height: 64px; display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; }
+.rs-logo { display: flex; align-items: center; gap: .75rem; color: var(--rs-text) !important; font-family: Outfit, Inter, system-ui, sans-serif; font-weight: 700; font-size: 1.35rem; letter-spacing: -.02em; }
+.rs-logo img { width: 28px; height: 28px; object-fit: contain; }
+.rs-nav { display: flex; gap: 2rem; margin-left: auto; font-family: Outfit, Inter, system-ui, sans-serif; font-size: .9rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
+.rs-nav a { position: relative; color: var(--rs-muted); padding: .25rem 0; white-space: nowrap; }
+.rs-nav a::after { content: ''; position: absolute; left: 0; bottom: 0; width: 100%; height: 1px; background: var(--rs-blue); transform: scaleX(0); transform-origin: right; transition: transform .25s; }
+.rs-nav a:hover, .rs-nav a[aria-current="page"] { color: var(--rs-text); }
+.rs-nav a:hover::after, .rs-nav a[aria-current="page"]::after { transform: scaleX(1); transform-origin: left; }
 .rs-quote-btn { display: inline-flex; align-items: center; gap: 8px; background: var(--rs-blue); color: var(--rs-bg-dark) !important; font-weight: 600; font-size: 14px; padding: 9px 14px; border-radius: var(--rs-radius); border: 0; cursor: pointer; }
 .rs-quote-btn:hover { background: var(--rs-blue-hi); }
 .rs-header__actions { display: flex; align-items: center; gap: 10px; }
@@ -283,12 +286,15 @@ button.rs-login { font: inherit; font-size: 14px; font-weight: 500; background: 
   .rs-item__top { grid-template-columns: 1fr; }
   .rs-box { position: static; }
   .rs-side { position: static; max-width: none; max-height: none; flex-basis: 100%; }
-  .rs-nav { gap: 16px; font-size: 12px; }
+  .rs-header__in { justify-content: space-between; gap: .75rem; padding-top: .6rem; padding-bottom: .6rem; }
+  .rs-logo { font-size: 1rem; gap: .5rem; }
+  .rs-logo img { width: 24px; height: 24px; }
+  .rs-nav { order: 3; width: 100%; margin-left: 0; justify-content: center; gap: .35rem .85rem; font-size: .72rem; letter-spacing: .05em; }
   .rs-know__grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 520px) {
   .rs-grid, .rs-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .rs-header__in, .rs-shell, .rs-item { padding-left: 14px; padding-right: 14px; }
+  .rs-shell, .rs-item { padding-left: 14px; padding-right: 14px; }
 }
 
 /* Quote page: step 1 gear and dates, step 2 details (layout pieces are easy to swap) */
