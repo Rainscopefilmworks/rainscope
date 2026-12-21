@@ -477,3 +477,9 @@ a.rs-btn, a.rs-quote-btn { display: inline-flex; align-items: center; text-decor
 /* Link-buttons: keep the label dark on the blue fill (".rs a:hover" turned it blue on blue). */
 .rs a.rs-btn, .rs a.rs-btn:hover, .rs a.rs-quote-btn, .rs a.rs-quote-btn:hover, a.rs-btn:hover, a.rs-quote-btn:hover { color: var(--rs-bg-dark); }
 .rs a.rs-btn--ghost, .rs a.rs-btn--ghost:hover { color: var(--rs-text); }
+
+/* Coloured scrollbars, same as the rest of the site (css/style.css), in the rentals blue. */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--rs-bg-dark); }
+::-webkit-scrollbar-thumb { background: rgba(0, 148, 198, 0.3); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(0, 148, 198, 0.6); }
