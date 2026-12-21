@@ -19,7 +19,7 @@
   --rs-radius: 3px;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; background: var(--rs-bg); }
+html, body { margin: 0; background: var(--rs-bg-dark); }
 body.rs {
   font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
   color: var(--rs-text);
