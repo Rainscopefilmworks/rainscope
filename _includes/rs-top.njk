@@ -7,6 +7,9 @@
       <a href="/{{ item.href }}"{% if item.slug == "rentals" %} aria-current="page"{% endif %}>{{ item.label }}</a>
       {% endfor %}
     </nav>
+  </div>
+</header>
+<div class="rs-acctbar"><div class="rs-acctbar__in">
     <div class="rs-header__actions">
       <div class="rs-acct" data-acct>
         <button type="button" class="rs-login" data-acct-btn aria-haspopup="true">
@@ -24,8 +27,7 @@
       </div>
       <a class="rs-quote-btn" href="/rentals/quote/">Quote <span data-quote-count>0</span></a>
     </div>
-  </div>
-</header>
+</div></div>
 <dialog class="rs-modal" data-login-modal aria-labelledby="rs-login-title">
   <form method="dialog" class="rs-modal__x"><button aria-label="Close">&times;</button></form>
   <h2 id="rs-login-title" class="rs-modal__title">Log in</h2>

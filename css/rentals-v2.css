@@ -44,6 +44,7 @@ body.rs {
 .rs-nav a:hover::after, .rs-nav a[aria-current="page"]::after { transform: scaleX(1); transform-origin: left; }
 .rs-quote-btn { display: inline-flex; align-items: center; gap: 8px; background: var(--rs-blue); color: var(--rs-bg-dark) !important; font-weight: 600; font-size: 14px; padding: 9px 14px; border-radius: var(--rs-radius); border: 0; cursor: pointer; }
 .rs-quote-btn:hover { background: var(--rs-blue-hi); }
+.rs-acctbar__in { max-width: 1440px; margin: 0 auto; padding: 14px 24px 0; display: flex; justify-content: flex-end; }
 .rs-header__actions { display: flex; align-items: center; gap: 10px; }
 .rs-login { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 500; color: var(--rs-text) !important; padding: 8px 12px; border: 1px solid var(--rs-line-2); border-radius: var(--rs-radius); text-decoration: none; }
 .rs-login:hover { border-color: var(--rs-blue); }
@@ -294,7 +295,7 @@ button.rs-login { font: inherit; font-size: 14px; font-weight: 500; background: 
 }
 @media (max-width: 520px) {
   .rs-grid, .rs-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .rs-shell, .rs-item { padding-left: 14px; padding-right: 14px; }
+  .rs-shell, .rs-item, .rs-acctbar__in { padding-left: 14px; padding-right: 14px; }
 }
 
 /* Quote page: step 1 gear and dates, step 2 details (layout pieces are easy to swap) */
