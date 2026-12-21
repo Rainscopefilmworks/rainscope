@@ -290,6 +290,8 @@
     document.querySelectorAll("[data-quote-count]").forEach(function (el) { el.textContent = String(count); });
     if (!bar) return;
     bar.hidden = count === 0;
+    // The sidebar gets shorter while the bar shows, so its last lines are never under it.
+    document.body.classList.toggle("rs-has-bar", count > 0 && getComputedStyle(bar).display !== "none");
     bar.querySelector("[data-bar-count]").textContent = count + " item" + (count === 1 ? "" : "s") + " in your quote";
     bar.querySelector("[data-bar-dates]").textContent = datesLabel();
     bar.querySelector("[data-bar-total]").innerHTML = money(subtotalCents()) + " <small>" + (dates() ? "before tax" : "per day, before tax") + "</small>";

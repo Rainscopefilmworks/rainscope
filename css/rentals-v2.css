@@ -201,6 +201,7 @@ button.rs-login { font: inherit; font-size: 14px; font-weight: 500; background: 
 /* Quote bar and drawer */
 .rs-bar { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(9,10,12,.97); border-top: 1px solid var(--rs-blue); z-index: 30; }
 .rs-bar[hidden] { display: none; }
+.rs-has-bar .rs-side { max-height: calc(100vh - 92px - 64px); }
 .rs-bar__in { max-width: 1440px; margin: 0 auto; padding: 12px 24px; display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; justify-content: space-between; }
 .rs-bar__info { display: flex; flex-wrap: wrap; gap: 6px 20px; align-items: baseline; }
 .rs-bar__count { font-size: 15px; font-weight: 600; }
