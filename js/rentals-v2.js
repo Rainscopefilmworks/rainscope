@@ -75,6 +75,8 @@
   function heading() {
     var d = departments.find(function (x) { return x.slug === state.dept; });
     var sub = d && state.sub && (d.subcategories || []).find(function (x) { return x.slug === state.sub; });
+    var $title = document.getElementById("rs-title");
+    if ($title) $title.textContent = sub ? sub.name : d ? d.name : "All gear";
     $h1.textContent = sub ? sub.name + " rentals in Vancouver" : d ? d.name + " rentals in Vancouver" : "Camera, lens, lighting and grip rentals in Vancouver";
   }
 

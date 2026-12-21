@@ -92,9 +92,12 @@
         }) + "</section>"
       : "";
 
-    $root.innerHTML =
-      '<nav class="rs-crumbs" aria-label="Breadcrumb"><a href="/rentals/">Rentals</a><span aria-hidden="true">/</span>' + crumbsDept +
-      '<span aria-hidden="true">/</span><span aria-current="page">' + RS.esc(item.name) + "</span></nav>" +
+    // Breadcrumbs sit on the row under the header, beside Log in and Quote.
+    var crumbs = '<nav class="rs-crumbs" aria-label="Breadcrumb"><a href="/rentals/">Rentals</a><span aria-hidden="true">/</span>' + crumbsDept +
+      '<span aria-hidden="true">/</span><span aria-current="page">' + RS.esc(item.name) + "</span></nav>";
+    var $crumbs = document.getElementById("rs-crumbs");
+    if ($crumbs) $crumbs.innerHTML = crumbs;
+    $root.innerHTML = ($crumbs ? "" : crumbs) +
       '<div class="rs-item__top"><div class="rs-item__left">' +
       '<div class="rs-item__photo">' + RS.photo(item) + "</div>" +
       '<div class="rs-item__cols"><div class="rs-item__col">' +

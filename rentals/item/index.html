@@ -19,6 +19,10 @@ eleventyExcludeFromCollections: true
 </head>
 <body class="rs">
 {% include "rs-top.njk" %}
+<div class="rs-pagebar rs-pagebar--item">
+  <div class="rs-pagebar__title" id="rs-crumbs"></div>
+  {% include "rs-actions.njk" %}
+</div>
 <main class="rs-item" id="rs-item">
   <div class="rs-item__top"><div class="rs-item__photo rs-sk"></div><div class="rs-box rs-sk" style="min-height:420px"></div></div>
 </main>

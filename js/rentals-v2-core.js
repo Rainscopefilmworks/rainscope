@@ -338,19 +338,32 @@
   });
   on(renderBar);
 
-  // ---------- Staging data-source bar ----------
+  // The header only shows its bottom hairline once the page has scrolled under it.
+  (function () {
+    var hd = document.querySelector(".rs-header");
+    if (!hd) return;
+    function stuck() { hd.classList.toggle("is-stuck", window.scrollY > 4); }
+    window.addEventListener("scroll", stuck, { passive: true });
+    stuck();
+  })();
+
+  // ---------- Staging data-source panel ----------
+  // A small "Staging" button (bottom of the sidebar, or the footer) that opens
+  // the data-source details, so nothing sits between the header and the page.
   function devbar(status) {
     var el = document.getElementById("rs-devbar");
     if (!el) return;
     var src = source();
     var other = src === "app" ? "square" : "app";
     var dot = status.ok === true ? "rs-dot rs-dot--ok" : status.ok === false ? "rs-dot rs-dot--bad" : "rs-dot";
+    var open = el.querySelector("details[open]") ? " open" : "";
     el.innerHTML =
-      '<div class="rs-devbar__in"><strong>Staging</strong>' +
+      "<details" + open + '><summary><span class="' + dot + '"></span>Staging data</summary>' +
+      '<div class="rs-devbar__in">' +
       "<span>Gear from: " + (src === "app" ? "the Rainscope app on RS-server" : "Square (all current items)") + "</span>" +
-      '<span><span class="' + dot + '"></span>App API: ' + esc(status.text || "not called yet") + "</span>" +
+      "<span>App API: " + esc(status.text || "not called yet") + "</span>" +
       '<a href="?source=' + other + '">Switch to ' + (other === "app" ? "app data" : "Square data") + "</a>" +
-      '<a href="/api-check/">API check</a></div>';
+      '<a href="/api-check/">API check</a></div></details>';
   }
 
   window.RS = {

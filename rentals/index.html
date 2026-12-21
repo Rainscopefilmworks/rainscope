@@ -103,16 +103,22 @@ theme: rentals
       <span>Weekends bill 1 day. Any 7 days in a row bill at most 4.</span>
       <span><a href="tel:{{ business.phoneE164 }}">{{ business.phone }}</a> · <a href="mailto:{{ business.rentalsEmail }}">{{ business.rentalsEmail }}</a></span>
     </div>
+    <div class="rs-devbar" id="rs-devbar"></div>
   </aside>
 
   <main class="rs-main" id="rs-content">
     <h1 class="rs-visually-hidden" id="rs-h1">Camera, lighting and grip rentals in Vancouver</h1>
+    <div class="rs-pagebar">
+      <div class="rs-pagebar__title" id="rs-title" aria-hidden="true">All gear</div>
+      {% include "rs-actions.njk" %}
+    </div>
     <div class="rs-grid" id="rs-grid"></div>
     <div class="rs-status" id="rs-status" role="status" aria-live="polite"></div>
     <div id="rs-sentinel" aria-hidden="true" style="height:1px"></div>
   </main>
 </div>
 
+{% set devInSide = true %}
 {% include "rs-bottom.njk" %}
 <script src="{{ base }}js/rentals-v2-core.js?v={{ buildVersion }}"></script>
 <script src="{{ base }}js/rentals-v2.js?v={{ buildVersion }}"></script>

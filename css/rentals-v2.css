@@ -32,7 +32,9 @@ body.rs {
 .rs-visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Header */
-.rs-header { border-bottom: 1px solid var(--rs-rule); background: var(--rs-bg-dark); position: sticky; top: 0; z-index: 20; }
+/* No rule under the header at the top of the page (the page is the same colour); a hairline appears once content scrolls under it. */
+.rs-header { background: var(--rs-bg-dark); position: sticky; top: 0; z-index: 20; box-shadow: 0 1px 0 transparent; transition: box-shadow .2s; }
+.rs-header.is-stuck { box-shadow: 0 1px 0 var(--rs-rule); }
 /* Same header as Filmworks, Live and Shop: logo left, nav biased right, Outfit type. */
 .rs-header__in { width: 100%; margin: 0; padding: 0 clamp(1.25rem, 4vw, 3.5rem); min-height: 64px; display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; }
 .rs-logo { display: flex; align-items: center; gap: .75rem; color: var(--rs-text) !important; font-family: Outfit, Inter, system-ui, sans-serif; font-weight: 700; font-size: 1.35rem; letter-spacing: -.02em; }
@@ -44,8 +46,14 @@ body.rs {
 .rs-nav a:hover::after, .rs-nav a[aria-current="page"]::after { transform: scaleX(1); transform-origin: left; }
 .rs-quote-btn { display: inline-flex; align-items: center; gap: 8px; background: var(--rs-blue); color: var(--rs-bg-dark) !important; font-weight: 600; font-size: 14px; padding: 9px 14px; border-radius: var(--rs-radius); border: 0; cursor: pointer; }
 .rs-quote-btn:hover { background: var(--rs-blue-hi); }
-.rs-acctbar__in { max-width: 1440px; margin: 0 auto; padding: 14px 24px 0; display: flex; justify-content: flex-end; }
-.rs-header__actions { display: flex; align-items: center; gap: 10px; }
+/* Log in and Quote live in the page: one row under the header, with the page's own title, breadcrumbs or steps on the left. */
+.rs-pagebar { display: flex; align-items: center; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap; min-height: 38px; }
+.rs-pagebar__title { font-size: 18px; font-weight: 600; letter-spacing: -.01em; min-width: 0; }
+.rs-pagebar--item, .rs-pagebar--quote { margin: 0 auto; padding: 12px 24px 0; }
+.rs-pagebar--item { max-width: 1120px; }
+.rs-pagebar--quote { max-width: 1180px; }
+.rs-pagebar .rs-crumbs { font-weight: 400; letter-spacing: 0; }
+.rs-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; }
 .rs-login { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 500; color: var(--rs-text) !important; padding: 8px 12px; border: 1px solid var(--rs-line-2); border-radius: var(--rs-radius); text-decoration: none; }
 .rs-login:hover { border-color: var(--rs-blue); }
 .rs-login svg { color: var(--rs-muted); }
@@ -82,11 +90,15 @@ button.rs-login { font: inherit; font-size: 14px; font-weight: 500; background: 
 .rs-modal__links button { font: inherit; font-size: 13px; color: var(--rs-muted); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
 .rs-modal__links button:hover { color: var(--rs-text); }
 
-/* Staging data-source bar */
-.rs-devbar { background: #14171c; border-bottom: 1px solid var(--rs-rule); font-size: 12px; color: var(--rs-muted); }
-.rs-devbar__in { max-width: 1440px; margin: 0 auto; padding: 6px 24px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
-.rs-devbar strong { color: var(--rs-warn); font-weight: 600; }
+/* Staging data-source panel: a small button at the bottom of the sidebar (or in the footer) */
+.rs-devbar { font-size: 12px; color: var(--rs-muted); padding: 0 10px; }
+.rs-devbar summary { display: inline-flex; align-items: center; cursor: pointer; list-style: none; color: var(--rs-faint); padding: 4px 0; }
+.rs-devbar summary::-webkit-details-marker { display: none; }
+.rs-devbar summary:hover, .rs-devbar details[open] summary { color: var(--rs-warn); }
+.rs-devbar__in { display: flex; flex-direction: column; gap: 6px; padding: 6px 0 4px; line-height: 1.45; }
 .rs-devbar a { font-weight: 600; }
+.rs-footer__dev { max-width: 1440px; margin: 0 auto; padding: 14px 14px 0; }
+.rs-footer__dev .rs-devbar__in { flex-direction: row; flex-wrap: wrap; gap: 6px 14px; }
 .rs-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--rs-faint); margin-right: 6px; vertical-align: 0; }
 .rs-dot--ok { background: var(--rs-ok); }
 .rs-dot--bad { background: #ff6b6b; }
@@ -214,7 +226,6 @@ button.rs-login { font: inherit; font-size: 14px; font-weight: 500; background: 
 
 /* Item page */
 .rs-item { max-width: 1120px; margin: 0 auto; padding: 20px 24px 64px; display: flex; flex-direction: column; gap: 44px; }
-.rs-crumbs + * { margin-top: -28px; }
 .rs-crumbs { font-size: 13px; color: var(--rs-muted); display: flex; gap: 8px; flex-wrap: wrap; }
 .rs-crumbs span[aria-current] { color: var(--rs-text-2); }
 .rs-item__top { display: grid; grid-template-columns: minmax(0, 1fr) 392px; gap: 32px; align-items: start; }
@@ -287,6 +298,10 @@ button.rs-login { font: inherit; font-size: 14px; font-weight: 500; background: 
   .rs-item__top { grid-template-columns: 1fr; }
   .rs-box { position: static; }
   .rs-side { position: static; max-width: none; max-height: none; flex-basis: 100%; }
+  /* Phones: Log in and Quote stay at the top, above the search and departments. */
+  .rs-shell { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .rs-main { display: contents; }
+  .rs-main > .rs-pagebar { order: -1; margin-bottom: -6px; }
   .rs-header__in { justify-content: space-between; gap: .75rem; padding-top: .6rem; padding-bottom: .6rem; }
   .rs-logo { font-size: 1rem; gap: .5rem; }
   .rs-logo img { width: 24px; height: 24px; }
@@ -295,7 +310,7 @@ button.rs-login { font: inherit; font-size: 14px; font-weight: 500; background: 
 }
 @media (max-width: 520px) {
   .rs-grid, .rs-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .rs-shell, .rs-item, .rs-acctbar__in { padding-left: 14px; padding-right: 14px; }
+  .rs-shell, .rs-item, .rs-pagebar--item, .rs-pagebar--quote { padding-left: 14px; padding-right: 14px; }
 }
 
 /* Quote page: step 1 gear and dates, step 2 details (layout pieces are easy to swap) */

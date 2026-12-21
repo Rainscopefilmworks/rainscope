@@ -1,4 +1,5 @@
 <footer class="rs-footer">
+  {% if not devInSide %}<div class="rs-footer__dev"><div class="rs-devbar" id="rs-devbar"></div></div>{% endif %}
   <div class="rs-footer__in">
     <div><strong>Rainscope Rentals</strong><br>{{ business.streetAddress }}, Vancouver, BC</div>
     <div><strong>Pickup and return</strong><br>Pick up after 1 pm · Return before 11 am</div>
