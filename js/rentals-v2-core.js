@@ -6,7 +6,7 @@
 
   var QUOTE_KEY = "rs_quote_v2";
   var DATES_KEY = "rs_dates_v2";
-  var SOURCE_KEY = "rs_source_v2";
+  var SOURCE_KEY = "rs_source_v3";
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -32,11 +32,11 @@
     try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) { /* private mode */ }
   }
 
-  // Data source: ?source=app|square in the URL wins and is remembered.
+  // Data source: defaults to the app; ?source=app|square in the URL wins and is remembered.
   function source() {
     var q = new URLSearchParams(location.search).get("source");
     if (q === "app" || q === "square") write(SOURCE_KEY, q);
-    return read(SOURCE_KEY, "square") === "app" ? "app" : "square";
+    return read(SOURCE_KEY, "app") === "square" ? "square" : "app";
   }
 
   function dates() {
