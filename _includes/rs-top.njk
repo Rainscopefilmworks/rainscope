@@ -1,3 +1,5 @@
+{% if closure.enabled %}<div class="rs-closure" role="status"><span class="rs-closure__dot" aria-hidden="true"></span><strong>{{ closure.title }}</strong> <span>{{ closure.text }}</span></div>{% endif %}
+{% if closure.enabled %}<script>if(/^\/rentals\/(item|quote)/.test(location.pathname))location.replace("/rentals/");</script>{% endif %}
 <a class="rs-visually-hidden" href="#rs-content">Skip to gear</a>
 <header class="rs-header">
   <div class="rs-header__in">

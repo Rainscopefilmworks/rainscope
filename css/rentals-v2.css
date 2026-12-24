@@ -487,3 +487,13 @@ a.rs-btn, a.rs-quote-btn { display: inline-flex; align-items: center; text-decor
 /* Discount code box on the quote page */
 .rs-q__code input { flex: 1; min-width: 0; font: inherit; font-size: 14px; color: var(--rs-text); background: var(--rs-bg); border: 1px solid var(--rs-line-2); border-radius: var(--rs-radius); padding: 10px 12px; text-transform: uppercase; }
 .rs-q__code input::placeholder { text-transform: none; }
+
+/* Holiday closure banner and closed page (data in _data/closure.json) */
+.rs-closure { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .5rem .9rem; padding: .7rem 1rem; background: linear-gradient(90deg, #0094c6, #00698f); color: #fff; font-size: .95rem; text-align: center; }
+.rs-closure strong { letter-spacing: .02em; }
+.rs-closure span:last-child { opacity: .92; }
+.rs-closure__dot { width: .6rem; height: .6rem; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgba(255,255,255,.25); flex: none; }
+.rs-closed { max-width: 640px; margin: 0 auto; padding: 6rem 1.5rem 8rem; text-align: center; }
+.rs-closed__title { font-family: Outfit, Inter, system-ui, sans-serif; font-size: clamp(2.2rem, 6vw, 3.4rem); text-transform: uppercase; margin: 0 0 1rem; }
+.rs-closed__text { color: var(--rs-muted); font-size: 1.1rem; line-height: 1.6; margin: 0 0 1.5rem; }
+.rs-closed__contact { color: var(--rs-muted); }

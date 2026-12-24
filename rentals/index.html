@@ -73,6 +73,13 @@ theme: rentals
 <body class="rs">
 {% include "rs-top.njk" %}
 
+{% if closure.enabled %}
+<main class="rs-closed" id="rs-content">
+  <h1 class="rs-closed__title">{{ closure.heading }}</h1>
+  <p class="rs-closed__text">{{ closure.body }}</p>
+  <p class="rs-closed__contact">Questions? <a href="mailto:{{ business.rentalsEmail }}">{{ business.rentalsEmail }}</a></p>
+</main>
+{% else %}
 <div class="rs-shell">
   <aside class="rs-side" aria-label="Find gear">
     <div class="rs-field">
@@ -118,9 +125,12 @@ theme: rentals
   </main>
 </div>
 
+{% endif %}
+{% if not closure.enabled %}
 {% set devInSide = true %}
 {% include "rs-bottom.njk" %}
 <script src="{{ base }}js/rentals-v2-core.js?v={{ buildVersion }}"></script>
 <script src="{{ base }}js/rentals-v2.js?v={{ buildVersion }}"></script>
+{% endif %}
 </body>
 </html>
