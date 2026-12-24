@@ -199,13 +199,21 @@ theme: rentals
       opacity: 0.92;
       cursor: pointer;
     }
+
+    .rs-closure { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .5rem .9rem; padding: .7rem 1rem; background: linear-gradient(90deg, #0094c6, #00698f); color: #fff; font-size: .95rem; text-align: center; }
+    .rs-closure__dot { width: .6rem; height: .6rem; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgba(255,255,255,.25); flex: none; }
+    .rs-closed { max-width: 640px; margin: 4rem auto 6rem; padding: 3rem 1.5rem; text-align: center; }
+    .rs-closed__title { font-size: clamp(1.8rem, 5vw, 2.8rem); text-transform: uppercase; margin: 0 0 1rem; }
+    .rs-closed__text, .rs-closed__contact { color: var(--color-text-secondary); font-size: 1.05rem; line-height: 1.6; }
   </style>
 </head>
 <body class="theme-rentals hero-cinematic">
 
+  {% if closure.enabled %}<div class="rs-closure" role="status"><span class="rs-closure__dot" aria-hidden="true"></span><strong>{{ closure.title }}</strong> <span>{{ closure.text }}</span></div>{% endif %}
   {% include "header.njk" %}
 
   <main class="site-content commerce-atmosphere">
+    {% if not closure.enabled %}
     <section class="commerce-hero" aria-labelledby="commerce-hero-title">
       <div class="commerce-hero-inner">
         <p class="section-title commerce-hero-eyebrow"><span>{{ pd.heroTagline | default(pd.sectionSubtitle) }}</span></p>
@@ -214,8 +222,10 @@ theme: rentals
         <p class="commerce-hero-crosslink">Need a full crew, not just gear? Explore <a href="{{ base }}filmworks/">video production with Filmworks</a> or <a href="{{ base }}live/">live event AV and webcasting</a>. See what's trending in our <a href="{{ base }}blog/">Gear Blog</a>.</p>
       </div>
     </section>
+    {% endif %}
 
-    <section class="container">
+    {% if not closure.enabled %}
+<section class="container">
       <input id="rs-search" class="commerce-search font-tech" type="search" placeholder="Search gear, kits, lenses…" aria-label="Search catalog">
 
       <div class="rentals-layout commerce-layout">
@@ -289,15 +299,27 @@ theme: rentals
       </div>
     </section>
 
+{% endif %}
+{% if closure.enabled %}
+    <section class="container rs-closed-wrap">
+      <div class="rs-closed glass-panel">
+        <h2 class="rs-closed__title font-tech">{{ closure.heading }}</h2>
+        <p class="rs-closed__text">{{ closure.body }}</p>
+        <p class="rs-closed__contact">Questions? <a href="mailto:{{ business.rentalsEmail }}">{{ business.rentalsEmail }}</a></p>
+      </div>
+    </section>
+{% endif %}
+
     {% set testimonialTag = "rentals" %}
     {% include "testimonials.njk" %}
   </main>
 
   {% include "footer.njk" %}
 
-  <button type="button" class="faq-float-btn" onclick="document.getElementById('faq-modal').showModal()">Rental FAQ</button>
+  {% if not closure.enabled %}<button type="button" class="faq-float-btn" onclick="document.getElementById('faq-modal').showModal()">Rental FAQ</button>{% endif %}
 
-  <button type="button" class="commerce-cart-toggle" id="cart-toggle" aria-label="Open rental quote cart">
+  {% if not closure.enabled %}
+<button type="button" class="commerce-cart-toggle" id="cart-toggle" aria-label="Open rental quote cart">
     <span class="commerce-cart-toggle-icon" aria-hidden="true">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
     </span>
@@ -309,6 +331,8 @@ theme: rentals
       </span>
     </span>
   </button>
+
+{% endif %}
 
   <dialog id="weekend-modal" closedby="any" aria-labelledby="weekend-modal-title">
     <div class="modal-content" style="max-width: 480px;">
@@ -338,13 +362,24 @@ theme: rentals
     </div>
   </dialog>
 
-  <div id="rs-toast" hidden>Added to quote</div>
+  {% if not closure.enabled %}
+<div id="rs-toast" hidden>Added to quote</div>
+
+{% endif %}
 
   <script src="{{ base }}js/cinematic-hero.js?v={{ buildVersion }}"></script>
+{% if not closure.enabled %}
   <script src="{{ base }}js/square-config.js?v={{ buildVersion }}"></script>
+{% endif %}
+{% if not closure.enabled %}
   <script src="{{ base }}js/square-utils.js?v={{ buildVersion }}"></script>
+{% endif %}
+{% if not closure.enabled %}
   <script src="{{ base }}js/commerce-cart-shell.js?v={{ buildVersion }}"></script>
+{% endif %}
   <script src="{{ base }}js/main.js?v={{ buildVersion }}"></script>
+{% if not closure.enabled %}
   <script src="{{ base }}js/rentals.js?v={{ buildVersion }}"></script>
+{% endif %}
 </body>
 </html>
