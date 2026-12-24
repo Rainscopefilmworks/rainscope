@@ -6,6 +6,7 @@ eleventyExcludeFromCollections: true
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  {% if closure.enabled %}<meta http-equiv="refresh" content="0;url=/rentals/"><meta name="robots" content="noindex">{% endif %}
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   {% set pageTitle = "Gear rental · Rainscope Rentals" %}
   {% set pageDescription = "Camera, lighting and grip gear for rent in Vancouver from Rainscope." %}

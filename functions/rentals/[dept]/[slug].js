@@ -6,7 +6,7 @@ export async function onRequestGet({ request, env, params, waitUntil }) {
   if (!enabled(env)) return env.ASSETS.fetch(request);
 
   const url = new URL(request.url);
-  const source = url.searchParams.get("source") === "app" ? "app" : "square";
+  const source = "app"; // Square is no longer a data source
   const tpl = await env.ASSETS.fetch(new URL("/rentals/item/", url).toString());
   let item = null;
   try {

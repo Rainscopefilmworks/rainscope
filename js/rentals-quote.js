@@ -139,6 +139,7 @@
   }
 
   function squareNote() {
+    return ""; // Square items no longer appear
     var missing = answer && (answer.items || []).filter(function (i) { return i.reason === "not_found"; }).length;
     if (!missing) return "";
     return '<div class="rs-q__err" role="alert"><b>Staging:</b> ' + missing + " item" + (missing === 1 ? " is" : "s are") +

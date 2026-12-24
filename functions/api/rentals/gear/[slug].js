@@ -4,7 +4,7 @@ import { enabled, getGear, parseRange } from "../../../../lib/rentals-data.js";
 export async function onRequestGet({ request, env, params, waitUntil }) {
   if (!enabled(env)) return new Response("Not found", { status: 404 });
   const url = new URL(request.url);
-  const source = url.searchParams.get("source") === "app" ? "app" : "square";
+  const source = "app"; // Square is no longer a data source
   try {
     const item = await getGear({ env, ctx: { waitUntil }, source, range: parseRange(url.searchParams), slug: params.slug });
     if (!item) return Response.json({ error: "not_found" }, { status: 404 });

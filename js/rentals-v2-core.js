@@ -34,9 +34,7 @@
 
   // Data source: defaults to the app; ?source=app|square in the URL wins and is remembered.
   function source() {
-    var q = new URLSearchParams(location.search).get("source");
-    if (q === "app" || q === "square") write(SOURCE_KEY, q);
-    return read(SOURCE_KEY, "app") === "square" ? "square" : "app";
+    return "app"; // the rentals pages only use the app now
   }
 
   function dates() {
@@ -355,6 +353,7 @@
   function devbar(status) {
     var el = document.getElementById("rs-devbar");
     if (!el) return;
+    if (!/staging|localhost|pages\.dev/.test(location.hostname)) { el.innerHTML = ""; return; } // staging-only panel
     var src = source();
     var other = src === "app" ? "square" : "app";
     var dot = status.ok === true ? "rs-dot rs-dot--ok" : status.ok === false ? "rs-dot rs-dot--bad" : "rs-dot";

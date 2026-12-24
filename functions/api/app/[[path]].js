@@ -18,8 +18,9 @@ const HOP_BY_HOP = ["host", "cookie", "authorization", "cf-connecting-ip", "x-fo
 const DEFAULT_APP_API_BASE = "https://staging-app.rainscope.ca";
 
 export async function onRequest({ request, env, params }) {
-  // Off unless this environment has the Access service token (Preview only today).
-  if (!env.APP_ACCESS_CLIENT_ID || !env.APP_ACCESS_CLIENT_SECRET) {
+  // Off unless this environment is set up for the app (Access token on staging, API key on production).
+  const hasToken = env.APP_ACCESS_CLIENT_ID && env.APP_ACCESS_CLIENT_SECRET;
+  if (!hasToken && !env.APP_WEBSITE_API_KEY) {
     return new Response("Not found", { status: 404 });
   }
   const base = env.APP_API_BASE || DEFAULT_APP_API_BASE;
@@ -30,8 +31,10 @@ export async function onRequest({ request, env, params }) {
 
   const headers = new Headers(request.headers);
   for (const h of HOP_BY_HOP) headers.delete(h);
-  headers.set("CF-Access-Client-Id", env.APP_ACCESS_CLIENT_ID);
-  headers.set("CF-Access-Client-Secret", env.APP_ACCESS_CLIENT_SECRET);
+  if (hasToken) {
+    headers.set("CF-Access-Client-Id", env.APP_ACCESS_CLIENT_ID);
+    headers.set("CF-Access-Client-Secret", env.APP_ACCESS_CLIENT_SECRET);
+  }
   headers.set("X-Forwarded-Host", incoming.host);
 
   let upstream;

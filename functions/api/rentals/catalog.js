@@ -4,7 +4,7 @@ import { enabled, getCatalog, parseRange } from "../../../lib/rentals-data.js";
 export async function onRequestGet({ request, env, waitUntil }) {
   if (!enabled(env)) return new Response("Not found", { status: 404 });
   const url = new URL(request.url);
-  const source = url.searchParams.get("source") === "app" ? "app" : "square";
+  const source = "app"; // Square is no longer a data source
   try {
     const data = await getCatalog({ env, ctx: { waitUntil }, source, range: parseRange(url.searchParams) });
     return Response.json(data, { headers: { "Cache-Control": "no-store" } });
