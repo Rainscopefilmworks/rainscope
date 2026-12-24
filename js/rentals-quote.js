@@ -138,18 +138,9 @@
     );
   }
 
-  function squareNote() {
-    return ""; // Square items no longer appear
-    var missing = answer && (answer.items || []).filter(function (i) { return i.reason === "not_found"; }).length;
-    if (!missing) return "";
-    return '<div class="rs-q__err" role="alert"><b>Staging:</b> ' + missing + " item" + (missing === 1 ? " is" : "s are") +
-      " from Square and not in the app yet, so " + (missing === 1 ? "it" : "they") + ' can\'t be booked. Remove ' + (missing === 1 ? "it" : "them") +
-      ', or <a href="/rentals/?source=app">switch to app data</a> to test a booking with the app\'s gear.</div>';
-  }
-
   function itemsPanel() {
     var ls = RS.lines();
-    return squareNote() + (
+    return (
       '<section class="rs-q__panel rs-q__items" aria-label="Items">' +
       ls.map(function (l) { return itemRow(l, false); }).join("") +
       '<a class="rs-q__more" href="/rentals/">+ Add more gear</a></section>'
@@ -492,7 +483,6 @@
     else render();
   });
   lastSig = JSON.stringify(payload());
-  RS.devbar({ ok: null, text: "prices, availability and booking come from the app" });
   RS.renderBar();
   render();
   requote();

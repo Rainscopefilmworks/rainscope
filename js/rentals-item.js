@@ -160,22 +160,14 @@
       .then(function (data) {
         item = data;
         RS.setBilledDays(data.range && data.range.billedDays);
-        RS.devbar(data.source === "app"
-          ? { ok: true, text: "connected · item from the app" }
-          : !data.range ? { ok: null, text: "pick dates to call it for billed days" }
-          : data.appStatus === "ok" ? { ok: true, text: "connected · billed days from the app" }
-          : { ok: false, text: "not reachable (" + data.appStatus + ")" });
         render();
       })
       .catch(function (err) {
-        RS.devbar({ ok: false, text: err.message });
         if (err.status === 404) { item = null; render(); }
       });
   }
 
   render();
   RS.renderBar();
-  // The page was rendered from Square without dates; refetch when dates or app data matter.
-  if (RS.dates() || RS.source() === "app" || !item) refresh();
-  else RS.devbar({ ok: null, text: "pick dates to call it for billed days" });
+  refresh();
 })();
