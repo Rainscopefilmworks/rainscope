@@ -12,9 +12,9 @@
       {{ siteSettings.siteName | default("Rainscope") }}
     </a>
     <nav class="nav-menu">
-      {% for item in siteSettings.nav %}
+      {% for item in siteSettings.nav %}{% if item.slug != "shop" %}
       <a href="{% if nav == item.slug %}{{ base }}{% else %}{{ base }}{{ item.href }}{% endif %}" class="nav-link{% if nav == item.slug %} active{% endif %}"{% if nav == item.slug %} aria-current="page"{% endif %}>{{ item.label }}</a>
-      {% endfor %}
+      {% endif %}{% endfor %}
     </nav>
   </div>
 </header>
