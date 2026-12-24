@@ -147,10 +147,18 @@
     );
   }
 
+  // The card fee comes from the app (answer.cardFee = { percent, creditOnly }, or null when it is off).
+  // No fee in the answer means nothing is said about one.
+  function cardFeeNote() {
+    var f = answer && answer.cardFee;
+    if (!f || !(f.percent > 0)) return "";
+    return " · " + (f.creditOnly ? "credit card adds " : "card adds ") + f.percent + "%";
+  }
+
   function counts() {
     var ls = RS.lines();
     var n = ls.reduce(function (s, l) { return s + (l.qty || 1); }, 0);
-    return n + " item" + (n === 1 ? "" : "s") + (answer ? " · " + answer.days + " billed day" + (answer.days === 1 ? "" : "s") : "") + " · card adds 3%";
+    return n + " item" + (n === 1 ? "" : "s") + (answer ? " · " + answer.days + " billed day" + (answer.days === 1 ? "" : "s") : "") + cardFeeNote();
   }
 
   // The $6,000 rule: the app says when the gear is worth more than the threshold to replace. A notice, never a block.
