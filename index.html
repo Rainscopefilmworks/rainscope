@@ -31,7 +31,8 @@ layout: false
       justify-content: space-between;
       gap: 0.75rem 2rem;
       padding: calc(1rem + env(safe-area-inset-top, 0px)) clamp(1.25rem, 4vw, 3.5rem) 1rem;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      position: relative;
+      z-index: 3;
     }
 
     .home-logo {
@@ -64,56 +65,63 @@ layout: false
     }
 
     .home-intro {
+      position: relative;
+      z-index: 3;
+      pointer-events: none;
       flex-shrink: 0;
       display: flex;
-      flex-wrap: wrap;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 1rem 3rem;
-      padding: clamp(1.5rem, 3.2vw, 2.5rem) clamp(1.25rem, 4vw, 3.5rem);
+      flex-direction: column;
+      gap: 0.5rem;
+      padding: clamp(1rem, 2.4vw, 2rem) clamp(1.25rem, 4vw, 3.5rem);
     }
 
     .home-intro h1 {
       margin: 0;
-      flex: 1 1 520px;
-      max-width: 24ch;
+      max-width: 34ch;
       font-family: var(--font-display);
-      font-size: clamp(1.75rem, 3.4vw, 2.9rem);
-      font-weight: 700;
-      line-height: 1.08;
-      letter-spacing: -0.03em;
+      font-size: clamp(1.3rem, 2vw, 1.75rem);
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
       text-wrap: balance;
     }
 
     .home-intro p {
       margin: 0;
-      flex: 0 1 340px;
-      font-size: clamp(1rem, 1.4vw, 1.25rem);
+      font-size: 1rem;
       line-height: 1.45;
       color: #a7adba;
     }
 
+    /* The three panels run up behind the headline and melt into each other:
+       no gaps, bars or hard edges between them. */
     .split-container {
+      --overlap: clamp(5rem, 9vw, 8rem);
       flex: 1 1 auto;
       display: flex;
-      flex-wrap: wrap;
-      gap: 2px;
+      margin-top: calc(-1 * var(--overlap));
     }
 
     .home-door {
       --door-accent: #31e880;
       --door-label: #31e880;
+      --seam: #050507;
+      --seam-l: var(--seam);
+      --seam-r: var(--seam);
       position: relative;
-      flex: 1 1 240px;
-      min-height: clamp(340px, 52dvh, 620px);
+      flex: 1 1 0;
+      min-width: 0;
+      min-height: clamp(460px, 74dvh, 780px);
       overflow: hidden;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
-      border-top: 3px solid var(--door-accent);
       color: #fff;
       text-decoration: none;
     }
+
+    .home-door:first-child { --seam-l: transparent; }
+    .home-door:last-child { --seam-r: transparent; }
 
     #door-rentals {
       --door-accent: #0094c6;
@@ -139,14 +147,14 @@ layout: false
       object-fit: cover;
       background-size: cover;
       background-position: center;
-      filter: brightness(0.6);
+      filter: brightness(0.82);
       transform: none;
       transition: filter 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     #door-rentals .home-door-bg {
       background-image: url('https://images.unsplash.com/photo-1516035069371-29a1b244cc32?q=80&w=1200');
-      filter: grayscale(35%) brightness(0.5);
+      filter: grayscale(35%) brightness(0.7);
     }
 
     #door-live .home-door-bg {
@@ -164,7 +172,7 @@ layout: false
     .home-door:hover .panel-bg-video,
     .home-door:focus-visible .home-door-bg,
     .home-door:focus-visible .panel-bg-video {
-      filter: brightness(0.85);
+      filter: brightness(1);
       transform: scale(1.03);
     }
 
@@ -173,7 +181,10 @@ layout: false
       position: absolute;
       inset: 0;
       z-index: 1;
-      background: linear-gradient(180deg, rgba(5, 5, 7, 0) 15%, rgba(5, 5, 7, 0.78) 62%, rgba(5, 5, 7, 0.96) 100%);
+      background:
+        linear-gradient(90deg, var(--seam-l) 0%, transparent 30%),
+        linear-gradient(270deg, var(--seam-r) 0%, transparent 30%),
+        linear-gradient(180deg, #050507 0%, rgba(5, 5, 7, 0.5) 20%, rgba(5, 5, 7, 0) 38%, rgba(5, 5, 7, 0.6) 68%, #050507 100%);
       pointer-events: none;
     }
 
@@ -183,7 +194,7 @@ layout: false
       display: flex;
       flex-direction: column;
       gap: 0.75rem;
-      padding: clamp(1.5rem, 2.8vw, 2.5rem);
+      padding: clamp(1.5rem, 2.8vw, 2.5rem) clamp(1.25rem, 4vw, 3.5rem) clamp(2rem, 3.5vw, 3rem);
     }
 
     .home-door-label {
@@ -211,10 +222,13 @@ layout: false
     .home-door-cta {
       margin-top: 0.5rem;
       font-weight: 600;
-      text-decoration: underline;
-      text-decoration-color: var(--door-accent);
-      text-decoration-thickness: 2px;
-      text-underline-offset: 6px;
+      color: var(--door-label);
+      transition: color 0.3s ease;
+    }
+
+    .home-door:hover .home-door-cta,
+    .home-door:focus-visible .home-door-cta {
+      color: #fff;
     }
 
     .landing-about {
@@ -260,34 +274,37 @@ layout: false
       color: #fff;
     }
 
-    @media (max-width: 640px) {
+    @media (max-width: 760px) {
       .home-nav {
         gap: 0.5rem 1.25rem;
       }
 
+      .split-container {
+        --overlap: 3.5rem;
+        flex-direction: column;
+      }
+
       .home-door {
-        min-height: 300px;
+        --seam-l: transparent;
+        --seam-r: transparent;
+        flex: 0 0 auto;
+        min-height: 420px;
+        margin-top: -2.5rem;
+      }
+
+      .home-door:first-child {
+        margin-top: 0;
       }
     }
 
     @media (prefers-reduced-motion: reduce) {
       .home-door-bg,
-      .home-door .panel-bg-video {
+      .home-door .panel-bg-video,
+      .home-door-cta {
         transition: none;
       }
 
-      #door-live .home-door-bg {
-      background-image: url('assets/home/live-stage.jpg');
-    }
-
-    /* The Filmworks reel has black bars baked in: zoom past them. */
-    #door-filmworks .panel-bg-video,
-    #door-filmworks:hover .panel-bg-video,
-    #door-filmworks:focus-visible .panel-bg-video {
-      transform: scale(1.45);
-    }
-
-    .home-door:hover .home-door-bg,
+      .home-door:hover .home-door-bg,
       .home-door:hover .panel-bg-video {
         transform: none;
       }
