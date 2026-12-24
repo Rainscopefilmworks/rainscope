@@ -552,3 +552,16 @@ a.rs-btn, a.rs-quote-btn { display: inline-flex; align-items: center; text-decor
 @media (max-width: 600px) {
   .rs-add:not([aria-pressed="true"]):not([disabled]):not([aria-disabled="true"]) { background: var(--rs-blue); border-color: var(--rs-blue); color: #fff; }
 }
+
+/* Item page dates card: phones only (wider screens show the calendar straight away). */
+.rs-datescard { display: none; }
+@media (max-width: 600px) {
+  .rs-datescard { display: block; background: #101319; border: 1px solid var(--rs-line-2); border-radius: var(--rs-radius); padding: 12px; }
+  .rs-datescard__row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .rs-datescard__k { font-size: 12px; color: var(--rs-muted); }
+  .rs-datescard__v { font-size: 14px; font-weight: 600; }
+  .rs-datescard__btn { background: none; border: 0; padding: 10px 4px; min-height: 44px; font: inherit; font-size: 14px; color: var(--rs-blue-soft); cursor: pointer; }
+  .rs-datescard__note { font-size: 13px; margin-top: 8px; }
+  .rs-datescard__note--bad { color: #f5c46a; }
+  .rs-box .rs-box__cal:not(.is-open) { display: none; }
+}

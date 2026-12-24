@@ -43,6 +43,20 @@
 
   document.body.classList.add("rs-itempage");
 
+  var calOpen = null; // phones: is the calendar open? (null = not chosen yet: open when no dates)
+
+  function isCalOpen() { return calOpen == null ? !RS.dates() : calOpen; }
+
+  // Phones: a small "Your dates / Change" card; the calendar opens by itself when no dates are chosen yet.
+  function datesCard(d, out) {
+    var note = "";
+    if (d && item.freeForDates != null) note = out ? '<div class="rs-datescard__note rs-datescard__note--bad">Booked on these dates.</div>' : "";
+    return '<div class="rs-datescard' + (isCalOpen() ? " is-open" : "") + '"><div class="rs-datescard__row"><div><div class="rs-datescard__k">Your dates</div>' +
+      '<div class="rs-datescard__v">' + (d ? RS.esc(RS.fmtDate(d.from) + " to " + RS.fmtDate(d.to)) : "Pick pickup and return days") + "</div></div>" +
+      '<button type="button" class="rs-datescard__btn" id="rs-i-change" aria-expanded="' + (isCalOpen() ? "true" : "false") + '" aria-controls="rs-i-cal">' + (isCalOpen() ? "Close" : d ? "Change" : "Pick") + "</button></div>" + note + "</div>" +
+      "";
+  }
+
   function render() {
     if (!item) {
       $root.innerHTML = '<div class="rs-error">We couldn\'t find that item. <a href="/rentals/">Back to all rentals</a></div>';
@@ -124,23 +138,27 @@
           (d && kind === "weekend" ? " Your dates are a weekend: 3 days for the price of 1." : "") +
           (d && kind === "week" && days ? " Your dates bill " + days + " days." : "") + "</div>") +
       "</div>" +
-      '<div class="rs-box__cal" id="rs-i-cal"></div>' +
+      datesCard(d, out) +
+      '<div class="rs-box__cal' + (isCalOpen() ? " is-open" : "") + '" id="rs-i-cal"></div>' +
       '<div class="rs-box__sum">' + (avail ? '<div class="rs-box__avail">' + avail + "</div>" : "") + sumLine +
       '<button type="button" class="rs-cta" id="rs-add" aria-pressed="' + (added ? "true" : "false") + '"' + (out || item.priceOnRequest ? " disabled" : "") + ">" +
       (out ? "Booked for these dates" : added ? "In your quote · remove" : "Add to quote") + "</button>" +
       '<div class="rs-note" style="text-align:center">Pickup at Unit 245, 1868 Glen Drive · No deposit, card on file</div></div></aside></div>' +
       rentedWith + similar;
 
+    var chg = document.getElementById("rs-i-change");
+    if (chg) chg.addEventListener("click", function () { calOpen = !isCalOpen(); render(); });
     document.getElementById("rs-add").addEventListener("click", function () { RS.toggle(item); });
     RS.calendar(document.getElementById("rs-i-cal"), {
       state: calState,
-      onPick: function (r) { RS.setDates(r); refresh(); },
+      onPick: function (r) { calOpen = false; RS.setDates(r); refresh(); },
     });
     $root.querySelectorAll("[data-pick]").forEach(function (b) {
       b.addEventListener("click", function () {
         var r = pickRange(b.getAttribute("data-pick"));
         calState.start = null;
         calState.ym = r.from.slice(0, 7);
+        calOpen = false;
         RS.setDates(r);
         refresh();
       });
