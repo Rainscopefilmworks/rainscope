@@ -16,7 +16,8 @@ const DATA_DIR = path.join(ROOT, "_data");
 const QUERIES = {
   siteSettings: `*[_type == "siteSettings"][0]`,
   sitePages: `*[_type == "page"] | order(slug asc)`,
-  films: `*[_type == "film"] | order(sortOrder asc, year desc)`,
+  // Newest year first, so a new film lands at the top; sortOrder breaks ties within a year.
+  films: `*[_type == "film"] | order(year desc, sortOrder asc)`,
   workReels: `*[_type == "workReel"] | order(sortOrder asc)`,
   teamMembers: `*[_type == "teamMember"] | order(sortOrder asc)`,
   liveServices: `*[_type == "liveService"] | order(sortOrder asc)`,
