@@ -33,6 +33,8 @@ def main() -> int:
     cfg = json.loads((HERE / "competitors.json").read_text())
     me = {cfg["me"]["domain"], *cfg["me"].get("alt_domains", [])}
     rivals = {c["domain"]: c["name"] for c in cfg["competitors"] if c.get("domain")}
+    by_name = [(c["match"].lower(), c["name"]) for c in cfg["competitors"] if c.get("match")]
+    large = {c["name"] for c in cfg["competitors"] if c.get("tier") == "large"}
     lines, seen = [], {}
     for line, kws in cfg["keywords"].items():
         lines.append(f"**{line.title()}**")
@@ -42,11 +44,14 @@ def main() -> int:
             for i, r in enumerate(res, 1):
                 h = host(r.get("link", ""))
                 key = "me" if h in me else rivals.get(h)
+                if not key:
+                    blob = " ".join(str(r.get(k, "")) for k in ("title", "link", "snippet")).lower()
+                    key = next((n for m, n in by_name if m in blob), None)
                 if key and key not in pos:
                     pos[key] = i
             seen[kw] = pos
             mine = pos.get("me")
-            others = ", ".join(f"{n} #{p}" for n, p in sorted(pos.items(), key=lambda x: x[1]) if n != "me")
+            others = ", ".join(f"{n}{' (large)' if n in large else ''} #{p}" for n, p in sorted(pos.items(), key=lambda x: x[1]) if n != "me")
             lines.append(f"• {kw}: us {'#'+str(mine) if mine else 'not in top 20'}" + (f" | {others}" if others else ""))
     prev_p = STATE / "rankings.json"
     prev = json.loads(prev_p.read_text()) if prev_p.exists() else {}

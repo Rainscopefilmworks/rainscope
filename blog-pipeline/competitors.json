@@ -1,21 +1,153 @@
 {
-  "_note": "Domains to compare against rainscope.ca in the weekly rank check. Edit freely; domains marked verify:true were found by web search and should be confirmed by the owner.",
-  "me": {"name": "Rainscope", "domain": "rainscope.ca", "alt_domains": ["rainscope-site.pages.dev"]},
-  "competitors": [
-    {"name": "Gearbase Camera Rentals", "domain": "camerarentalsvancouver.com", "lines": ["rentals"]},
-    {"name": "Sparky's Film Rentals", "domain": "", "lines": ["rentals"], "verify": true},
-    {"name": "Lions Event & Film Rentals", "domain": "", "lines": ["rentals", "live"], "verify": true},
-    {"name": "Beau Photo Supplies", "domain": "beauphoto.com", "lines": ["rentals"]},
-    {"name": "Inspired Cinema Camera Rentals", "domain": "", "lines": ["rentals"], "verify": true},
-    {"name": "Vistek Rentals", "domain": "vistek.ca", "lines": ["rentals"]},
-    {"name": "Cinelease Vancouver", "domain": "cinelease.com", "lines": ["rentals"]},
-    {"name": "Sunbelt Rentals Film & TV", "domain": "sunbeltrentals.com", "lines": ["rentals"]},
-    {"name": "Stagevision", "domain": "", "lines": ["live"], "verify": true},
-    {"name": "Pure AV", "domain": "", "lines": ["live"], "verify": true}
-  ],
-  "keywords": {
-    "rentals": ["camera rental vancouver", "film equipment rental vancouver", "cinema camera rental vancouver", "lighting rental vancouver", "lens rental vancouver"],
-    "filmworks": ["video production vancouver", "commercial video production vancouver", "corporate video production vancouver"],
-    "live": ["live event production vancouver", "av rental vancouver", "event audio visual vancouver", "livestream production vancouver"]
+ "_note": "Competitors compared against rainscope.ca in the weekly rank check. domain = confirmed site; match = lowercase name text used when no domain is confirmed (checked against result title/link/snippet). tier 'large' = national chains shown separately.",
+ "me": {
+  "name": "Rainscope",
+  "domain": "rainscope.ca",
+  "alt_domains": [
+   "rainscope-site.pages.dev"
+  ]
+ },
+ "competitors": [
+  {
+   "name": "Sparky's Film Rentals",
+   "lines": [
+    "rentals"
+   ],
+   "tier": "local",
+   "domain": "sparkysrentals.ca"
+  },
+  {
+   "name": "Gearbase Camera Rentals",
+   "lines": [
+    "rentals"
+   ],
+   "tier": "local",
+   "domain": "camerarentalsvancouver.com"
+  },
+  {
+   "name": "Lions Event & Film Rentals",
+   "lines": [
+    "rentals",
+    "live"
+   ],
+   "tier": "local",
+   "domain": "lionsevents.ca"
+  },
+  {
+   "name": "Beau Photo Supplies",
+   "lines": [
+    "rentals"
+   ],
+   "tier": "local",
+   "domain": "beauphoto.com"
+  },
+  {
+   "name": "Inspired Image",
+   "lines": [
+    "rentals"
+   ],
+   "tier": "local",
+   "domain": "inspiredimage.ca"
+  },
+  {
+   "name": "Vistek Rentals",
+   "lines": [
+    "rentals"
+   ],
+   "tier": "large",
+   "domain": "vistek.ca"
+  },
+  {
+   "name": "Cinelease",
+   "lines": [
+    "rentals"
+   ],
+   "tier": "large",
+   "domain": "cinelease.com"
+  },
+  {
+   "name": "Sunbelt Rentals Film & TV",
+   "lines": [
+    "rentals"
+   ],
+   "tier": "large",
+   "domain": "sunbeltrentals.com"
+  },
+  {
+   "name": "Stagevision",
+   "lines": [
+    "live"
+   ],
+   "tier": "local",
+   "match": "stagevision"
+  },
+  {
+   "name": "Pure AV",
+   "lines": [
+    "live"
+   ],
+   "tier": "local",
+   "match": "pure av"
+  },
+  {
+   "name": "Takt Studios",
+   "lines": [
+    "filmworks"
+   ],
+   "tier": "local",
+   "match": "takt studios"
+  },
+  {
+   "name": "Potential Pictures",
+   "lines": [
+    "filmworks"
+   ],
+   "tier": "local",
+   "match": "potential pictures"
+  },
+  {
+   "name": "UpMedia",
+   "lines": [
+    "filmworks"
+   ],
+   "tier": "local",
+   "match": "upmedia"
+  },
+  {
+   "name": "Orange Rocket",
+   "lines": [
+    "filmworks"
+   ],
+   "tier": "local",
+   "match": "orange rocket"
+  },
+  {
+   "name": "Cinematix Media",
+   "lines": [
+    "filmworks"
+   ],
+   "tier": "local",
+   "match": "cinematix"
   }
+ ],
+ "keywords": {
+  "rentals": [
+   "camera rental vancouver",
+   "film equipment rental vancouver",
+   "cinema camera rental vancouver",
+   "lighting rental vancouver",
+   "lens rental vancouver"
+  ],
+  "filmworks": [
+   "video production vancouver",
+   "commercial video production vancouver",
+   "corporate video production vancouver"
+  ],
+  "live": [
+   "live event production vancouver",
+   "av rental vancouver",
+   "event audio visual vancouver",
+   "livestream production vancouver"
+  ]
+ }
 }
