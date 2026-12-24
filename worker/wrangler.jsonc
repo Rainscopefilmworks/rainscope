@@ -4,11 +4,15 @@
   "main": "worker.js",
   "compatibility_date": "2026-06-11",
   "workers_dev": true,
+  // POST routes: at most 20 a minute per visitor address (one estimate or purchase uses 2).
+  "ratelimits": [
+    { "name": "WRITE_LIMIT", "namespace_id": "1001", "simple": { "limit": 20, "period": 60 } }
+  ],
   "vars": {
-    "CORS_ORIGIN": "https://rainscope.ca,https://www.rainscope.ca",
+    "CORS_ORIGIN": "https://rainscope.ca,https://www.rainscope.ca,https://rainscopefilmworks.com,https://www.rainscopefilmworks.com",
+    "LOCATION_ID": "L5CDX7TRVDN0C",
     "ALLOW_PAGES_PREVIEW": "true",
-    "ALLOW_WORKERS_DEV": "true",
-    "ALLOW_LOCALHOST": "true",
+    "ALLOW_LOCALHOST": "false",
     "SQUARE_API_BASE": "https://connect.squareup.com",
     "SQUARE_VERSION": "2025-01-22"
   }

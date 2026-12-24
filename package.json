@@ -11,6 +11,7 @@
     "seed": "node scripts/seed-sanity.js",
     "setup:sanity-webhook": "node scripts/setup-sanity-deploy-hook.js",
     "worker:deploy": "wrangler deploy --config worker/wrangler.jsonc",
+    "worker:test": "node --test worker/worker.test.mjs",
     "worker:tail": "wrangler tail rainscope-square-proxy",
     "pages:deploy": "npm run build && wrangler pages deploy _site --project-name=rainscope",
     "pages:deploy:branch": "npm run build && wrangler pages deploy _site --project-name=rainscope --branch=preview"
