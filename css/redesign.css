@@ -1,0 +1,720 @@
+/* Redesigned Filmworks, Live and About pages.
+   Loaded after style.css and cinematic.css. Classes are prefixed rd-. */
+
+.rd-page {
+  --rd-pad: clamp(1.25rem, 4vw, 3.5rem);
+  --rd-gap: clamp(3.5rem, 7vw, 6rem);
+  --rd-tri: linear-gradient(90deg, #31e880 0%, #0094c6 50%, #ba8fff 100%);
+  --rd-line: rgba(var(--color-accent-rgb), 0.18);
+}
+
+.rd-page main.site-content {
+  overflow-x: clip;
+}
+
+.rd-wrap {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding-inline: var(--rd-pad);
+  box-sizing: border-box;
+}
+
+.rd-section {
+  position: relative;
+  padding-block: calc(var(--rd-gap) / 2);
+}
+
+.rd-section:first-of-type {
+  padding-top: var(--rd-gap);
+}
+
+/* Soft accent glow behind a section, instead of a hard background band. */
+.rd-glow::before {
+  content: '';
+  position: absolute;
+  inset: -12% 0;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 55% 60% at 12% 40%, rgba(var(--color-accent-rgb), 0.07), transparent 70%),
+    radial-gradient(ellipse 45% 55% at 92% 70%, rgba(var(--color-accent-rgb), 0.05), transparent 70%);
+  pointer-events: none;
+}
+
+.rd-glow > * {
+  position: relative;
+  z-index: 1;
+}
+
+.rd-page h1,
+.rd-page h2,
+.rd-page h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.rd-h2 {
+  font-size: clamp(1.5rem, 2.3vw, 2rem);
+  line-height: 1.15;
+}
+
+.rd-h3 {
+  font-size: 1.15rem;
+  line-height: 1.25;
+}
+
+.rd-lede {
+  margin: 0;
+  max-width: 54ch;
+  font-size: 1.05rem;
+  line-height: 1.55;
+  color: var(--color-text-secondary);
+}
+
+.rd-lede a,
+.rd-link {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-decoration-color: rgba(var(--color-accent-rgb), 0.4);
+  text-underline-offset: 0.2em;
+}
+
+.rd-lede a:hover,
+.rd-link:hover {
+  color: #fff;
+}
+
+/* Section heading with a short note on the right */
+.rd-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 3rem;
+  margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.rd-head p {
+  margin: 0;
+  max-width: 46ch;
+  color: var(--color-text-secondary);
+}
+
+/* Two columns that stack on narrow screens */
+.rd-split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2.5rem clamp(2.5rem, 6vw, 5rem);
+}
+
+.rd-split > .rd-col {
+  flex: 1 1 340px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.rd-split > .rd-col-wide {
+  flex: 1.35 1 440px;
+  min-width: 0;
+}
+
+/* ---------- Hero ---------- */
+.rd-page .hero-reel--cinematic {
+  height: clamp(520px, 84dvh, 880px);
+  min-height: 0;
+  align-items: stretch;
+  padding-bottom: clamp(2.5rem, 6vh, 4.5rem);
+}
+
+.rd-page .hero-reel--cinematic::before {
+  background:
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.5) 0%, transparent 30%),
+    linear-gradient(to top, var(--color-bg-base) 0%, color-mix(in srgb, var(--color-bg-base) 70%, transparent) 30%, transparent 70%);
+}
+
+.rd-hero-content {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.rd-hero-content h1 {
+  max-width: 26ch;
+  font-size: clamp(1.75rem, 3vw, 2.6rem);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.rd-hero-content p {
+  margin: 0;
+  max-width: 56ch;
+  font-size: clamp(1rem, 1.3vw, 1.15rem);
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.rd-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-top: 0.5rem;
+}
+
+/* The Filmworks reel has black bars baked in: zoom past them. */
+.theme-filmworks.rd-page .hero-reel--cinematic .hero-reel-video {
+  transform: scale(1.4);
+}
+
+/* Hero without a picture (About) */
+.rd-hero-plain {
+  position: relative;
+  padding: clamp(7.5rem, 14vw, 11rem) 0 clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.rd-hero-plain::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -40% 0;
+  background:
+    radial-gradient(ellipse 45% 60% at 10% 20%, rgba(49, 232, 128, 0.13), transparent 70%),
+    radial-gradient(ellipse 45% 60% at 50% 0%, rgba(0, 148, 198, 0.12), transparent 70%),
+    radial-gradient(ellipse 45% 60% at 92% 25%, rgba(186, 143, 255, 0.13), transparent 70%);
+  pointer-events: none;
+}
+
+/* ---------- Services list ---------- */
+.rd-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.rd-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 2rem;
+  padding: 1.15rem 0;
+  border-top: 1px solid var(--rd-line);
+}
+
+.rd-row:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.rd-row h3 {
+  flex: 0 0 13rem;
+}
+
+.rd-row p {
+  flex: 1 1 260px;
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+/* ---------- Media tiles (work reels, posters, team) ---------- */
+.rd-grid {
+  display: grid;
+  gap: clamp(1.75rem, 3vw, 2.5rem) clamp(1rem, 2vw, 1.5rem);
+}
+
+.rd-grid-work {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+}
+
+.rd-grid-posters {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+
+.rd-grid-team {
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+}
+
+.rd-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rd-tile:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
+  border-radius: 10px;
+}
+
+.rd-media {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--color-bg-dark);
+}
+
+.rd-media-wide { aspect-ratio: 16 / 9; }
+.rd-media-poster { aspect-ratio: 2 / 3; }
+.rd-media-portrait { aspect-ratio: 4 / 5; }
+
+.rd-media img,
+.rd-media video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rd-tile:hover .rd-media img,
+.rd-tile:hover .rd-media video,
+.rd-tile:focus-visible .rd-media img,
+.rd-tile:focus-visible .rd-media video {
+  transform: scale(1.04);
+}
+
+.rd-play {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: rgba(4, 12, 11, 0.72);
+  color: var(--color-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rd-caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.rd-caption-title {
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.rd-caption-meta {
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+}
+
+.rd-caption > .rd-caption-meta {
+  flex-shrink: 0;
+}
+
+/* ---------- Quotes ---------- */
+.rd-quotes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem clamp(2rem, 4vw, 3.5rem);
+}
+
+.rd-quote {
+  flex: 1 1 280px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.rd-quote blockquote {
+  margin: 0;
+  font-size: 1.08rem;
+  line-height: 1.55;
+  color: #fff;
+}
+
+.rd-quote figcaption {
+  color: var(--color-text-secondary);
+}
+
+.rd-stars {
+  color: #f5b301;
+  letter-spacing: 0.08em;
+}
+
+/* ---------- Steps (Live) ---------- */
+.rd-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem clamp(2rem, 4vw, 3.5rem);
+}
+
+.rd-steps li {
+  flex: 1 1 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.rd-step-num {
+  font-family: var(--font-tech);
+  font-size: 1.1rem;
+  color: var(--color-accent);
+}
+
+.rd-steps p {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+/* ---------- Live productions ---------- */
+.rd-productions {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(3rem, 6vw, 5rem);
+}
+
+.rd-production {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2rem clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.rd-production:nth-child(even) {
+  flex-direction: row-reverse;
+}
+
+.rd-production-media {
+  flex: 1.5 1 440px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  display: flex;
+  gap: 0.6rem;
+}
+
+.rd-production-media:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
+  border-radius: 10px;
+}
+
+.rd-production-media .rd-media-main {
+  flex: 2 1 0;
+  aspect-ratio: 4 / 3;
+}
+
+.rd-production-side {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.rd-production-side .rd-media {
+  flex: 1 1 0;
+}
+
+.rd-production-media:hover img {
+  transform: scale(1.03);
+}
+
+.rd-production-body {
+  flex: 1 1 320px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.85rem;
+}
+
+.rd-production-kind {
+  color: var(--color-accent);
+  font-weight: 500;
+}
+
+.rd-production-body h3 {
+  font-size: clamp(1.4rem, 2.2vw, 1.85rem);
+  line-height: 1.1;
+}
+
+.rd-production-body p {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.rd-textlink {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-accent);
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: rgba(var(--color-accent-rgb), 0.4);
+  text-underline-offset: 0.25em;
+}
+
+.rd-textlink:hover {
+  color: #fff;
+}
+
+/* ---------- Contact ---------- */
+.rd-contact-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin-top: 0.5rem;
+  font-style: normal;
+}
+
+.rd-contact-lines a {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.rd-contact-lines a:hover {
+  color: var(--color-accent);
+}
+
+.rd-contact-lines span {
+  color: var(--color-text-secondary);
+}
+
+.rd-form-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+
+.rd-form-fields > .form-group {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.rd-form-fields > .rd-field-full {
+  flex-basis: 100%;
+}
+
+.rd-page .form-input,
+.rd-page .form-select,
+.rd-page .form-textarea {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+/* ---------- About: divisions on one tri-colour line ---------- */
+.rd-divisions {
+  position: relative;
+  margin: 0;
+  padding: 1.75rem 0 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem clamp(2rem, 4vw, 3.5rem);
+}
+
+.rd-divisions::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--rd-tri);
+}
+
+.rd-divisions li {
+  flex: 1 1 250px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.rd-divisions h3 {
+  font-size: clamp(1.5rem, 2.3vw, 2rem);
+}
+
+.rd-divisions p {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.rd-divisions a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.rd-div-filmworks a { color: #31e880; }
+.rd-div-rentals a { color: #3db9e6; }
+.rd-div-live a { color: #ba8fff; }
+.rd-divisions a:hover { color: #fff; }
+
+/* ---------- FAQ ---------- */
+.rd-faq details {
+  padding: 1.1rem 0;
+  border-top: 1px solid var(--rd-line);
+}
+
+.rd-faq details:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.rd-faq summary {
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #fff;
+}
+
+.rd-faq summary:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
+}
+
+.rd-faq p {
+  margin: 0.6rem 0 0;
+  max-width: 64ch;
+  color: var(--color-text-secondary);
+}
+
+/* ---------- Film dialog (moved from the Filmworks page) ---------- */
+.modal-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2.5rem;
+  align-items: start;
+}
+
+.modal-media {
+  aspect-ratio: 2 / 3;
+  border-radius: 8px;
+  overflow: hidden;
+  background-color: #000;
+}
+
+.modal-media.has-video {
+  aspect-ratio: 16 / 9;
+  grid-column: 1 / -1;
+}
+
+.modal-media video,
+.modal-media iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  object-fit: cover;
+}
+
+.modal-details {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.modal-title {
+  font-size: 1.75rem;
+  margin-bottom: 0.25rem;
+  color: #fff;
+}
+
+.modal-meta {
+  font-size: 0.9rem;
+  color: var(--color-accent);
+}
+
+.modal-logline {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+  margin: 0.5rem 0;
+}
+
+.modal-credits {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.6rem 1.5rem;
+  font-size: 0.9rem;
+}
+
+.credit-label {
+  color: var(--color-text-secondary);
+}
+
+.credit-value {
+  color: var(--color-text-primary);
+}
+
+@media (max-width: 768px) {
+  .modal-body {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-media {
+    aspect-ratio: 16 / 9;
+  }
+
+  .rd-row h3 {
+    flex-basis: 100%;
+  }
+
+  .rd-production:nth-child(even) {
+    flex-direction: row;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rd-media img,
+  .rd-media video {
+    transition: none;
+  }
+
+  .rd-tile:hover .rd-media img,
+  .rd-tile:hover .rd-media video,
+  .rd-production-media:hover img {
+    transform: none;
+  }
+}
+
+/* The hero's own bottom fade is handled above, in one gradient. */
+.rd-page .hero-reel--cinematic::after {
+  display: none;
+}
+
+/* Header floats over the hero; the hero melts into the page below it. */
+body.rd-page header.site-header {
+  position: fixed;
+  z-index: 100;
+}
+
+.rd-page .hero-reel--cinematic {
+  padding-bottom: clamp(4.5rem, 11vh, 7rem);
+  -webkit-mask-image: linear-gradient(to bottom, #000 86%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 86%, transparent 100%);
+}
