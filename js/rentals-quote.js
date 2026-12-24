@@ -278,6 +278,7 @@
       var pool = (item.rentedWith || []).concat(item.similar || []).filter(function (c) {
         if (have[c.slug]) return false;
         if (c.freeForDates != null && c.freeForDates <= 0) return false;
+        if (!c.priceOnRequest && !c.dayCents) return false; // $0 accessories are not for hire on their own
         have[c.slug] = true;
         return true;
       }).slice(0, 5);
