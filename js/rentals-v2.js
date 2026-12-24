@@ -198,6 +198,7 @@
   $grid.addEventListener("click", function (e) {
     var b = e.target.closest("[data-add]");
     if (!b) return;
+    if (b.hasAttribute("data-booked")) { RS.notify("That one is booked for your dates. Pick other dates, or another item."); return; }
     var c = all.find(function (x) { return x.slug === b.getAttribute("data-add"); });
     if (c) RS.toggle(c);
   });

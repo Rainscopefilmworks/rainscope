@@ -45,6 +45,15 @@
 
   var quote = read(QUOTE_KEY, {});
   function inQuote(slug) { return Boolean(quote[slug]); }
+  // A short message at the bottom of the page (for example "booked for your dates").
+  var noticeTimer;
+  function notify(msg) {
+    var el = document.getElementById("rs-notice");
+    if (!el) { el = document.createElement("div"); el.id = "rs-notice"; el.setAttribute("role", "status"); document.body.appendChild(el); }
+    el.textContent = msg; el.classList.add("is-on");
+    clearTimeout(noticeTimer); noticeTimer = setTimeout(function () { el.classList.remove("is-on"); }, 3500);
+  }
+
   function toggle(card) {
     if (quote[card.slug]) delete quote[card.slug];
     else quote[card.slug] = {
@@ -119,7 +128,7 @@
   // Availability for the chosen dates, as a dot on the price row (card option D).
   function avail(card) {
     if (card.freeForDates == null) return "";
-    var cls = "ok", txt = "Free";
+    var cls = "ok", txt = "Available";
     if (card.freeForDates <= 0) { cls = "out"; txt = "Booked"; }
     else if (card.freeForDates === 1 && card.units > 1) { cls = "few"; txt = "Last one"; }
     else if (card.freeForDates < card.units) { cls = "few"; txt = card.freeForDates + " left"; }
@@ -147,7 +156,7 @@
       (opts.tag ? '<span class="rs-tag">' + esc(opts.tag) + "</span>" : "") +
       '<div class="rs-card__row">' +
       '<h2 class="rs-card__name"><a href="' + url + '">' + esc(card.name) + "</a></h2>" +
-      '<button type="button" class="rs-add" data-add="' + esc(card.slug) + '" aria-label="' + esc(label) + '" aria-pressed="' + (added ? "true" : "false") + '"' + (out || card.priceOnRequest ? " disabled" : "") + ">" +
+      '<button type="button" class="rs-add" data-add="' + esc(card.slug) + '" aria-label="' + esc(label) + '" aria-pressed="' + (added ? "true" : "false") + '"' + (card.priceOnRequest ? " disabled" : "") + (out ? ' data-booked="1" aria-disabled="true"' : "") + ">" +
       (added ? ICON_CHECK : ICON_PLUS) +
       "</button></div>" +
       '<div class="rs-card__row rs-card__row--base">' + price + avail(card) + "</div>" +
@@ -341,6 +350,7 @@
   })();
 
   window.RS = {
+    notify: notify,
     esc: esc, money: money, dates: dates, setDates: setDates,
     inQuote: inQuote, toggle: toggle, syncAddButtons: syncAddButtons, calendar: calendar, lines: lines, on: on, itemUrl: itemUrl,
     setQty: setQty, clearQuote: clearQuote,
