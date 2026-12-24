@@ -52,314 +52,29 @@ theme: live
   {% include "seo-head.njk" %}
   <link rel="stylesheet" href="{{ base }}css/style.css?v={{ buildVersion }}">
   <link rel="stylesheet" href="{{ base }}css/cinematic.css?v={{ buildVersion }}">
-  <style>
-    .intro-section {
-      padding-top: clamp(2.5rem, 5vw, 3.5rem);
-      padding-bottom: 0;
-    }
-
-    /* Live Page Specific Styling */
-
-    /* Patch list — console channel strips: input number, source, notes.
-       Each row carries a segmented signal meter that pins to full on hover. */
-    .channel-list {
-      margin-bottom: 2.5rem;
-    }
-
-    .channel-main {
-      display: flex;
-      flex-direction: column;
-      gap: 0.6rem;
-    }
-
-    .channel-meter {
-      --lit: 30%;
-      width: 118px;
-      height: 7px;
-      position: relative;
-      background: repeating-linear-gradient(
-        90deg,
-        rgba(var(--color-accent-rgb), 0.16) 0 7px,
-        transparent 7px 11px
-      );
-    }
-
-    .channel-meter::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: repeating-linear-gradient(
-        90deg,
-        var(--color-accent) 0 7px,
-        transparent 7px 11px
-      );
-      opacity: 0.8;
-      clip-path: inset(0 calc(100% - var(--lit)) 0 0);
-      transition: clip-path 0.5s var(--ease-tactile);
-    }
-
-    /* Idle levels sit wherever the last soundcheck left them */
-    .channel-row:nth-child(7n+1) .channel-meter { --lit: 34%; }
-    .channel-row:nth-child(7n+2) .channel-meter { --lit: 61%; }
-    .channel-row:nth-child(7n+3) .channel-meter { --lit: 45%; }
-    .channel-row:nth-child(7n+4) .channel-meter { --lit: 72%; }
-    .channel-row:nth-child(7n+5) .channel-meter { --lit: 27%; }
-    .channel-row:nth-child(7n+6) .channel-meter { --lit: 56%; }
-    .channel-row:nth-child(7n) .channel-meter { --lit: 40%; }
-
-    .channel-row:hover .channel-meter::before {
-      clip-path: inset(0 0 0 0);
-    }
-
-    @media (max-width: 700px) {
-      .channel-meter {
-        width: 96px;
-      }
-    }
-
-    /* Live project showcase grid */
-    .live-projects-section {
-      width: 100%;
-    }
-
-    .live-projects-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-      gap: clamp(1rem, 2.5vw, 2rem);
-      justify-content: center;
-      width: 100%;
-    }
-
-    .live-projects-grid[data-count="1"] {
-      grid-template-columns: minmax(0, min(860px, 100%));
-    }
-
-    /* Standby card — placeholder for shows without a recap yet. Broadcast
-       language, not film: signal bars up top, blinking standby status. */
-    .live-standby {
-      position: relative;
-      border: 1px solid rgba(var(--color-accent-rgb), 0.22);
-      border-radius: 12px;
-      overflow: hidden;
-      background: var(--color-card-bg);
-      padding: clamp(1.75rem, 4vw, 2.5rem);
-      padding-top: clamp(2.5rem, 5vw, 3.25rem);
-      text-align: left;
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.07),
-        0 2px 8px rgba(0, 0, 0, 0.18),
-        0 12px 40px rgba(0, 0, 0, 0.22);
-    }
-
-    /* Monochrome test-bar strip */
-    .live-standby-bars {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 10px;
-      background: linear-gradient(
-        90deg,
-        rgba(var(--color-accent-rgb), 0.75) 0 12.5%,
-        rgba(var(--color-accent-rgb), 0.35) 12.5% 25%,
-        rgba(var(--color-accent-rgb), 0.85) 25% 37.5%,
-        rgba(var(--color-accent-rgb), 0.2) 37.5% 50%,
-        rgba(var(--color-accent-rgb), 0.55) 50% 62.5%,
-        rgba(var(--color-accent-rgb), 0.3) 62.5% 75%,
-        rgba(var(--color-accent-rgb), 0.65) 75% 87.5%,
-        rgba(var(--color-accent-rgb), 0.15) 87.5% 100%
-      );
-      border-bottom: 1px solid rgba(var(--color-accent-rgb), 0.25);
-    }
-
-    .live-standby-status {
-      font-size: 0.72rem;
-      letter-spacing: 0.18em;
-      color: rgba(255, 255, 255, 0.5);
-      margin-bottom: 0.85rem;
-    }
-
-    .live-standby-dot {
-      color: var(--color-accent);
-      animation: standby-blink 1.6s steps(2, jump-none) infinite;
-    }
-
-    @keyframes standby-blink {
-      50% { opacity: 0.15; }
-    }
-
-    .live-standby-title {
-      font-size: clamp(1.35rem, 3vw, 1.85rem);
-      text-transform: uppercase;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      margin-bottom: 0.6rem;
-    }
-
-    .live-standby-copy {
-      font-size: 0.95rem;
-      color: var(--color-text-secondary);
-      line-height: 1.6;
-      max-width: 52ch;
-    }
-
-    .live-standby-copy a {
-      color: var(--color-accent);
-      text-decoration: underline;
-      text-decoration-color: rgba(var(--color-accent-rgb), 0.35);
-      text-underline-offset: 0.2em;
-      transition: text-decoration-color var(--transition-fast);
-    }
-
-    .live-standby-copy a:hover {
-      text-decoration-color: var(--color-accent);
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .live-standby-dot {
-        animation: none;
-      }
-    }
-
-    @media (min-width: 640px) {
-      .live-projects-grid[data-count="2"] {
-        grid-template-columns: repeat(2, minmax(280px, 1fr));
-      }
-
-      .live-projects-grid[data-count="3"] {
-        grid-template-columns: repeat(3, minmax(280px, 1fr));
-      }
-    }
-
-    .live-project-item {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      max-height: min(70vh, 640px);
-      overflow: hidden;
-      border-radius: 12px;
-      background: #000;
-      border: 1px solid rgba(186, 143, 255, 0.15);
-      padding: 0;
-      cursor: pointer;
-      text-align: center;
-      transition:
-        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-        border-color var(--transition-normal),
-        box-shadow var(--transition-normal);
-    }
-
-    .live-project-item:hover {
-      transform: translateY(-6px) scale(1.01);
-      border-color: rgba(186, 143, 255, 0.4);
-    }
-
-    .live-project-item video,
-    .live-project-item img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      background: #000;
-    }
-
-    .live-project-item:focus-visible {
-      outline: 2px solid var(--color-accent);
-      outline-offset: 3px;
-    }
-
-    .live-project-overlay {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 0.35rem;
-      padding: clamp(1rem, 2.5vw, 1.5rem);
-      background: linear-gradient(180deg, rgba(5, 10, 10, 0) 0%, rgba(5, 10, 10, 0.75) 55%, rgba(5, 10, 10, 0.95) 100%);
-      color: var(--color-text-primary);
-      text-align: center;
-      opacity: 0;
-      transition: opacity 0.15s ease-out;
-      pointer-events: none;
-    }
-
-    .live-project-item:hover .live-project-overlay,
-    .live-project-item:focus-visible .live-project-overlay {
-      opacity: 1;
-    }
-
-    .live-project-category {
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--color-accent);
-      font-weight: 600;
-      width: 100%;
-    }
-
-    .live-project-title {
-      font-size: clamp(0.95rem, 1.8vw, 1.15rem);
-      text-transform: uppercase;
-      font-weight: 700;
-      width: 100%;
-    }
-
-    .live-project-copy {
-      font-size: 0.75rem;
-      color: rgba(255, 255, 255, 0.55);
-      margin-top: 0.15rem;
-      width: 100%;
-    }
-
-    .consultation-form-container {
-      margin-top: 4rem;
-    }
-
-    @media (min-width: 640px) {
-      .live-projects-grid:not([data-count="1"]):not([data-count="2"]):not([data-count="3"]) {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-
-    @media (min-width: 1024px) {
-      .live-projects-grid:not([data-count="1"]):not([data-count="2"]):not([data-count="3"]) {
-        grid-template-columns: repeat(4, 1fr);
-      }
-    }
-
-  </style>
+  <link rel="stylesheet" href="{{ base }}css/redesign.css?v={{ buildVersion }}">
 </head>
-<body class="theme-live hero-cinematic">
+<body class="theme-live hero-cinematic rd-page">
 
+  {% set contactHref = "#contact" %}
   {% include "header.njk" %}
 
   <main class="site-content">
 
-    <!-- Hero -->
     <section class="hero-reel hero-reel--cinematic">
       {% if liveHeroVideo %}
       <video class="hero-reel-video" autoplay loop muted playsinline aria-hidden="true">
         <source src="{{ liveHeroVideo }}" type="video/mp4">
       </video>
       {% elif pd.heroImage %}
-      <img
-        class="hero-reel-image"
-        src="{{ pd.heroImage }}"
-        alt=""
-        loading="eager"
-        fetchpriority="high"
-        aria-hidden="true"
-      >
+      <img class="hero-reel-image" src="{{ pd.heroImage }}" alt="" loading="eager" fetchpriority="high" aria-hidden="true">
       {% endif %}
-      <div class="hero-reel-content">
-        <span class="hero-tagline">{{ pd.heroTagline }}</span>
-        <h1 class="hero-title font-display">{{ pd.heroTitle }}</h1>
-        <div class="hero-reel-actions">
-          <a class="btn btn-primary" href="#request-production">
-            Plan Your Event
-          </a>
+      <div class="rd-wrap rd-hero-content">
+        <h1>{{ pd.heroTitle }}</h1>
+        <p>{{ pd.description }}</p>
+        <div class="rd-actions">
+          <a class="btn btn-primary" href="#contact">Plan your event</a>
+          <a class="btn btn-secondary" href="#work">See recent productions</a>
           {% if liveHeroVideo %}
           <button type="button" class="hero-unmute-btn" aria-pressed="false" aria-label="Unmute hero video">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -370,152 +85,158 @@ theme: live
           {% endif %}
         </div>
       </div>
-      <div class="hero-scroll-cue" aria-hidden="true">Scroll</div>
     </section>
 
-    <!-- Overview -->
-    <section class="container intro-section reveal">
-      <p class="intro-lead content-narrow">
-        {{ pd.intro }}
-        Need gear for your own team? Browse our <a href="{{ base }}rentals/">equipment rentals</a>.
-      </p>
-
-      <p class="section-eyebrow">Services</p>
-      <h2 class="section-title font-display">Live Event AV and Webcasting Services</h2>
-      <span class="service-ledger-note font-tech" aria-hidden="true">Patch list — 0{{ liveServices | length }} inputs</span>
-      <div class="service-ledger channel-list">
-        {% for service in liveServices %}
-        <article class="service-ledger-row channel-row">
-          <span class="service-ledger-index" aria-hidden="true">CH 0{{ loop.index }}</span>
-          <div class="channel-main">
-            <h3 class="service-ledger-title font-display">{{ service.title }}</h3>
-            <span class="channel-meter" aria-hidden="true"></span>
-          </div>
-          <p class="service-ledger-desc">{{ service.description }}</p>
-        </article>
-        {% endfor %}
-      </div>
-    </section>
-
-    <!-- How We Run -->
-    <section class="container section-band reveal" id="how-we-run">
-      <p class="section-eyebrow">Our Process</p>
-      <h2 class="section-title font-display">How We Run Your Event</h2>
-
-      <div class="process-steps">
-        <article class="process-step glass-panel">
-          <span class="process-step-num" aria-hidden="true">01</span>
-          <div class="process-step-body">
-            <h3 class="font-display">Plan the Show</h3>
-            <p>We start with your run-of-show, venue layout, and audience in the room, online, or both. Together we map camera positions, audio needs, and display routing so nothing is left to guesswork on event day.</p>
-          </div>
-        </article>
-
-        <article class="process-step glass-panel">
-          <span class="process-step-num" aria-hidden="true">02</span>
-          <div class="process-step-body">
-            <h3 class="font-display">Build Before Doors Open</h3>
-            <p>Our crew loads in early, runs lines, soundchecks, and walks through cues with your team. By the time guests arrive, switching, sound, and vision are tested — and webcasting is ready if your event needs it.</p>
-          </div>
-        </article>
-
-        <article class="process-step glass-panel">
-          <span class="process-step-num" aria-hidden="true">03</span>
-          <div class="process-step-body">
-            <h3 class="font-display">Run It Live</h3>
-            <p>From the first walk-on to the final bow, we call the show: cutting cameras, mixing audio, and feeding screens in real time. You focus on your event; we keep the production moving.</p>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <!-- Live Project Showcase -->
-    <section class="container live-projects-section section-band reveal">
-      <p class="section-eyebrow">Portfolio</p>
-      <h2 class="section-title font-display">{{ pd.showcaseTitle }}</h2>
-      <p class="section-intro">{{ pd.showcaseDescription }}</p>
-
-      <div class="live-projects-grid" data-count="{{ liveProjects | length }}">
-        {% for project in liveProjects %}
-        {% set projectHasMedia = project.preview or project.thumbnail or project.video or project.embed or (project.images and project.images.length) %}
-        {% if not projectHasMedia %}
-        <div class="live-standby">
-          <div class="live-standby-bars" aria-hidden="true"></div>
-          <p class="live-standby-status font-tech" aria-hidden="true"><span class="live-standby-dot">&#9679;</span> STANDBY</p>
-          <p class="live-standby-title font-display">{{ project.title }}</p>
-          <p class="live-standby-copy">Recaps from recent shows are coming soon. In the meantime, <a href="#request-production">put your event on the board</a>.</p>
+    <section class="rd-section">
+      <div class="rd-wrap rd-split">
+        <div class="rd-col">
+          <h2 class="rd-h2">Live Event AV and Webcasting Services</h2>
+          <p class="rd-lede">
+            {{ pd.intro }}
+            Need gear for your own team? Browse our <a href="{{ base }}rentals/">equipment rentals</a>.
+          </p>
         </div>
-        {% else %}
-        <button
-          class="live-project-item"
-          type="button"
-          id="{{ project.title | slug }}"
-          data-project="{{ project.title | slug }}"
-          data-title="{{ project.title }}"
-          data-category="{{ project.category }}"
-          data-description="{{ project.description }}"
-          {% if project.embed %}data-embed="{{ project.embed }}"{% endif %}
-          {% if project.video %}data-video="{{ project.video }}"{% endif %}
-          {% if project.images and project.images.length %}data-images='{{ project.images | json }}'{% endif %}
-        >
-          {% if project.preview %}
-          <video loop muted playsinline preload="none" data-deferred-live-project aria-hidden="true">
-            <source data-src="{{ project.preview }}" type="video/mp4">
-          </video>
-          {% elif project.thumbnail %}
-          <img src="{{ project.thumbnail }}" alt="{{ project.title }}" loading="lazy">
-          {% elif project.images and project.images[0] %}
-          <img src="{{ project.images[0] }}" alt="{{ project.title }}" loading="lazy">
-          {% endif %}
-          <span class="live-project-overlay">
-            <span class="live-project-category">{{ project.category }}</span>
-            <span class="live-project-title font-display">{{ project.title }}</span>
-            <span class="live-project-copy">View project</span>
-          </span>
-        </button>
-        {% endif %}
-        {% endfor %}
+        <div class="rd-col rd-col-wide rd-rows">
+          {% for service in liveServices %}
+          <article class="rd-row">
+            <h3 class="rd-h3">{{ service.title }}</h3>
+            <p>{{ service.description }}</p>
+          </article>
+          {% endfor %}
+        </div>
       </div>
     </section>
 
-    <!-- Consultation Form -->
-    <section class="container section-band cta-section reveal" id="request-production">
-      <div class="glass-panel consultation-form-container">
-        <p class="section-eyebrow">Let's Talk</p>
-        <h2 class="section-title font-display" style="font-size: 2rem; margin-bottom: 2rem;">Request Production</h2>
-        
-        <form id="live-consultation-form" novalidate data-endpoint="https://script.google.com/macros/s/AKfycbzMvRqqR_oA5YBljGVrkbpl3EFjQljEu-_uHaHwIJdQPdFw_jWvrxznR7ik-Lu_dURkdw/exec">
-          <div class="form-group">
-            <label for="live-name" class="form-label">Contact Name</label>
-            <input type="text" id="live-name" name="name" class="form-input" required autocomplete="name" placeholder="Jordan Lee">
-            <span class="form-error">Provide your name.</span>
-          </div>
+    <section class="rd-section rd-glow" id="how-we-run">
+      <div class="rd-wrap">
+        <div class="rd-head">
+          <h2 class="rd-h2">How we run your event</h2>
+        </div>
+        <ol class="rd-steps">
+          <li>
+            <span class="rd-step-num" aria-hidden="true">1</span>
+            <h3 class="rd-h3">Plan the show</h3>
+            <p>We start with your run-of-show, venue layout, and audience in the room, online, or both. Together we map camera positions, audio needs, and display routing so nothing is left to guesswork on event day.</p>
+          </li>
+          <li>
+            <span class="rd-step-num" aria-hidden="true">2</span>
+            <h3 class="rd-h3">Build before doors open</h3>
+            <p>Our crew loads in early, runs lines, soundchecks, and walks through cues with your team. By the time guests arrive, switching, sound, and vision are tested, and webcasting is ready if your event needs it.</p>
+          </li>
+          <li>
+            <span class="rd-step-num" aria-hidden="true">3</span>
+            <h3 class="rd-h3">Run it live</h3>
+            <p>From the first walk-on to the final bow, we call the show: cutting cameras, mixing audio, and feeding screens in real time. You focus on your event; we keep the production moving.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
 
-          <div class="form-group">
-            <label for="live-email" class="form-label">Email Address</label>
-            <input type="email" id="live-email" name="email" class="form-input" required autocomplete="email" placeholder="jordan@company.com">
-            <span class="form-error">Provide a valid email address.</span>
-          </div>
+    <section class="rd-section" id="work">
+      <div class="rd-wrap">
+        <div class="rd-head">
+          <h2 class="rd-h2">{{ pd.showcaseTitle }}</h2>
+          <p>{{ pd.showcaseDescription }}</p>
+        </div>
+        <div class="rd-productions">
+          {% for project in liveProjects %}
+          {% set cover = project.thumbnail or (project.images and project.images[0]) %}
+          {% set projectHasMedia = project.preview or cover or project.video or project.embed %}
+          {% set summary = (project.description or "").split("\n")[0] %}
+          <article class="rd-production">
+            {% if projectHasMedia %}
+            <button
+              class="rd-production-media live-project-item"
+              type="button"
+              id="{{ project.title | trim | slug }}"
+              aria-label="Open the {{ project.title | trim }} gallery"
+              data-project="{{ project.title | trim | slug }}"
+              data-title="{{ project.title | trim }}"
+              data-category="{{ project.category }}"
+              data-description="{{ project.description }}"
+              {% if project.embed %}data-embed="{{ project.embed }}"{% endif %}
+              {% if project.video %}data-video="{{ project.video }}"{% endif %}
+              {% if project.images and project.images.length %}data-images='{{ project.images | json }}'{% endif %}
+            >
+              <span class="rd-media rd-media-main">
+                {% if project.preview %}
+                <video loop muted playsinline preload="none" data-deferred-live-project aria-hidden="true">
+                  <source data-src="{{ project.preview }}" type="video/mp4">
+                </video>
+                {% elif cover %}
+                <img src="{{ cover }}" alt="" loading="lazy">
+                {% endif %}
+              </span>
+              {% if project.images and project.images.length > 2 %}
+              <span class="rd-production-side">
+                <span class="rd-media"><img src="{{ project.images[1] }}" alt="" loading="lazy"></span>
+                <span class="rd-media"><img src="{{ project.images[2] }}" alt="" loading="lazy"></span>
+              </span>
+              {% endif %}
+            </button>
+            {% endif %}
+            <div class="rd-production-body">
+              <span class="rd-production-kind">{{ project.category }}</span>
+              <h3>{{ project.title | trim }}</h3>
+              <p>{{ summary }}</p>
+              {% if projectHasMedia %}
+              <button type="button" class="rd-textlink" data-open-project="{{ project.title | trim | slug }}">View the {{ project.title | trim }} gallery</button>
+              {% endif %}
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
 
-          <div class="form-group">
-            <label for="live-date" class="form-label">Planned Event Date</label>
-            <input type="date" id="live-date" name="event_date" class="form-input" required>
-            <span class="form-error">Please select a planned event date.</span>
-          </div>
+    <section class="rd-section rd-glow" id="contact">
+      <span id="request-production"></span>
+      <div class="rd-wrap rd-split">
+        <div class="rd-col">
+          <h2 class="rd-h2">Plan your event</h2>
+          <p class="rd-lede">Send the date and the size of the room. We reply within 24 hours with what the show needs and what it costs.</p>
+          <address class="rd-contact-lines">
+            <a href="tel:{{ business.phoneE164 }}">{{ business.phone }}</a>
+            <a href="mailto:{{ business.email }}">{{ business.email }}</a>
+            <span>{{ business.streetAddress }}, {{ business.addressLocality }}</span>
+          </address>
+        </div>
+        <div class="rd-col rd-col-wide">
+          <form id="live-consultation-form" novalidate data-endpoint="https://script.google.com/macros/s/AKfycbzMvRqqR_oA5YBljGVrkbpl3EFjQljEu-_uHaHwIJdQPdFw_jWvrxznR7ik-Lu_dURkdw/exec">
+            <div class="rd-form-fields">
+              <div class="form-group">
+                <label for="live-name" class="form-label">Contact name</label>
+                <input type="text" id="live-name" name="name" class="form-input" required autocomplete="name" placeholder="Jordan Lee">
+                <span class="form-error">Provide your name.</span>
+              </div>
 
-          <div class="form-group">
-            <label for="live-scope" class="form-label">Event Size</label>
-            <select id="live-scope" name="scope" class="form-select" required>
-              <option value="" disabled selected>Select event size...</option>
-              <option value="internal">Intimate / Boardroom (up to 100 guests)</option>
-              <option value="medium">Mid-Size Corporate or Performance (100-500 guests)</option>
-              <option value="large">Large Venue or Festival (500+ guests)</option>
-            </select>
-            <span class="form-error">Please choose an event size.</span>
-          </div>
+              <div class="form-group">
+                <label for="live-email" class="form-label">Email address</label>
+                <input type="email" id="live-email" name="email" class="form-input" required autocomplete="email" placeholder="jordan@company.com">
+                <span class="form-error">Provide a valid email address.</span>
+              </div>
 
-          <button type="submit" class="btn btn-primary" style="width: 100%;">Submit Event Inquiry</button>
-        </form>
+              <div class="form-group">
+                <label for="live-date" class="form-label">Planned event date</label>
+                <input type="date" id="live-date" name="event_date" class="form-input" required>
+                <span class="form-error">Please select a planned event date.</span>
+              </div>
+
+              <div class="form-group">
+                <label for="live-scope" class="form-label">Event size</label>
+                <select id="live-scope" name="scope" class="form-select" required>
+                  <option value="" disabled selected>Select event size...</option>
+                  <option value="internal">Intimate / Boardroom (up to 100 guests)</option>
+                  <option value="medium">Mid-Size Corporate or Performance (100-500 guests)</option>
+                  <option value="large">Large Venue or Festival (500+ guests)</option>
+                </select>
+                <span class="form-error">Please choose an event size.</span>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Send event inquiry</button>
+          </form>
+        </div>
       </div>
     </section>
 

@@ -1,4 +1,5 @@
 {% set base = page.url | basePath %}
+{% set headerContactHref = contactHref | default(base ~ "about/#contact") %}
 <header class="site-header">
   <div class="header-container">
     <a href="{{ base }}" class="logo-link">
@@ -11,10 +12,12 @@
       >
       {{ siteSettings.siteName | default("Rainscope") }}
     </a>
-    <nav class="nav-menu">
+    <nav class="nav-menu" aria-label="Main">
       {% for item in siteSettings.nav %}{% if item.slug != "shop" %}
       <a href="{% if nav == item.slug %}{{ base }}{% else %}{{ base }}{{ item.href }}{% endif %}" class="nav-link{% if nav == item.slug %} active{% endif %}"{% if nav == item.slug %} aria-current="page"{% endif %}>{{ item.label }}</a>
       {% endif %}{% endfor %}
+      <a href="{{ base }}about/" class="nav-link{% if nav == 'about' %} active{% endif %}"{% if nav == 'about' %} aria-current="page"{% endif %}>About</a>
+      <a href="{{ headerContactHref }}" class="btn btn-primary nav-cta">Get in touch</a>
     </nav>
   </div>
 </header>

@@ -49,373 +49,30 @@ theme: filmworks
   {% include "seo-head.njk" %}
   <link rel="stylesheet" href="{{ base }}css/style.css?v={{ buildVersion }}">
   <link rel="stylesheet" href="{{ base }}css/cinematic.css?v={{ buildVersion }}">
-  <style>
-    /* Filmworks Specific Custom Styles */
-    .intro-section {
-      padding-top: clamp(2.5rem, 5vw, 3.5rem);
-      padding-bottom: 0;
-    }
-
-    /* Film Grid */
-    .film-gallery-section {
-      width: 100%;
-    }
-
-    .film-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: clamp(1rem, 2vw, 2.5rem);
-    }
-
-    .film-card {
-      position: relative;
-      border-radius: 12px;
-      overflow: hidden;
-      aspect-ratio: 2 / 3;
-      cursor: pointer;
-      border: 1px solid rgba(var(--color-accent-rgb), 0.15);
-      transition:
-        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-        border-color var(--transition-normal),
-        box-shadow var(--transition-normal);
-    }
-
-    .film-card:hover {
-      transform: translateY(-6px) scale(1.015);
-      border-color: rgba(var(--color-accent-rgb), 0.35);
-    }
-
-    .film-poster {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .film-card:hover .film-poster {
-      transform: scale(1.06);
-    }
-
-    .film-card-overlay {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: linear-gradient(to top, rgba(7, 24, 22, 0.95) 0%, rgba(7, 24, 22, 0.7) 40%, rgba(7, 24, 22, 0.1) 100%);
-      padding: 2rem;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      opacity: 0;
-      transition: opacity 0.15s ease-out;
-    }
-
-    .film-card:hover .film-card-overlay {
-      opacity: 1;
-    }
-
-    .film-card-title {
-      font-size: 1.4rem;
-      margin-bottom: 0.5rem;
-      text-transform: uppercase;
-      font-weight: 700;
-    }
-
-    .film-card-year {
-      font-size: 0.8rem;
-      color: var(--color-accent);
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      margin-bottom: 0.5rem;
-    }
-
-    .film-card-logline {
-      font-size: 0.85rem;
-      color: var(--color-text-secondary);
-      line-height: 1.4;
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    /* Work Reel Gallery (preview loops + modal) */
-    .work-gallery-section {
-      width: 100%;
-    }
-
-    .video-gallery-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: clamp(1rem, 2.5vw, 3rem);
-    }
-
-    .video-gallery-item {
-      position: relative;
-      width: 100%;
-      max-width: 100%;
-      aspect-ratio: 16 / 9;
-      overflow: hidden;
-      border-radius: 8px;
-      background: #000;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      padding: 0;
-      cursor: pointer;
-      text-align: center;
-      transition:
-        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-        border-color var(--transition-normal),
-        box-shadow var(--transition-normal);
-    }
-
-    .video-gallery-item:hover {
-      transform: translateY(-6px) scale(1.008);
-      border-color: rgba(var(--color-accent-rgb), 0.4);
-    }
-
-    .video-gallery-item video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      background: #000;
-    }
-
-    .video-gallery-item:focus-visible {
-      outline: 2px solid var(--color-accent);
-      outline-offset: 3px;
-    }
-
-    .work-overlay {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 0.35rem;
-      padding: clamp(1.25rem, 3vw, 1.75rem);
-      background: linear-gradient(180deg, rgba(5, 10, 10, 0) 0%, rgba(5, 10, 10, 0.7) 55%, rgba(5, 10, 10, 0.92) 100%);
-      color: var(--color-text-primary);
-      text-align: center;
-      opacity: 0;
-      transition: opacity 0.15s ease-out;
-      pointer-events: none;
-    }
-
-    .video-gallery-item:hover .work-overlay,
-    .video-gallery-item:focus-visible .work-overlay {
-      opacity: 1;
-    }
-
-    .work-overlay-category {
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--color-accent);
-      font-weight: 600;
-      width: 100%;
-    }
-
-    .work-overlay-title {
-      font-size: clamp(1.1rem, 2vw, 1.4rem);
-      text-transform: uppercase;
-      font-weight: 700;
-      width: 100%;
-    }
-
-    .work-overlay-description {
-      font-size: 0.9rem;
-      line-height: 1.45;
-      color: var(--color-text-secondary);
-      width: 100%;
-      max-width: 42ch;
-      margin-inline: auto;
-    }
-
-    .work-overlay-copy {
-      font-size: 0.8rem;
-      color: rgba(255, 255, 255, 0.55);
-      margin-top: 0.25rem;
-      width: 100%;
-    }
-
-    @media (min-width: 640px) {
-      .film-grid {
-        grid-template-columns: repeat(3, 1fr);
-      }
-    }
-
-    @media (min-width: 1024px) {
-      .film-grid {
-        grid-template-columns: repeat(4, 1fr);
-      }
-    }
-
-    @media (min-width: 1280px) {
-      .film-grid {
-        grid-template-columns: repeat(5, 1fr);
-      }
-    }
-
-    @media (min-width: 640px) {
-      .video-gallery-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: clamp(1.25rem, 3vw, 2.5rem);
-      }
-    }
-
-    @media (min-width: 1024px) {
-      .video-gallery-grid {
-        grid-template-columns: repeat(3, 1fr);
-        gap: clamp(1.5rem, 3vw, 4rem);
-      }
-    }
-
-    @media (max-width: 768px) {
-      .video-gallery-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .work-overlay {
-        opacity: 1;
-        padding: 1rem;
-        background: linear-gradient(180deg, rgba(5, 10, 10, 0.15) 0%, rgba(5, 10, 10, 0.75) 45%, rgba(5, 10, 10, 0.92) 100%);
-      }
-
-      .work-overlay-description {
-        max-width: none;
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-      }
-
-      .work-overlay-copy {
-        display: none;
-      }
-    }
-
-    /* Contact Planner */
-    .planner-form-container {
-      padding: 3rem;
-    }
-
-    /* Modal Layout */
-    .modal-body {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 2.5rem;
-      align-items: start;
-    }
-
-    .modal-media {
-      aspect-ratio: 2 / 3;
-      border-radius: 8px;
-      overflow: hidden;
-      border: 1px solid rgba(255,255,255,0.05);
-      background-color: #000;
-    }
-
-    .modal-media.has-video {
-      aspect-ratio: 16 / 9;
-      grid-column: 1 / -1;
-    }
-
-    .modal-media video, .modal-media iframe {
-      width: 100%;
-      height: 100%;
-      border: none;
-      object-fit: cover;
-    }
-
-    .modal-details {
-      display: flex;
-      flex-direction: column;
-      gap: 1.5rem;
-    }
-
-    .modal-title {
-      font-size: 2rem;
-      text-transform: uppercase;
-      margin-bottom: 0.25rem;
-      color: #ffffff;
-    }
-
-    .modal-meta {
-      font-size: 0.8rem;
-      text-transform: uppercase;
-      letter-spacing: 0.15em;
-      color: var(--color-accent);
-    }
-
-    .modal-logline {
-      font-size: 0.95rem;
-      line-height: 1.6;
-      color: var(--color-text-secondary);
-      border-left: 2px solid var(--color-accent);
-      padding-left: 1rem;
-      margin: 0.5rem 0;
-    }
-
-    .modal-credits {
-      display: grid;
-      grid-template-columns: auto 1fr;
-      gap: 0.75rem 1.5rem;
-      font-size: 0.9rem;
-    }
-
-    .credit-label {
-      font-weight: 700;
-      color: var(--color-accent);
-      text-transform: uppercase;
-      font-size: 0.8rem;
-      letter-spacing: 0.05em;
-    }
-
-    .credit-value {
-      color: var(--color-text-primary);
-    }
-
-    @media (max-width: 768px) {
-      .modal-body {
-        grid-template-columns: 1fr;
-      }
-      .modal-media {
-        aspect-ratio: 16 / 9;
-      }
-      .planner-form-container {
-        padding: 1.5rem;
-      }
-    }
-
-
-  </style>
+  <link rel="stylesheet" href="{{ base }}css/redesign.css?v={{ buildVersion }}">
 </head>
-<body class="theme-filmworks hero-cinematic">
+<body class="theme-filmworks hero-cinematic rd-page">
 
+  {% set contactHref = "#contact" %}
   {% include "header.njk" %}
 
   <main class="site-content">
-    
-    <!-- Hero Showreel Section -->
+
     <section class="hero-reel hero-reel--cinematic">
       <video class="hero-reel-video" autoplay loop muted playsinline aria-hidden="true">
         <source src="{{ filmworksHeroVideo }}" type="video/mp4">
       </video>
-      <div class="hero-reel-content">
-        <span class="hero-tagline">{{ pd.heroTagline }}</span>
-        <h1 class="hero-title font-display">{{ pd.heroTitle }}</h1>
-        <div class="hero-reel-actions">
+      <div class="rd-wrap rd-hero-content">
+        <h1>{{ pd.heroTitle }}</h1>
+        <p>{{ pd.description }}</p>
+        <div class="rd-actions">
           {% if pd.showreelUrl %}
           <a class="btn btn-primary" href="{{ pd.showreelUrl }}" target="_blank" rel="noopener noreferrer">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="margin-right: 0.5rem;" aria-hidden="true">
-              <path d="M8 5v14l11-7z"/>
-            </svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="margin-right: 0.4rem;" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
             {{ pd.showreelLabel | default('Watch Showreel') }}
           </a>
           {% endif %}
+          <a class="btn btn-secondary" href="#contact">Start a project</a>
           <button type="button" class="hero-unmute-btn" aria-pressed="false" aria-label="Unmute hero video">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/>
@@ -424,143 +81,172 @@ theme: filmworks
           </button>
         </div>
       </div>
-      <div class="hero-scroll-cue" aria-hidden="true">Scroll</div>
     </section>
 
-    <!-- Studio Overview -->
-    <section class="container intro-section reveal">
-      <p class="intro-lead content-narrow">
-        {{ pd.intro }}
-        Need gear or an event crew? Explore our <a href="{{ base }}rentals/">equipment rentals</a> and <a href="{{ base }}live/">audio visual services</a>.
-      </p>
-
-      <h2 class="section-title font-display">Video Production Services in Vancouver</h2>
-      <div class="service-ledger dept-ledger">
-        {% for service in filmworksServices %}
-        <article class="service-ledger-row dept-row">
-          <span class="service-ledger-index" aria-hidden="true">0{{ loop.index }}</span>
-          <h3 class="service-ledger-title font-display">{{ service.title }}</h3>
-          <p class="service-ledger-desc">{{ service.description }}</p>
-        </article>
-        {% endfor %}
-      </div>
-    </section>
-
-    <!-- Commercial & Corporate Section -->
-    <section class="container work-gallery-section section-band reveal">
-      <p class="section-eyebrow">Brand & Corporate</p>
-      <h2 class="section-title font-display">{{ pd.sectionCommercialTitle | default('Commercial Showcase') }}</h2>
-      <p class="section-intro">{{ pd.sectionCommercialIntro }}</p>
-      
-      <div class="video-gallery-grid">
-        {% for reel in workReels %}
-        <button
-          class="video-gallery-item work-overlay-card"
-          type="button"
-          id="{{ reel.title | slug }}"
-          data-project="{{ reel.title | slug }}"
-          data-title="{{ reel.title }}"
-          data-category="{{ reel.category }}"
-          data-description="{{ reel.description }}"
-          {% if reel.embed %}data-embed="{{ reel.embed }}"{% endif %}
-          {% if reel.video %}data-video="{{ reel.video }}"{% endif %}
-        >
-          <video loop muted playsinline preload="none" data-deferred-work-video aria-hidden="true">
-            <source data-src="{{ reel.preview or reel.video }}" type="video/mp4">
-          </video>
-          <span class="work-overlay">
-            <span class="work-overlay-category">{{ reel.category }}</span>
-            <span class="work-overlay-title font-display">{{ reel.title }}</span>
-            <span class="work-overlay-description">{{ reel.description }}</span>
-            <span class="work-overlay-copy">Watch + Details</span>
-          </span>
-        </button>
-        {% endfor %}
-      </div>
-    </section>
-
-    <!-- Narrative Films Section -->
-    <section class="container film-gallery-section section-band reveal">
-      <p class="section-eyebrow">{{ pd.sectionFilmsSubtitle | default('Narrative') }}</p>
-      <h2 class="section-title font-display">{{ pd.sectionFilmsTitle }}</h2>
-      <p class="section-intro">{{ pd.sectionFilmsIntro }}</p>
-      
-      <div class="film-grid">
-        {% for film in films %}
-        <div class="film-card"
-             data-title="{{ film.title }}"
-             data-year="{{ film.year }}"
-             data-logline="{{ film.logline }}"
-             data-cast="{{ film.cast }}"
-             data-director="{{ film.directed }}"
-             data-writer="{{ film.written }}"
-             data-dop="{{ film.dop }}"
-             data-designer="{{ film.designer }}"
-             data-producer="{{ film.produced }}"
-             {% if film.youtubeEmbed %}data-youtube="{{ film.youtubeEmbed | youtubeId }}"{% endif %}
-             data-poster="{{ film.poster | mediaUrl(base) }}">
-          {% if film.posterWebp %}
-          <picture>
-            <source srcset="{{ film.posterWebp | mediaUrl(base) }}" type="image/webp">
-            <img src="{{ film.poster | mediaUrl(base) }}" alt="{{ film.title }} Poster" class="film-poster" loading="lazy">
-          </picture>
-          {% else %}
-          <img src="{{ film.poster | mediaUrl(base) }}" alt="{{ film.title }} Poster" class="film-poster" loading="lazy">
-          {% endif %}
-          <div class="film-card-overlay">
-            <div class="film-card-year">{{ film.year }}</div>
-            <h3 class="film-card-title font-display">{{ film.title }}</h3>
-            <p class="film-card-logline">{{ film.logline | truncate(90) }}</p>
-          </div>
+    <section class="rd-section">
+      <div class="rd-wrap rd-split">
+        <div class="rd-col">
+          <h2 class="rd-h2">Video Production Services in Vancouver</h2>
+          <p class="rd-lede">
+            {{ pd.intro }}
+            Need gear or an event crew? Explore our <a href="{{ base }}rentals/">equipment rentals</a> and <a href="{{ base }}live/">audio visual services</a>.
+          </p>
         </div>
-        {% endfor %}
+        <div class="rd-col rd-col-wide rd-rows">
+          {% for service in filmworksServices %}
+          <article class="rd-row">
+            <h3 class="rd-h3">{{ service.title }}</h3>
+            <p>{{ service.description }}</p>
+          </article>
+          {% endfor %}
+        </div>
       </div>
     </section>
 
-    {% set testimonialTag = "filmworks" %}
-    {% include "testimonials.njk" %}
+    <section class="rd-section rd-glow" id="work">
+      <div class="rd-wrap">
+        <div class="rd-head">
+          <h2 class="rd-h2">{{ pd.sectionCommercialTitle | default('Commercial Showcase') }}</h2>
+          <p>{{ pd.sectionCommercialIntro }}</p>
+        </div>
+        <div class="rd-grid rd-grid-work">
+          {% for reel in workReels %}
+          <button
+            class="rd-tile video-gallery-item"
+            type="button"
+            id="{{ reel.title | slug }}"
+            data-project="{{ reel.title | slug }}"
+            data-title="{{ reel.title }}"
+            data-category="{{ reel.category }}"
+            data-description="{{ reel.description }}"
+            {% if reel.embed %}data-embed="{{ reel.embed }}"{% endif %}
+            {% if reel.video %}data-video="{{ reel.video }}"{% endif %}
+          >
+            <span class="rd-media rd-media-wide">
+              <video loop muted playsinline preload="none" data-deferred-work-video aria-hidden="true">
+                <source data-src="{{ reel.preview or reel.video }}" type="video/mp4">
+              </video>
+              <span class="rd-play" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+            </span>
+            <span class="rd-caption">
+              <span class="rd-caption-title">{{ reel.title }}</span>
+              <span class="rd-caption-meta">{{ reel.category }}</span>
+            </span>
+          </button>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
 
-    <!-- Client Lead / Project Planner Form -->
-    <section class="container section-band cta-section reveal">
-      <div class="glass-panel planner-form-container">
-        <p class="section-eyebrow">Get In Touch</p>
-        <h2 class="section-title font-display" style="font-size: 2rem; margin-bottom: 2rem;">Start Your Project</h2>
-        
-        <form id="project-planner-form" novalidate data-endpoint="https://script.google.com/macros/s/AKfycbzMvRqqR_oA5YBljGVrkbpl3EFjQljEu-_uHaHwIJdQPdFw_jWvrxznR7ik-Lu_dURkdw/exec">
-          <div class="form-group">
-            <label for="client-name" class="form-label">Your Name</label>
-            <input type="text" id="client-name" name="name" class="form-input" required autocomplete="name" placeholder="Alex Kim">
-            <span class="form-error">Please fill in your name.</span>
-          </div>
+    <section class="rd-section">
+      <div class="rd-wrap">
+        <div class="rd-head">
+          <h2 class="rd-h2">{{ pd.sectionFilmsTitle }}</h2>
+          <p>{{ pd.sectionFilmsIntro }} Select a poster for credits and the logline.</p>
+        </div>
+        <div class="rd-grid rd-grid-posters">
+          {% for film in films %}
+          <button type="button" class="rd-tile film-card"
+               data-title="{{ film.title }}"
+               data-year="{{ film.year }}"
+               data-logline="{{ film.logline }}"
+               data-cast="{{ film.cast }}"
+               data-director="{{ film.directed }}"
+               data-writer="{{ film.written }}"
+               data-dop="{{ film.dop }}"
+               data-designer="{{ film.designer }}"
+               data-producer="{{ film.produced }}"
+               {% if film.youtubeEmbed %}data-youtube="{{ film.youtubeEmbed | youtubeId }}"{% endif %}
+               data-poster="{{ film.poster | mediaUrl(base) }}">
+            <span class="rd-media rd-media-poster">
+              {% if film.posterWebp %}
+              <picture>
+                <source srcset="{{ film.posterWebp | mediaUrl(base) }}" type="image/webp">
+                <img src="{{ film.poster | mediaUrl(base) }}" alt="{{ film.title }} poster" loading="lazy">
+              </picture>
+              {% else %}
+              <img src="{{ film.poster | mediaUrl(base) }}" alt="{{ film.title }} poster" loading="lazy">
+              {% endif %}
+            </span>
+            <span>
+              <span class="rd-caption-title" style="display: block;">{{ film.title }}</span>
+              <span class="rd-caption-meta">{{ film.year }}{% if film.directed %}, directed by {{ film.directed }}{% endif %}</span>
+            </span>
+          </button>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
 
-          <div class="form-group">
-            <label for="client-email" class="form-label">Email Address</label>
-            <span class="form-hint" style="margin-bottom: 0.25rem;">We will contact you here within 24 hours.</span>
-            <input type="email" id="client-email" name="email" class="form-input" required autocomplete="email" placeholder="you@example.com">
-            <span class="form-error">Please enter a valid email address.</span>
-          </div>
+    {% set shownTestimonials = testimonials | withTag("filmworks") %}
+    {% if shownTestimonials.length > 0 %}
+    <section class="rd-section rd-glow" id="testimonials" aria-label="Client testimonials">
+      <div class="rd-wrap">
+        <div class="rd-head">
+          <h2 class="rd-h2">What clients say</h2>
+          <p><span class="rd-stars" aria-hidden="true">★★★★★</span> {{ siteSettings.googleRating | default(5) }} on Google. <a class="rd-link" href="{{ siteSettings.googleMapsUrl | default('https://maps.app.goo.gl/UfKXqDaY4pjSpGc16') }}" target="_blank" rel="noopener noreferrer">Read all reviews</a></p>
+        </div>
+        <div class="rd-quotes">
+          {% for testimonial in shownTestimonials %}
+          <figure class="rd-quote">
+            <blockquote>{{ testimonial.quote }}</blockquote>
+            <figcaption>{{ testimonial.name }}</figcaption>
+          </figure>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+    {% endif %}
 
-          <div class="form-group">
-            <label for="project-type" class="form-label">Project Focus</label>
-            <select id="project-type" name="type" class="form-select" required>
-              <option value="" disabled selected>Select an option...</option>
-              <option value="narrative">Narrative Film / Cinematic Collaboration</option>
-              <option value="commercial">High-End Commercial Campaign</option>
-              <option value="corporate">Corporate Production (Monthly Retainer)</option>
-              <option value="music">Music Video Production</option>
-              <option value="other">Specialized Cinematography / Other</option>
-            </select>
-            <span class="form-error">Please select a project focus.</span>
-          </div>
+    <section class="rd-section" id="contact">
+      <div class="rd-wrap rd-split">
+        <div class="rd-col">
+          <h2 class="rd-h2">Start your project</h2>
+          <p class="rd-lede">Tell us what you are making, when you need it and roughly what you have to spend. We reply within 24 hours with next steps.</p>
+          <address class="rd-contact-lines">
+            <a href="tel:{{ business.phoneE164 }}">{{ business.phone }}</a>
+            <a href="mailto:{{ business.email }}">{{ business.email }}</a>
+            <span>{{ business.streetAddress }}, {{ business.addressLocality }}</span>
+          </address>
+        </div>
+        <div class="rd-col rd-col-wide">
+          <form id="project-planner-form" novalidate data-endpoint="https://script.google.com/macros/s/AKfycbzMvRqqR_oA5YBljGVrkbpl3EFjQljEu-_uHaHwIJdQPdFw_jWvrxznR7ik-Lu_dURkdw/exec">
+            <div class="rd-form-fields">
+              <div class="form-group">
+                <label for="client-name" class="form-label">Your name</label>
+                <input type="text" id="client-name" name="name" class="form-input" required autocomplete="name" placeholder="Alex Kim">
+                <span class="form-error">Please fill in your name.</span>
+              </div>
 
-          <div class="form-group">
-            <label for="project-details" class="form-label">Tell Us About the Project</label>
-            <textarea id="project-details" name="details" class="form-textarea" rows="4" required minlength="10" placeholder="Briefly describe your timeline, budget parameters, and creative concepts..."></textarea>
-            <span class="form-error">Please supply a description (at least 10 characters).</span>
-          </div>
+              <div class="form-group">
+                <label for="client-email" class="form-label">Email address</label>
+                <input type="email" id="client-email" name="email" class="form-input" required autocomplete="email" placeholder="you@example.com">
+                <span class="form-error">Please enter a valid email address.</span>
+              </div>
 
-          <button type="submit" class="btn btn-primary" style="width: 100%;">Submit Project Proposal</button>
-        </form>
+              <div class="form-group rd-field-full">
+                <label for="project-type" class="form-label">Project focus</label>
+                <select id="project-type" name="type" class="form-select" required>
+                  <option value="" disabled selected>Select an option...</option>
+                  <option value="narrative">Narrative Film / Cinematic Collaboration</option>
+                  <option value="commercial">High-End Commercial Campaign</option>
+                  <option value="corporate">Corporate Production (Monthly Retainer)</option>
+                  <option value="music">Music Video Production</option>
+                  <option value="other">Specialized Cinematography / Other</option>
+                </select>
+                <span class="form-error">Please select a project focus.</span>
+              </div>
+
+              <div class="form-group rd-field-full">
+                <label for="project-details" class="form-label">Tell us about the project</label>
+                <textarea id="project-details" name="details" class="form-textarea" rows="4" required minlength="10" placeholder="Timeline, budget and what you have in mind"></textarea>
+                <span class="form-error">Please supply a description (at least 10 characters).</span>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Send project details</button>
+          </form>
+        </div>
       </div>
     </section>
 
