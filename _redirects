@@ -2,3 +2,6 @@
 # www.rainscopefilmworks.com -> https://rainscope.ca, path and query kept) live in
 # Cloudflare Redirect Rules on each zone, not here: Cloudflare Pages ignores
 # _redirects rules that match a whole domain. Put path-level redirects below.
+
+/shop /rentals/ 301
+/shop/* /rentals/ 301

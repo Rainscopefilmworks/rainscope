@@ -20,11 +20,6 @@
       "href": "live/",
       "label": "Live",
       "slug": "live"
-    },
-    {
-      "href": "shop/",
-      "label": "Shop",
-      "slug": "shop"
     }
   ],
   "siteName": "Rainscope",
