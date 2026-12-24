@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Weekly Google rank check: where rainscope.ca and competitors rank in Vancouver
 for the keywords in competitors.json (SerpApi). Posts a summary to Discord.
-Needs SERPAPI_KEY; without it, exits quietly. One search per keyword.
+Needs SERPAPI_KEY; without it, exits quietly. Two requests (pages) per keyword.
 Usage: rankings.py [--dry-run]"""
 from __future__ import annotations
 import json, os, sys, urllib.parse, urllib.request
@@ -17,12 +17,18 @@ def host(u: str) -> str:
     return h[4:] if h.startswith("www.") else h
 
 
+PAGES = 2  # Google returns only ~7-10 organic results per request (num is ignored), so fetch 2 pages
+
+
 def search(q: str) -> list[dict]:
-    qs = urllib.parse.urlencode({"engine": "google", "q": q, "location": "Vancouver, British Columbia, Canada",
-                                 "google_domain": "google.ca", "gl": "ca", "hl": "en", "num": 20,
-                                 "api_key": os.environ["SERPAPI_KEY"]})
-    with urllib.request.urlopen(f"https://serpapi.com/search.json?{qs}", timeout=60) as r:
-        return json.loads(r.read()).get("organic_results", [])
+    out: list[dict] = []
+    for page in range(PAGES):
+        qs = urllib.parse.urlencode({"engine": "google", "q": q, "location": "Vancouver, British Columbia, Canada",
+                                     "google_domain": "google.ca", "gl": "ca", "hl": "en", "start": page * 10,
+                                     "api_key": os.environ["SERPAPI_KEY"]})
+        with urllib.request.urlopen(f"https://serpapi.com/search.json?{qs}", timeout=60) as r:
+            out += json.loads(r.read()).get("organic_results", [])
+    return out
 
 
 def main() -> int:
@@ -52,7 +58,7 @@ def main() -> int:
             seen[kw] = pos
             mine = pos.get("me")
             others = ", ".join(f"{n}{' (large)' if n in large else ''} #{p}" for n, p in sorted(pos.items(), key=lambda x: x[1]) if n != "me")
-            lines.append(f"• {kw}: us {'#'+str(mine) if mine else 'not in top 20'}" + (f" | {others}" if others else ""))
+            lines.append(f"• {kw}: us {'#'+str(mine) if mine else f'not in first {PAGES} pages'}" + (f" | {others}" if others else ""))
     prev_p = STATE / "rankings.json"
     prev = json.loads(prev_p.read_text()) if prev_p.exists() else {}
     moves = []
