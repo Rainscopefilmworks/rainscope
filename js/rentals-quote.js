@@ -19,6 +19,9 @@
   var lastIns = null; // the insurance notice that went with the quote that was booked
   var quoteErr = null; // { message } when the quote call failed
   var dateErrors = []; // app errors about pickup / return
+  var code = read("rs_code_v2", ""); // the discount code the client typed (the app checks it and says what it does)
+  var codeDraft = ""; // what is typed in the box but not applied yet
+  var codeErr = "";
   var loading = false;
   var sending = false;
   var formErrors = {};
@@ -36,6 +39,7 @@
       pickup: d ? d.from : "",
       return: d ? d.to : "",
       items: RS.lines().map(function (l) { return { slug: l.slug, qty: l.qty || 1 }; }),
+      code: code || undefined,
     };
   }
 
@@ -59,9 +63,15 @@
       loading = false;
       if (data && data.ok) {
         answer = data;
+        if (data.discount) codeErr = "";
         RS.setBilledDays(data.days);
       } else {
         var errs = (data && data.errors) || [{ field: "form", message: "Couldn't price this quote." }];
+        var bad = errs.filter(function (e) { return e.field === "code"; })[0];
+        if (bad && code) {
+          // The app doesn't accept the code: say why, drop it, and price the booking without it.
+          codeErr = bad.message; code = ""; write("rs_code_v2", ""); lastSig = JSON.stringify(payload()); requote(); return;
+        }
         dateErrors = errs.filter(function (e) { return e.field === "pickup" || e.field === "return"; });
         var other = errs.filter(function (e) { return e.field !== "pickup" && e.field !== "return"; });
         if (other.length) quoteErr = { message: other.map(function (e) { return e.message; }).join(" ") };
@@ -159,12 +169,27 @@
     return '<div class="rs-q__ins" role="note"><b>Insurance needed</b> ' + RS.esc(ins.message) + link + "</div>";
   }
 
+  // "Have a discount code?": the app checks the code and prices it, the site only passes it along.
+  function codeBox() {
+    if (!RS.dates() || !RS.lines().length) return "";
+    if (code && answer && answer.discount) {
+      return '<div class="rs-q__brk" data-testid="code-applied"><span>Code ' + RS.esc(answer.discount.code) + " applied</span>" +
+        '<button type="button" class="rs-q__link" id="rs-code-remove" style="background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit">Remove</button></div>';
+    }
+    if (code) return "";
+    return '<form class="rs-q__code" id="rs-code-form" style="display:flex;gap:8px;margin:0 0 10px">' +
+      '<input id="rs-code-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30" placeholder="Discount code" value="' + RS.esc(codeDraft) + '" aria-label="Discount code">' +
+      '<button type="submit" class="rs-btn rs-btn--ghost" id="rs-code-apply">Apply</button></form>' +
+      (codeErr ? '<div class="rs-q__ferr" role="alert" style="margin:-4px 0 10px">' + RS.esc(codeErr) + "</div>" : "");
+  }
+
   function totalBlock() {
     if (!RS.dates()) return '<p class="rs-q__muted">Pick dates to see your total.</p>';
     if (loading && !answer) return '<div class="rs-sk" style="height:56px;border-radius:3px"></div>';
     if (quoteErr) return '<div class="rs-q__err" role="alert">' + RS.esc(quoteErr.message) + "</div>";
     if (!answer) return '<p class="rs-q__muted">Add gear to see your total.</p>';
     var rows = "";
+    if (answer.discount) rows += '<div class="rs-q__brk"><span>Code discount (' + answer.discount.percent + "% off)</span><span>−" + answer.discount.amount.display + "</span></div>";
     if (answer.subtotal) rows += '<div class="rs-q__brk"><span>Subtotal</span><span>' + answer.subtotal.display + "</span></div>";
     (answer.taxes || []).forEach(function (t) {
       rows += '<div class="rs-q__brk"><span>' + RS.esc(t.name) + " " + t.rate + "%</span><span>" + t.display + "</span></div>";
@@ -183,7 +208,7 @@
       return '<div class="rs-q__sumhead"><b>Your quote</b></div>' +
         (d1 ? '<div class="rs-q__when"><b>' + RS.fmtDate(d1.from) + '</b> after 1 pm → <b>' + RS.fmtDate(d1.to) + "</b> before 11 am</div>" : "") +
         '<div class="rs-q__minis">' + RS.lines().map(function (l) { return itemRow(l, true); }).join("") + "</div>" +
-        '<div class="rs-q__sep"></div>' + totalBlock() +
+        '<div class="rs-q__sep"></div>' + codeBox() + totalBlock() +
         '<button type="button" class="rs-cta" id="rs-q-next"' + (canGo ? "" : " disabled") + ">Continue to your details</button>" + blocked +
         '<div class="rs-q__muted" style="text-align:center">Nothing is booked until the next step.</div>';
     }
@@ -191,7 +216,7 @@
     return '<div class="rs-q__sumhead"><b>Your booking</b><a href="#gear" data-step="1">Edit</a></div>' +
       (d ? '<div class="rs-q__when"><b>' + RS.fmtDate(d.from) + '</b> after 1 pm → <b>' + RS.fmtDate(d.to) + "</b> before 11 am</div>" : "") +
       '<div class="rs-q__minis">' + RS.lines().map(function (l) { return itemRow(l, true); }).join("") + "</div>" +
-      '<div class="rs-q__sep"></div>' + totalBlock() +
+      '<div class="rs-q__sep"></div>' + codeBox() + totalBlock() +
       '<label class="rs-q__terms"><input type="checkbox" name="terms" form="rs-q-form"' + (form.terms ? " checked" : "") + "> I agree to the rental terms and privacy policy</label>" +
       (formErrors.terms ? '<span class="rs-q__ferr">' + RS.esc(formErrors.terms) + "</span>" : "") +
       '<button type="submit" form="rs-q-form" class="rs-cta" id="rs-q-send"' + (canGo && !sending ? "" : " disabled") + ">" + (sending ? "Sending…" : "Request booking") + "</button>" + blocked +
@@ -288,11 +313,13 @@
       return;
     }
     if (e.target.id === "rs-q-next") { goStep(2); return; }
+    if (e.target.id === "rs-code-remove") { code = ""; codeErr = ""; write("rs_code_v2", ""); requote(); return; }
     var s = e.target.closest("[data-step]");
     if (s) { e.preventDefault(); goStep(+s.getAttribute("data-step")); }
   });
 
   document.addEventListener("input", function (e) {
+    if (e.target.id === "rs-code-input") { codeDraft = e.target.value; return; }
     var f = e.target.form;
     if (!f || f.id !== "rs-q-form") return;
     var n = e.target.name;
@@ -321,6 +348,14 @@
   }
 
   document.addEventListener("submit", function (e) {
+    if (e.target.id === "rs-code-form") {
+      e.preventDefault();
+      var c = codeDraft.trim().toUpperCase().replace(/\s+/g, "");
+      if (!c) return;
+      code = c; codeDraft = ""; codeErr = ""; write("rs_code_v2", code);
+      lastSig = JSON.stringify(payload()); requote();
+      return;
+    }
     if (e.target.id !== "rs-q-form") return;
     e.preventDefault();
     send();
@@ -371,6 +406,7 @@
       sending = false;
       if (data && data.ok && data.booked) {
         write("rs_order_key_v2", null);
+        write("rs_code_v2", ""); code = "";
         lastIns = answer && answer.insurance;
         showSuccess(data);
         RS.clearQuote();
@@ -382,6 +418,7 @@
       } else {
         formErrors = {};
         ((data && data.errors) || [{ field: "form", message: "Something went wrong. Please try again." }]).forEach(function (er) {
+          if (er.field === "code") { codeErr = er.message; code = ""; write("rs_code_v2", ""); lastSig = JSON.stringify(payload()); requote(); return; }
           var k = ["name", "email", "phone", "terms"].indexOf(er.field) >= 0 ? er.field : "form";
           formErrors[k] = (formErrors[k] ? formErrors[k] + " " : "") + er.message;
         });

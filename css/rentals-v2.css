@@ -483,3 +483,7 @@ a.rs-btn, a.rs-quote-btn { display: inline-flex; align-items: center; text-decor
 ::-webkit-scrollbar-track { background: var(--rs-bg-dark); }
 ::-webkit-scrollbar-thumb { background: rgba(0, 148, 198, 0.3); border-radius: 4px; }
 ::-webkit-scrollbar-thumb:hover { background: rgba(0, 148, 198, 0.6); }
+
+/* Discount code box on the quote page */
+.rs-q__code input { flex: 1; min-width: 0; font: inherit; font-size: 14px; color: var(--rs-text); background: var(--rs-bg); border: 1px solid var(--rs-line-2); border-radius: var(--rs-radius); padding: 10px 12px; text-transform: uppercase; }
+.rs-q__code input::placeholder { text-transform: none; }
