@@ -135,6 +135,11 @@
     return '<span class="rs-avail rs-avail--' + cls + '"><span class="rs-dot"></span>' + txt + "</span>";
   }
 
+  // The + / check icon; phones also show a word beside it (CSS hides it on wider screens).
+  function addInner(added) {
+    return (added ? ICON_CHECK : ICON_PLUS) + '<span class="rs-add__t">' + (added ? "Added" : "Add") + "</span>";
+  }
+
   // Product grid card, option D from the mockups ("Small icon button"):
   // name with a 26px add button beside it, then price with an availability dot.
   var shownCards = {}; // fade a card in only the first time it appears
@@ -157,7 +162,7 @@
       '<div class="rs-card__row">' +
       '<h2 class="rs-card__name"><a href="' + url + '">' + esc(card.name) + "</a></h2>" +
       '<button type="button" class="rs-add" data-add="' + esc(card.slug) + '" aria-label="' + esc(label) + '" aria-pressed="' + (added ? "true" : "false") + '"' + (card.priceOnRequest ? " disabled" : "") + (out ? ' data-booked="1" aria-disabled="true"' : "") + ">" +
-      (added ? ICON_CHECK : ICON_PLUS) +
+      addInner(added) +
       "</button></div>" +
       '<div class="rs-card__row rs-card__row--base">' + price + avail(card) + "</div>" +
       "</div></article>"
@@ -172,7 +177,7 @@
       var added = inQuote(slug);
       if ((b.getAttribute("aria-pressed") === "true") === added) return;
       b.setAttribute("aria-pressed", added ? "true" : "false");
-      b.innerHTML = added ? ICON_CHECK : ICON_PLUS;
+      b.innerHTML = addInner(added);
       var name = b.getAttribute("aria-label").replace(/^(Add|Remove) /, "").replace(/ (to|from) quote$/, "");
       b.setAttribute("aria-label", (added ? "Remove " : "Add ") + name + (added ? " from quote" : " to quote"));
     });
