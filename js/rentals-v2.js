@@ -204,10 +204,10 @@
   $status.addEventListener("click", function (e) { if (e.target.id === "rs-more") loadMore(); });
   // Dates or data source changed: availability changes, so re-render the grid.
   // Only the quote changed: flip the add buttons in place (no fade-in replay, no layout shift).
-  var viewKey = JSON.stringify([RS.dates(), RS.source()]);
+  var viewKey = JSON.stringify([RS.dates()]);
   RS.on(function () {
     if (!all.length) return;
-    var k = JSON.stringify([RS.dates(), RS.source()]);
+    var k = JSON.stringify([RS.dates()]);
     if (k !== viewKey) { viewKey = k; renderGrid(); }
     else RS.syncAddButtons($grid);
   });
@@ -231,23 +231,14 @@
         if (state.sub && !(curDept && (curDept.subcategories || []).some(function (x) { return x.slug === state.sub; }))) state.sub = "";
         lastRange = data.range;
         RS.setBilledDays(data.range && data.range.billedDays);
-        RS.devbar(devStatus(data));
         renderDateBtn();
         reset();
       })
       .catch(function (err) {
-        RS.devbar({ ok: false, text: err.message });
         $grid.innerHTML = "";
         $status.innerHTML = '<div class="rs-error">Couldn\'t load the gear list (' + RS.esc(err.message) +
           '). Try again, or email <a href="mailto:rentals@rainscope.ca">rentals@rainscope.ca</a>.</div>';
       });
-  }
-
-  function devStatus(data) {
-    if (data.source === "app") return { ok: true, text: "connected · " + data.total + " items from the app" };
-    if (!data.range) return { ok: null, text: "pick dates to call it for billed days" };
-    if (data.appStatus === "ok") return { ok: true, text: "connected · billed days from the app" };
-    return { ok: false, text: "not reachable (" + data.appStatus + ")" };
   }
 
   renderDateBtn();

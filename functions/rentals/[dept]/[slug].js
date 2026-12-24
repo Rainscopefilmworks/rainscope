@@ -6,11 +6,10 @@ export async function onRequestGet({ request, env, params, waitUntil }) {
   if (!enabled(env)) return env.ASSETS.fetch(request);
 
   const url = new URL(request.url);
-  const source = "app"; // Square is no longer a data source
   const tpl = await env.ASSETS.fetch(new URL("/rentals/item/", url).toString());
   let item = null;
   try {
-    item = await getGear({ env, ctx: { waitUntil }, source, range: null, slug: params.slug });
+    item = await getGear({ env, range: null, slug: params.slug });
   } catch (e) {
     item = null;
   }

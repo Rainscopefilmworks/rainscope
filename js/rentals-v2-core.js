@@ -1,12 +1,11 @@
-/* Shared bits for the redesigned rentals pages (staging).
-   Data comes from this site's own /api/rentals/* functions, which read Square or the
-   Rainscope app on RS-server (?source=app). Quote and dates live in localStorage. */
+/* Shared bits for the rentals pages.
+   Data comes from this site's own /api/rentals/* functions, which read the Rainscope app.
+   Quote and dates live in localStorage. */
 (function () {
   "use strict";
 
   var QUOTE_KEY = "rs_quote_v2";
   var DATES_KEY = "rs_dates_v2";
-  var SOURCE_KEY = "rs_source_v3";
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -30,11 +29,6 @@
   }
   function write(key, v) {
     try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) { /* private mode */ }
-  }
-
-  // Data source: defaults to the app; ?source=app|square in the URL wins and is remembered.
-  function source() {
-    return "app"; // the rentals pages only use the app now
   }
 
   function dates() {
@@ -81,8 +75,7 @@
 
   function query(extra) {
     var p = new URLSearchParams();
-    p.set("source", source());
-    var d = dates();
+        var d = dates();
     if (d) { p.set("from", d.from); p.set("to", d.to); }
     Object.keys(extra || {}).forEach(function (k) { p.set(k, extra[k]); });
     return "?" + p.toString();
@@ -347,31 +340,11 @@
     stuck();
   })();
 
-  // ---------- Staging data-source panel ----------
-  // A small "Staging" button (bottom of the sidebar, or the footer) that opens
-  // the data-source details, so nothing sits between the header and the page.
-  function devbar(status) {
-    var el = document.getElementById("rs-devbar");
-    if (!el) return;
-    if (!/staging|localhost|pages\.dev/.test(location.hostname)) { el.innerHTML = ""; return; } // staging-only panel
-    var src = source();
-    var other = src === "app" ? "square" : "app";
-    var dot = status.ok === true ? "rs-dot rs-dot--ok" : status.ok === false ? "rs-dot rs-dot--bad" : "rs-dot";
-    var open = el.querySelector("details[open]") ? " open" : "";
-    el.innerHTML =
-      "<details" + open + '><summary><span class="' + dot + '"></span>Staging data</summary>' +
-      '<div class="rs-devbar__in">' +
-      "<span>Gear from: " + (src === "app" ? "the Rainscope app on RS-server" : "Square (all current items)") + "</span>" +
-      "<span>App API: " + esc(status.text || "not called yet") + "</span>" +
-      '<a href="?source=' + other + '">Switch to ' + (other === "app" ? "app data" : "Square data") + "</a>" +
-      '<a href="/api-check/">API check</a></div></details>';
-  }
-
   window.RS = {
-    esc: esc, money: money, source: source, dates: dates, setDates: setDates,
+    esc: esc, money: money, dates: dates, setDates: setDates,
     inQuote: inQuote, toggle: toggle, syncAddButtons: syncAddButtons, calendar: calendar, lines: lines, on: on, itemUrl: itemUrl,
     setQty: setQty, clearQuote: clearQuote,
     query: query, getJSON: getJSON, cardHTML: cardHTML, fmtDate: fmtDate, shortDate: shortDate,
-    setBilledDays: setBilledDays, renderBar: renderBar, devbar: devbar, photo: photo,
+    setBilledDays: setBilledDays, renderBar: renderBar, photo: photo,
   };
 })();
