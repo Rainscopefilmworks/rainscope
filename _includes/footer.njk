@@ -15,9 +15,9 @@
       <h4>Navigation</h4>
       <ul>
         <li><a href="{{ base }}">Landing Hub</a></li>
-        {% for item in siteSettings.nav %}
+        {% for item in siteSettings.nav %}{% if item.slug != 'shop' %}
         <li><a href="{{ base }}{{ item.href }}"{% if nav == item.slug %} style="color: var(--color-accent)"{% endif %}>{% if item.slug == 'rentals' %}Gear Rentals{% elif item.slug == 'live' %}Live AV{% elif item.slug == 'shop' %}Shop{% else %}{{ item.label }}{% endif %}</a></li>
-        {% endfor %}
+        {% endif %}{% endfor %}
         <li><a href="{{ base }}blog/"{% if nav == 'blog' %} style="color: var(--color-accent)"{% endif %}>Gear Blog</a></li>
         <li><a href="{{ base }}about/"{% if nav == 'about' %} style="color: var(--color-accent)"{% endif %}>About Us</a></li>
       </ul>

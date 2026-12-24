@@ -19,7 +19,7 @@ export async function onRequestPost({ request, env, params }) {
   let body;
   try { body = JSON.parse(text); } catch { return Response.json({ ok: false, errors: [{ field: "form", message: "Bad request." }] }, { status: 400 }); }
   try {
-    const { status, data } = await appPost(env, path, body, request.headers.get("CF-Connecting-IP"));
+    const { status, data } = await appPost(env, path, body, request.headers.get("CF-Connecting-IP"), params.action === "order" ? request.headers.get("Cookie") : null);
     return Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     const s = e.status;
