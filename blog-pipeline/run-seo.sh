@@ -15,3 +15,5 @@ if [ "$(git rev-parse --abbrev-ref HEAD)" = main ] && [ -z "$(git status --porce
   git pull -q --ff-only origin main || true
 fi
 "$HERE/.venv/bin/python" "$HERE/seo_audit.py" audit
+# Google rank check against competitors (skipped unless SERPAPI_KEY is set in .env)
+"$HERE/.venv/bin/python" "$HERE/rankings.py" || echo "rank check failed"
