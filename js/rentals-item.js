@@ -41,6 +41,8 @@
     return span <= 1 ? "day" : "";
   }
 
+  document.body.classList.add("rs-itempage");
+
   function render() {
     if (!item) {
       $root.innerHTML = '<div class="rs-error">We couldn\'t find that item. <a href="/rentals/">Back to all rentals</a></div>';
