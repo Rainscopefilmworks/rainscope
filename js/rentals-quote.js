@@ -70,7 +70,7 @@
         var bad = errs.filter(function (e) { return e.field === "code"; })[0];
         if (bad && code) {
           // The app doesn't accept the code: say why, drop it, and price the booking without it.
-          codeErr = /account credit/i.test(bad.message) ? "That code is account credit, not a discount code. To use it, leave it out here and email rentals@rainscope.ca." : bad.message; code = ""; write("rs_code_v2", ""); lastSig = JSON.stringify(payload()); requote(); return;
+          codeErr = /account credit/i.test(bad.message) ? "That code is account credit, not a discount code. Sign in to your account and add it there, then it comes off your next invoice. Trouble? Email rentals@rainscope.ca." : bad.message; code = ""; write("rs_code_v2", ""); lastSig = JSON.stringify(payload()); requote(); return;
         }
         dateErrors = errs.filter(function (e) { return e.field === "pickup" || e.field === "return"; });
         var other = errs.filter(function (e) { return e.field !== "pickup" && e.field !== "return"; });
