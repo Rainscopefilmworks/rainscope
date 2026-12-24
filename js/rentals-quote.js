@@ -70,7 +70,7 @@
         var bad = errs.filter(function (e) { return e.field === "code"; })[0];
         if (bad && code) {
           // The app doesn't accept the code: say why, drop it, and price the booking without it.
-          codeErr = bad.message; code = ""; write("rs_code_v2", ""); lastSig = JSON.stringify(payload()); requote(); return;
+          codeErr = /account credit/i.test(bad.message) ? "That code is account credit, not a discount code. To use it, leave it out here and email rentals@rainscope.ca." : bad.message; code = ""; write("rs_code_v2", ""); lastSig = JSON.stringify(payload()); requote(); return;
         }
         dateErrors = errs.filter(function (e) { return e.field === "pickup" || e.field === "return"; });
         var other = errs.filter(function (e) { return e.field !== "pickup" && e.field !== "return"; });
@@ -283,7 +283,7 @@
       }).slice(0, 5);
       if (!pool.length) { recHTML = ""; $recs.innerHTML = ""; return; }
       pool.forEach(function (c) { recPool[c.slug] = c; });
-      recHTML = '<section class="rs-q__recs" aria-labelledby="recs"><div class="rs-q__recshead"><h2 id="recs">You might also need</h2>' + (RS.dates() ? "<span>Free for your dates</span>" : "") + "</div>" +
+      recHTML = '<section class="rs-q__recs" aria-labelledby="recs"><div class="rs-q__recshead"><h2 id="recs">You might also need</h2>' + (RS.dates() ? "<span>Available for your dates</span>" : "") + "</div>" +
         '<div class="rs-q__recrow">' + pool.map(function (c) { return RS.cardHTML(c); }).join("") + "</div></section>";
       $recs.innerHTML = recHTML;
     }).catch(function () { $recs.innerHTML = ""; });
@@ -335,7 +335,10 @@
     delete formErrors[n];
     var holder = n === "terms" ? el.closest("label") : el.parentNode;
     var msg = n === "terms" ? holder && holder.nextElementSibling : holder && holder.querySelector(".rs-q__ferr");
-    if (msg && msg.classList && msg.classList.contains("rs-q__ferr")) msg.remove();
+    if (msg && msg.classList && msg.classList.contains("rs-q__ferr")) {
+      // The terms message sits above the Request booking button: hide it but keep its space, so the button stays put under the cursor.
+      if (n === "terms") msg.style.visibility = "hidden"; else msg.remove();
+    }
     el.removeAttribute("aria-invalid");
   }
 
@@ -483,6 +486,12 @@
     else render();
   });
   lastSig = JSON.stringify(payload());
+  // A signed-in client's email is filled in for them (the account answer has no name or phone).
+  fetch("/api/account/me", { headers: { Accept: "application/json" }, credentials: "same-origin" })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (j) {
+      if (j && j.signedIn && j.email && !form.email) { form.email = j.email; write("rs_form_v2", form); if (step === 2) render(); }
+    }).catch(function () { /* not signed in */ });
   RS.renderBar();
   render();
   requote();

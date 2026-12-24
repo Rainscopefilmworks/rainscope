@@ -59,8 +59,8 @@
       avail = out
         ? '<span style="color:#ffb3bd">Booked for these dates</span>'
         : item.freeForDates === 1
-          ? '<span style="color:#f5c46a">Last unit free for these dates</span>'
-          : '<span style="color:#7ee2ae">' + item.freeForDates + " free for these dates</span>";
+          ? '<span style="color:#f5c46a">Last one available for these dates</span>'
+          : '<span style="color:#7ee2ae">' + item.freeForDates + " available for these dates</span>";
     }
     var kind = kindOf(d);
     var sumLine = item.priceOnRequest
