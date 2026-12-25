@@ -10,7 +10,7 @@
 //   DISCORD_BOT_TOKEN    optional (secret)  Discord bot token; with DISCORD_CHANNEL_ID, posts a copy of each enquiry
 //   DISCORD_CHANNEL_ID   optional           channel the bot posts in (the bot needs View Channel + Send Messages there)
 //   APPS_SCRIPT_URL      optional           Apps Script that logs rows to the "2026 Leads from site" sheet (default: the existing one)
-//   A Discord or sheet failure never fails the request.
+//   The enquiry counts as received if email, the sheet or Discord confirms; the visitor sees an error only if all fail.
 
 const FORMS = {
   filmworks_project_planner: {
@@ -45,7 +45,7 @@ const json = (body, status = 200) =>
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-export async function onRequestPost({ request, env, waitUntil }) {
+export async function onRequestPost({ request, env }) {
   const origin = request.headers.get("Origin") || "";
   if (origin && !ALLOWED_ORIGINS.test(origin)) return json({ ok: false, error: "Not allowed" }, 403);
 
@@ -71,16 +71,6 @@ export async function onRequestPost({ request, env, waitUntil }) {
   }
   if (!EMAIL_RE.test(values.email)) return json({ ok: false, error: "Invalid email" }, 400);
 
-  if (!env.RESEND_API_KEY) {
-    console.error("contact: RESEND_API_KEY is not set");
-    return json({ ok: false, error: "Not configured" }, 500);
-  }
-
-  // Keep logging to the "2026 Leads from site" sheet through the existing Apps Script.
-  // Runs in the background with a timeout so a slow or dead script (it may still call n8n)
-  // can never delay or fail the request.
-  if (waitUntil) waitUntil(logToSheet(env, data.form_name, values, typeof data.source === "string" ? data.source : ""));
-
   const source = typeof data.source === "string" ? data.source.slice(0, 200) : "";
   const subject = `${form.label}: ${values.name}`;
   const rows = form.fields.map(([key, label]) => [label, values[key]]);
@@ -90,29 +80,48 @@ export async function onRequestPost({ request, env, waitUntil }) {
     rows.map(([l, v]) => `<tr><td style="vertical-align:top;color:#666"><b>${esc(l)}</b></td><td style="white-space:pre-wrap">${esc(v)}</td></tr>`).join("") +
     `</table>` + (source ? `<p style="color:#888">Sent from ${esc(source)}</p>` : "");
 
-  const to = (env.CONTACT_TO || "info@rainscope.ca").split(",").map((s) => s.trim()).filter(Boolean);
-  const mail = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from: env.CONTACT_FROM || "Rainscope Website <website@rainscope.ca>",
-      to,
-      reply_to: values.email,
-      subject,
-      text,
-      html,
-    }),
-  }).catch((e) => ({ ok: false, status: 0, text: async () => String(e) }));
+  // Three routes, tried together: email, the leads sheet (Apps Script) and Discord.
+  // The enquiry counts as received if ANY of them confirms. Only when all fail does the visitor see an error.
+  const [emailOk, sheetOk] = await Promise.all([
+    sendEmail(env, { subject, text, html, replyTo: values.email }),
+    logToSheet(env, data.form_name, values, source),
+  ]);
+  const discordOk = await notifyDiscord(env, form.label, rows, emailOk ? "" : "⚠️ Email did not send for this enquiry");
 
-  if (!mail.ok) {
-    console.error("contact: Resend failed", mail.status, await mail.text());
-    // Last resort: if Discord is set up, try to keep the enquiry there before giving up.
-    const saved = await notifyDiscord(env, form.label, rows, "⚠️ Email failed, enquiry saved here only");
-    return saved ? json({ ok: true }) : json({ ok: false, error: "Delivery failed" }, 502);
+  if (!emailOk && !sheetOk && !discordOk) {
+    console.error("contact: every route failed");
+    return json({ ok: false, error: "Delivery failed" }, 502);
   }
-
-  await notifyDiscord(env, form.label, rows);
+  if (!emailOk) console.error("contact: email failed, saved via", sheetOk ? "sheet" : "", discordOk ? "discord" : "");
   return json({ ok: true });
+}
+
+async function sendEmail(env, { subject, text, html, replyTo }) {
+  if (!env.RESEND_API_KEY) {
+    console.error("contact: RESEND_API_KEY is not set");
+    return false;
+  }
+  const to = (env.CONTACT_TO || "info@rainscope.ca").split(",").map((s) => s.trim()).filter(Boolean);
+  try {
+    const r = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from: env.CONTACT_FROM || "Rainscope Website <website@rainscope.ca>",
+        to,
+        reply_to: replyTo,
+        subject,
+        text,
+        html,
+      }),
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!r.ok) console.error("contact: Resend failed", r.status, await r.text());
+    return r.ok;
+  } catch (e) {
+    console.error("contact: Resend failed", String(e));
+    return false;
+  }
 }
 
 const APPS_SCRIPT_URL =
@@ -139,16 +148,28 @@ async function logToSheet(env, formName, v, source) {
       fd.set("project_type", v.project_type);
       fd.append("services[]", v.project_type);
     }
-    // The script saves the row before it redirects, so don't follow the redirect.
+    // Apps Script answers a POST with a redirect to the script's output. Follow it and check
+    // that it really is a 200 and not Google's HTML error page.
     const r = await fetch(env.APPS_SCRIPT_URL || APPS_SCRIPT_URL, {
       method: "POST",
       body: fd,
-      redirect: "manual",
+      redirect: "follow",
       signal: AbortSignal.timeout(8000),
     });
-    if (r.status >= 400) console.error("contact: sheet log failed", r.status);
+    const body = (await r.text()).slice(0, 2000);
+    const failed =
+      !r.ok ||
+      /<title>[^<]*(error|not found)/i.test(body) ||
+      /TypeError|ReferenceError|Exception|Script function not found|\"?(success|ok)\"?\s*:\s*false/i.test(body);
+    if (failed) {
+      console.error("contact: sheet log failed", r.status, body.slice(0, 200));
+      return false;
+    }
+    console.log("contact: sheet log ok", r.status, body.slice(0, 100).replace(/\s+/g, " "));
+    return true;
   } catch (e) {
     console.error("contact: sheet log failed", String(e));
+    return false;
   }
 }
 
