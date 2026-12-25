@@ -128,6 +128,15 @@
    ],
    "tier": "local",
    "match": "cinematix"
+  },
+  {
+   "name": "McMedia AV Services",
+   "lines": [
+    "rentals",
+    "live"
+   ],
+   "tier": "local",
+   "domain": "mcmedia-av.ca"
   }
  ],
  "keywords": {
@@ -147,7 +156,11 @@
    "live event production vancouver",
    "av rental vancouver",
    "event audio visual vancouver",
-   "livestream production vancouver"
+   "livestream production vancouver",
+   "live production vancouver",
+   "event production vancouver",
+   "event production company vancouver",
+   "corporate event production vancouver"
   ]
  }
 }
