@@ -205,7 +205,8 @@ theme: live
           </address>
         </div>
         <div class="rd-col rd-col-wide">
-          <form id="live-consultation-form" novalidate data-endpoint="https://script.google.com/macros/s/AKfycbzMvRqqR_oA5YBljGVrkbpl3EFjQljEu-_uHaHwIJdQPdFw_jWvrxznR7ik-Lu_dURkdw/exec">
+          <form id="live-consultation-form" novalidate>
+            <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
             <div class="rd-form-fields">
               <div class="form-group">
                 <label for="live-name" class="form-label">Contact name</label>
@@ -265,8 +266,7 @@ theme: live
   </div>
 
   <script src="{{ base }}js/cinematic-hero.js?v={{ buildVersion }}"></script>
-  <script src="{{ base }}js/form-config.js?v={{ buildVersion }}"></script>
-  <script src="{{ base }}js/google-forms.js?v={{ buildVersion }}"></script>
+    <script src="{{ base }}js/google-forms.js?v={{ buildVersion }}"></script>
   <script src="{{ base }}js/main.js?v={{ buildVersion }}"></script>
   <script src="{{ base }}js/live-projects.js?v={{ buildVersion }}"></script>
 </body>

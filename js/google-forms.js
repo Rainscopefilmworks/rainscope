@@ -1,25 +1,4 @@
 (function () {
-  function pad2(value) {
-    return String(value).padStart(2, "0");
-  }
-
-  function formatTimestamp(date) {
-    const year = date.getFullYear();
-    const month = pad2(date.getMonth() + 1);
-    const day = pad2(date.getDate());
-    const hours = pad2(date.getHours());
-    const minutes = pad2(date.getMinutes());
-    return `${year}-${month}-${day} ${hours}:${minutes}`;
-  }
-
-  function getEndpoint(form) {
-    const fromForm = form.dataset.endpoint && form.dataset.endpoint.trim();
-    if (fromForm && fromForm !== "YOUR_APPS_SCRIPT_URL") {
-      return fromForm;
-    }
-    return window.FormConfig && window.FormConfig.GOOGLE_FORMS_ENDPOINT;
-  }
-
   const PROJECT_TYPE_LABELS = {
     narrative: "Narrative Film / Cinematic Collaboration",
     commercial: "High-End Commercial Campaign",
@@ -34,67 +13,48 @@
     large: "Large Venue or Festival (500+ guests)",
   };
 
-  function buildFormData(form) {
-    const payload = new FormData(form);
-
-    payload.set("source", window.location.pathname || "unknown");
-    payload.set("submitted_at", formatTimestamp(new Date()));
+  function buildPayload(form) {
+    const get = (name) => (form.elements[name] ? String(form.elements[name].value || "").trim() : "");
+    const payload = {
+      name: get("name"),
+      email: get("email"),
+      website: get("website"), // honeypot, must stay empty
+      source: window.location.pathname || "unknown",
+    };
 
     if (form.id === "project-planner-form") {
-      const type = payload.get("type") || "";
-      const details = payload.get("details") || payload.get("project_details") || "";
-      const serviceLabel = PROJECT_TYPE_LABELS[type] || type || "Video Production";
-
-      payload.set("form_name", "filmworks_project_planner");
-      payload.set("project_details", String(details).trim());
-      payload.set("project_type", serviceLabel);
-      payload.append("services[]", serviceLabel);
-      payload.delete("details");
-      payload.delete("type");
+      const type = get("type");
+      payload.form_name = "filmworks_project_planner";
+      payload.project_type = PROJECT_TYPE_LABELS[type] || type || "Video Production";
+      payload.project_details = get("details");
+    } else if (form.id === "live-consultation-form") {
+      const scope = get("scope");
+      payload.form_name = "live_event_inquiry";
+      payload.event_date = get("event_date");
+      payload.event_size = LIVE_SCOPE_LABELS[scope] || scope;
     }
-
-    if (form.id === "live-consultation-form") {
-      const eventDate = payload.get("event_date") || "";
-      const scope = payload.get("scope") || "";
-      const scopeLabel = LIVE_SCOPE_LABELS[scope] || scope;
-      const name = payload.get("name") || "";
-      const email = payload.get("email") || "";
-
-      payload.set("form_name", "live_event_inquiry");
-      payload.set("project_deadline", String(eventDate));
-      payload.set(
-        "project_details",
-        [
-          "Live event production inquiry",
-          `Contact: ${name}`,
-          `Email: ${email}`,
-          `Event date: ${eventDate}`,
-          `Event size: ${scopeLabel}`,
-        ].join("\n")
-      );
-      payload.append("services[]", "Live Event Production / AV");
-      payload.delete("scope");
-      payload.delete("event_date");
-    }
-
     return payload;
   }
 
+  // Resolves only when the server confirms delivery; throws otherwise.
   async function submitToGoogleForm(form) {
-    const endpoint = getEndpoint(form);
-    if (!endpoint) {
-      throw new Error("Form endpoint is not configured.");
+    let res;
+    try {
+      res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(buildPayload(form)),
+      });
+    } catch (e) {
+      throw new Error("Network error");
     }
-
-    await fetch(endpoint, {
-      method: "POST",
-      mode: "no-cors",
-      body: buildFormData(form),
-    });
+    if (!res.ok) throw new Error("Send failed (" + res.status + ")");
+    const body = await res.json().catch(() => ({}));
+    if (!body.ok) throw new Error("Send failed");
   }
 
   window.GoogleForms = {
     submitToGoogleForm,
-    buildFormData,
+    buildPayload,
   };
 })();

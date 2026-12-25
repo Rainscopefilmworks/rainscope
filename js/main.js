@@ -338,12 +338,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (usesGoogleForms) {
         if (submitButton) submitButton.disabled = true;
+        const prevNote = form.querySelector('.form-send-error');
+        if (prevNote) prevNote.remove();
 
         try {
           await window.GoogleForms.submitToGoogleForm(form);
         } catch (error) {
           if (submitButton) submitButton.disabled = false;
-          alert('Something went wrong while sending your request. Please try again.');
+          let note = form.querySelector('.form-send-error');
+          if (!note) {
+            note = document.createElement('p');
+            note.className = 'form-send-error';
+            note.setAttribute('role', 'alert');
+            note.style.cssText = 'margin-top:1rem;color:#ff8a80;line-height:1.5;';
+            form.appendChild(note);
+          }
+          note.textContent = 'Sorry, your message did not go through. Please try again, or email info@rainscope.ca or call (604) 566-8855.';
           return;
         }
 
