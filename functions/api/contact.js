@@ -91,18 +91,19 @@ async function handle({ request, env }) {
 
   // Three routes, tried together: email, the leads sheet (Apps Script) and Discord.
   // The enquiry counts as received if ANY of them confirms. Only when all fail does the visitor see an error.
+  const safe = (p) => p.catch((e) => { console.error("contact: route threw", String(e)); return false; });
   const [emailOk, sheetOk] = await Promise.all([
-    sendEmail(env, { subject, text, html, replyTo: values.email }),
-    logToSheet(env, data.form_name, values, source),
+    safe(sendEmail(env, { subject, text, html, replyTo: values.email })),
+    safe(logToSheet(env, data.form_name, values, source)),
   ]);
   const discordOk = await notifyDiscord(env, form.label, rows, emailOk ? "" : "⚠️ Email did not send for this enquiry");
 
   if (!emailOk && !sheetOk && !discordOk) {
     console.error("contact: every route failed");
-    return json({ ok: false, error: "Delivery failed" }, 502);
+    return json({ ok: false, error: "Delivery failed", routes: { email: emailOk, sheet: sheetOk, discord: discordOk } }, 502);
   }
   if (!emailOk) console.error("contact: email failed, saved via", sheetOk ? "sheet" : "", discordOk ? "discord" : "");
-  return json({ ok: true });
+  return json({ ok: true, routes: { email: emailOk, sheet: sheetOk, discord: discordOk } });
 }
 
 async function sendEmail(env, { subject, text, html, replyTo }) {
@@ -157,17 +158,17 @@ async function logToSheet(env, formName, v, source) {
       fd.set("project_type", v.project_type);
       fd.append("services[]", v.project_type);
     }
-    // Apps Script answers a POST with a redirect to the script's output. Follow it and check
-    // that it really is a 200 and not Google's HTML error page.
-    const r = await fetch(env.APPS_SCRIPT_URL || APPS_SCRIPT_URL, {
-      method: "POST",
-      body: fd,
-      redirect: "follow",
-      signal: AbortSignal.timeout(8000),
-    });
+    // Apps Script saves the row, then answers the POST with a redirect to the script's output.
+    // Follow that redirect by hand (a GET) and check that it is a real 200, not an HTML error page.
+    const url = env.APPS_SCRIPT_URL || APPS_SCRIPT_URL;
+    let r = await fetch(url, { method: "POST", body: fd, redirect: "manual", signal: AbortSignal.timeout(8000) });
+    const loc = r.headers.get("Location");
+    if (r.status >= 300 && r.status < 400 && loc && /^https:\/\/script\.google(usercontent)?\.com\//.test(loc)) {
+      r = await fetch(loc, { method: "GET", redirect: "manual", signal: AbortSignal.timeout(8000) });
+    }
     const body = (await r.text()).slice(0, 2000);
     const failed =
-      !r.ok ||
+      r.status !== 200 ||
       /<title>[^<]*(error|not found)/i.test(body) ||
       /TypeError|ReferenceError|Exception|Script function not found|\"?(success|ok)\"?\s*:\s*false/i.test(body);
     if (failed) {
