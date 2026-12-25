@@ -718,3 +718,19 @@ body.rd-page header.site-header {
   -webkit-mask-image: linear-gradient(to bottom, #000 86%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 86%, transparent 100%);
 }
+
+/* Date field: show the calendar icon on the dark theme and make the whole field a button. */
+.rd-page input[type="date"] {
+  color-scheme: dark;
+  cursor: pointer;
+}
+
+.rd-page input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.8;
+}
+
+/* Keep the hero text at the bottom on every screen size, clear of the picture. */
+body.rd-page .hero-reel--cinematic {
+  justify-content: flex-end;
+}

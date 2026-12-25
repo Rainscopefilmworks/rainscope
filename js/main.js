@@ -270,6 +270,26 @@ document.addEventListener('DOMContentLoaded', () => {
     return { init };
   })();
 
+  // Date fields open the calendar on click or focus, so nobody has to type a date.
+  document.querySelectorAll('input[type="date"]').forEach((input) => {
+    if (!input.min) {
+      const now = new Date();
+      input.min = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    }
+    if (typeof input.showPicker !== 'function') return;
+    const open = () => {
+      try { input.showPicker(); } catch (error) { /* needs a user gesture; ignore */ }
+    };
+    input.addEventListener('click', open);
+    input.addEventListener('keydown', (event) => {
+      // Keep typing out of the field; Tab, Enter, Space and Escape still work.
+      if (event.key.length === 1 && event.key !== ' ') {
+        event.preventDefault();
+        open();
+      }
+    });
+  });
+
   // Initialize form validation fallbacks
   const allForms = document.querySelectorAll('form');
   const googleFormIds = new Set(['project-planner-form', 'live-consultation-form']);
