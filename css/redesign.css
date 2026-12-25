@@ -734,3 +734,53 @@ body.rd-page header.site-header {
 body.rd-page .hero-reel--cinematic {
   justify-content: flex-end;
 }
+
+/* ---------- Live service pages (/live/sound, /live/video, /live/crew) ---------- */
+.rd-crumbs {
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.rd-crumbs a {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.rd-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: clamp(1rem, 2vw, 1.5rem);
+  margin: 0;
+}
+
+.rd-photos figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.rd-photos .rd-media {
+  aspect-ratio: 3 / 2;
+}
+
+.rd-photos figcaption {
+  font-size: 0.9rem;
+  color: var(--color-text-secondary);
+}
+
+.rd-more {
+  margin: 1.5rem 0 0;
+}
+
+.rd-row h3 a {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+}
+
+.rd-row h3 a:hover {
+  border-bottom-color: currentColor;
+}
