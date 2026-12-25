@@ -167,10 +167,13 @@ theme: live
                 <img src="{{ cover }}" alt="" loading="lazy">
                 {% endif %}
               </span>
-              {% if project.images and project.images.length > 2 %}
+              {# Two more photos beside the cover, skipping the cover itself. #}
+              {% set sideImages = [] %}
+              {% for img in project.images or [] %}{% if img != cover and sideImages.length < 2 %}{% set sideImages = (sideImages.push(img), sideImages) %}{% endif %}{% endfor %}
+              {% if sideImages.length == 2 %}
               <span class="rd-production-side">
-                <span class="rd-media"><img src="{{ project.images[1] }}" alt="" loading="lazy"></span>
-                <span class="rd-media"><img src="{{ project.images[2] }}" alt="" loading="lazy"></span>
+                <span class="rd-media"><img src="{{ sideImages[0] }}" alt="" loading="lazy"></span>
+                <span class="rd-media"><img src="{{ sideImages[1] }}" alt="" loading="lazy"></span>
               </span>
               {% endif %}
             </button>
