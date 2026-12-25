@@ -13,7 +13,7 @@
 //   APPS_SCRIPT_URL      optional           Apps Script that logs rows to the "2026 Leads from site" sheet (default: the existing one)
 //   The enquiry counts as received if email, the sheet or Discord confirms; the visitor sees an error only if all fail.
 
-import { thankYouEmail, notificationEmail } from "../../lib/email.js";
+import { thankYouEmail, notificationEmail, brandNameFor } from "../../lib/email.js";
 
 const FORMS = {
   filmworks_project_planner: {
@@ -156,7 +156,7 @@ async function sendThankYou(env, request, email, service, formName) {
         from: env.CONTACT_FROM || "Rainscope Website <website@rainscope.ca>",
         to: [email],
         reply_to: "info@rainscope.ca",
-        subject: `Thank You for Reaching Out Regarding - ${service} With Rainscope Filmworks`,
+        subject: `Thank You for Reaching Out Regarding - ${service} With ${brandNameFor(formName)}`,
         html: thankYouEmail(formName),
       }),
       signal: AbortSignal.timeout(8000),
