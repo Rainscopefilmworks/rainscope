@@ -7,7 +7,9 @@
 //   RESEND_API_KEY       required (secret)  Resend key with "Sending access"
 //   CONTACT_TO           optional           where enquiries go (default info@rainscope.ca; comma-separate several)
 //   CONTACT_FROM         optional           default "Rainscope Website <website@rainscope.ca>" (rainscope.ca is verified in Resend)
-//   DISCORD_WEBHOOK_URL  optional (secret)  extra copy in Discord; a Discord failure never fails the request
+//   DISCORD_BOT_TOKEN    optional (secret)  Discord bot token; with DISCORD_CHANNEL_ID, posts a copy of each enquiry
+//   DISCORD_CHANNEL_ID   optional           channel the bot posts in (the bot needs View Channel + Send Messages there)
+//   A Discord failure never fails the request.
 
 const FORMS = {
   filmworks_project_planner: {
@@ -108,14 +110,19 @@ export async function onRequestPost({ request, env }) {
 }
 
 async function notifyDiscord(env, label, rows, prefix = "") {
-  if (!env.DISCORD_WEBHOOK_URL) return false;
+  if (!env.DISCORD_BOT_TOKEN || !env.DISCORD_CHANNEL_ID) return false;
   const body = rows.map(([l, v]) => `**${l}:** ${v}`).join("\n").slice(0, 1800);
   try {
-    const r = await fetch(env.DISCORD_WEBHOOK_URL, {
+    const r = await fetch(`https://discord.com/api/v10/channels/${env.DISCORD_CHANNEL_ID}/messages`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        Authorization: `Bot ${env.DISCORD_BOT_TOKEN}`,
+        "Content-Type": "application/json",
+        "User-Agent": "DiscordBot (https://rainscope.ca, 1.0)",
+      },
       body: JSON.stringify({ content: `${prefix ? prefix + "\n" : ""}**New ${label}**\n${body}`, allowed_mentions: { parse: [] } }),
     });
+    if (!r.ok) console.error("contact: Discord failed", r.status);
     return r.ok;
   } catch {
     return false;
