@@ -1,0 +1,197 @@
+{% set base = page.url | basePath %}
+{% set pageTitle = title %}
+{% set pageDescription = description %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  {% set schemaJson %}
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Service",
+      "name": {{ serviceName | dump | safe }},
+      "serviceType": {{ serviceName | dump | safe }},
+      "description": {{ description | dump | safe }},
+      "url": "{{ siteSettings.domain }}{{ page.url }}",
+      "provider": {
+        "@type": "ProfessionalService",
+        "name": "Rainscope Live",
+        "url": "{{ siteSettings.domain }}/live/",
+        "telephone": "{{ business.phoneE164 }}",
+        "email": "{{ business.email }}"
+      },
+      "areaServed": { "@type": "City", "name": "Vancouver" }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Rainscope", "item": "{{ siteSettings.domain }}/" },
+        { "@type": "ListItem", "position": 2, "name": "Live", "item": "{{ siteSettings.domain }}/live/" },
+        { "@type": "ListItem", "position": 3, "name": {{ crumb | dump | safe }}, "item": "{{ siteSettings.domain }}{{ page.url }}" }
+      ]
+    }
+  ]
+}
+  {% endset %}
+  {% include "seo-head.njk" %}
+  <link rel="stylesheet" href="{{ base }}css/style.css?v={{ buildVersion }}">
+  <link rel="stylesheet" href="{{ base }}css/cinematic.css?v={{ buildVersion }}">
+  <link rel="stylesheet" href="{{ base }}css/redesign.css?v={{ buildVersion }}">
+</head>
+<body class="theme-live hero-cinematic rd-page">
+
+  {% set contactHref = "#contact" %}
+  {% include "header.njk" %}
+
+  <main class="site-content">
+
+    <section class="hero-reel hero-reel--cinematic">
+      <img class="hero-reel-image" src="{{ base }}{{ heroImage }}" alt="{{ heroAlt }}" loading="eager" fetchpriority="high">
+      <div class="rd-wrap rd-hero-content">
+        <p class="rd-crumbs"><a href="{{ base }}live/">Rainscope Live</a> &rsaquo; {{ crumb }}</p>
+        <h1>{{ h1 }}</h1>
+        <p>{{ lede }}</p>
+        <div class="rd-actions">
+          <a class="btn btn-primary" href="#contact">Plan your event</a>
+          <a class="btn btn-secondary" href="#work">See it at work</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="rd-section">
+      <div class="rd-wrap rd-split">
+        <div class="rd-col">
+          <h2 class="rd-h2">{{ coverTitle }}</h2>
+          {% for para in coverIntro %}<p class="rd-lede">{{ para }}</p>{% endfor %}
+        </div>
+        <div class="rd-col rd-col-wide rd-rows">
+          {% for item in covers %}
+          <article class="rd-row">
+            <h3 class="rd-h3">{{ item.title }}</h3>
+            <p>{{ item.text }}</p>
+          </article>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section class="rd-section rd-glow" id="how-we-run">
+      <div class="rd-wrap">
+        <div class="rd-head">
+          <h2 class="rd-h2">{{ stepsTitle }}</h2>
+        </div>
+        <ol class="rd-steps">
+          {% for step in steps %}
+          <li>
+            <span class="rd-step-num" aria-hidden="true">{{ loop.index }}</span>
+            <h3 class="rd-h3">{{ step.title }}</h3>
+            <p>{{ step.text }}</p>
+          </li>
+          {% endfor %}
+        </ol>
+      </div>
+    </section>
+
+    <section class="rd-section" id="work">
+      <div class="rd-wrap">
+        <div class="rd-head">
+          <h2 class="rd-h2">{{ workTitle }}</h2>
+          <p>{{ workIntro }}</p>
+        </div>
+        <div class="rd-photos">
+          {% for photo in photos %}
+          <figure>
+            <span class="rd-media"><img src="{{ base }}{{ photo.src }}" alt="{{ photo.alt }}" loading="lazy"></span>
+            <figcaption>{{ photo.caption }}</figcaption>
+          </figure>
+          {% endfor %}
+        </div>
+        <p class="rd-more"><a class="rd-textlink" href="{{ base }}live/#work">See all recent productions</a></p>
+      </div>
+    </section>
+
+    <section class="rd-section">
+      <div class="rd-wrap rd-split">
+        <div class="rd-col">
+          <h2 class="rd-h2">The rest of the show</h2>
+          <p class="rd-lede">Most corporate events need more than one of these. One crew can run all of it.</p>
+        </div>
+        <div class="rd-col rd-col-wide rd-rows">
+          {% for link in related %}
+          <article class="rd-row">
+            <h3 class="rd-h3"><a href="{{ base }}{{ link.href }}">{{ link.title }}</a></h3>
+            <p>{{ link.text }}</p>
+          </article>
+          {% endfor %}
+          <article class="rd-row">
+            <h3 class="rd-h3"><a href="{{ base }}rentals/">Equipment rentals</a></h3>
+            <p>Need gear for your own team instead? Browse the rental inventory.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="rd-section rd-glow" id="contact">
+      <span id="request-production"></span>
+      <div class="rd-wrap rd-split">
+        <div class="rd-col">
+          <h2 class="rd-h2">Plan your event</h2>
+          <p class="rd-lede">Send the date and the size of the room. We reply within 24 hours with what the show needs and what it costs.</p>
+          <address class="rd-contact-lines">
+            <a href="tel:{{ business.phoneE164 }}">{{ business.phone }}</a>
+            <a href="mailto:{{ business.email }}">{{ business.email }}</a>
+            <span>{{ business.streetAddress }}, {{ business.addressLocality }}</span>
+          </address>
+        </div>
+        <div class="rd-col rd-col-wide">
+          <form id="live-consultation-form" novalidate>
+            <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+            <div class="rd-form-fields">
+              <div class="form-group">
+                <label for="live-name" class="form-label">Contact name</label>
+                <input type="text" id="live-name" name="name" class="form-input" required autocomplete="name" placeholder="Jordan Lee">
+                <span class="form-error">Provide your name.</span>
+              </div>
+
+              <div class="form-group">
+                <label for="live-email" class="form-label">Email address</label>
+                <input type="email" id="live-email" name="email" class="form-input" required autocomplete="email" placeholder="jordan@company.com">
+                <span class="form-error">Provide a valid email address.</span>
+              </div>
+
+              <div class="form-group">
+                <label for="live-date" class="form-label">Planned event date</label>
+                <input type="date" id="live-date" name="event_date" class="form-input" required>
+                <span class="form-error">Please select a planned event date.</span>
+              </div>
+
+              <div class="form-group">
+                <label for="live-scope" class="form-label">Event size</label>
+                <select id="live-scope" name="scope" class="form-select" required>
+                  <option value="" disabled selected>Select event size...</option>
+                  <option value="internal">Intimate / Boardroom (up to 100 guests)</option>
+                  <option value="medium">Mid-Size Corporate or Performance (100-500 guests)</option>
+                  <option value="large">Large Venue or Festival (500+ guests)</option>
+                </select>
+                <span class="form-error">Please choose an event size.</span>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Send event inquiry</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  {% include "footer.njk" %}
+
+  <script src="{{ base }}js/cinematic-hero.js?v={{ buildVersion }}"></script>
+  <script src="{{ base }}js/google-forms.js?v={{ buildVersion }}"></script>
+  <script src="{{ base }}js/main.js?v={{ buildVersion }}"></script>
+</body>
+</html>
