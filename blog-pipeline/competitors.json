@@ -111,7 +111,7 @@
     "filmworks"
    ],
    "tier": "local",
-   "match": "upmedia"
+   "domain": "upmedia.video"
   },
   {
    "name": "Orange Rocket",
@@ -119,7 +119,7 @@
     "filmworks"
    ],
    "tier": "local",
-   "match": "orange rocket"
+   "domain": "orangerocket.ca"
   },
   {
    "name": "Cinematix Media",
