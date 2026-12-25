@@ -13,6 +13,8 @@
 //   APPS_SCRIPT_URL      optional           Apps Script that logs rows to the "2026 Leads from site" sheet (default: the existing one)
 //   The enquiry counts as received if email, the sheet or Discord confirms; the visitor sees an error only if all fail.
 
+import { thankYouEmail, notificationEmail } from "../../lib/email.js";
+
 const FORMS = {
   filmworks_project_planner: {
     label: "Filmworks project enquiry",
@@ -43,8 +45,6 @@ const json = (body, status = 200) =>
     headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
   });
 
-const esc = (s) =>
-  String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 export async function onRequestPost(ctx) {
   try {
@@ -85,10 +85,7 @@ async function handle({ request, env, waitUntil }) {
   const subject = `${form.label}: ${values.name}`;
   const rows = form.fields.map(([key, label]) => [label, values[key]]);
   const text = rows.map(([l, v]) => `${l}: ${v}`).join("\n") + (source ? `\n\nSent from ${source}` : "");
-  const html =
-    `<h2 style="margin:0 0 12px">${esc(form.label)}</h2><table cellpadding="6" style="border-collapse:collapse">` +
-    rows.map(([l, v]) => `<tr><td style="vertical-align:top;color:#666"><b>${esc(l)}</b></td><td style="white-space:pre-wrap">${esc(v)}</td></tr>`).join("") +
-    `</table>` + (source ? `<p style="color:#888">Sent from ${esc(source)}</p>` : "");
+  const html = notificationEmail({ formName: data.form_name, label: form.label, rows, source, name: values.name, email: values.email });
 
   // Three routes, tried together: email, the leads sheet (Apps Script) and Discord.
   // The enquiry counts as received if ANY of them confirms. Only when all fail does the visitor see an error.
@@ -116,7 +113,7 @@ async function handle({ request, env, waitUntil }) {
   if (!emailOk) console.error("contact: email failed, saved via", sheetOk ? "sheet" : "", discordOk ? "discord" : "");
 
   // Automatic thank-you to the visitor, only once the enquiry itself is safely saved.
-  if (waitUntil) waitUntil(sendThankYou(env, request, values.email, serviceLabel));
+  if (waitUntil) waitUntil(sendThankYou(env, request, values.email, serviceLabel, data.form_name));
   return json({ ok: true, routes: { email: emailOk, sheet: sheetOk, discord: discordOk } });
 }
 
@@ -133,25 +130,10 @@ function serviceFor(formName, values) {
   return SERVICE_LABELS.find((l) => l === values.project_type) || "Video Production";
 }
 
-const BOOK_URL = "https://calendar.app.google/VmjSEbXg3UEqCeZW9";
-
-function thankYouHtml() {
-  return `<div style="font-family:Arial,Helvetica,sans-serif;line-height:1.6;color:#222;max-width:560px">
-<h2 style="margin:0 0 12px">Thanks for reaching out to Rainscope Filmworks!</h2>
-<p>We received your inquiry and we're excited to learn more about your project. One of our team members will reach out within the next <strong>1–2 days</strong>.</p>
-<p>If you'd prefer to connect sooner, feel free to book a call with us at a time that works best for you:</p>
-<p><a href="${BOOK_URL}" style="display:inline-block;background:#2B3E5E;color:#ffffff;padding:12px 20px;border-radius:6px;text-decoration:none">Book a Call</a></p>
-<table role="presentation" width="470" cellpadding="0" cellspacing="0" style="width:470px;max-width:100%;background:#071816;margin-top:24px">
-<tr><td style="padding:18px 20px"><a href="https://rainscope.ca"><img src="https://media.rainscope.ca/SignatureFiles/logo.png" alt="Rainscope" width="140" style="display:block;border:0"></a></td></tr>
-<tr><td style="padding:0 20px 14px;color:#d8e6e2;font-size:13px;line-height:1.6">Rainscope Filmworks<br><a href="mailto:info@rainscope.ca" style="color:#d8e6e2">info@rainscope.ca</a> · (604) 566-8855 · <a href="https://rainscope.ca" style="color:#d8e6e2">rainscope.ca</a></td></tr>
-<tr><td style="height:5px;background:linear-gradient(90deg,#0b6b4f,#3ddc97);font-size:0;line-height:0">&nbsp;</td></tr>
-</table></div>`;
-}
-
 // Abuse guard: a public form that emails whatever address is typed can be used to spam people.
 // So: fixed wording, nothing from the visitor in the body, at most one thank-you per address per day,
 // and a few per sender address per hour. Uses the edge cache, so it is per data centre and best effort.
-async function sendThankYou(env, request, email, service) {
+async function sendThankYou(env, request, email, service, formName) {
   try {
     if (!env.RESEND_API_KEY || env.THANK_YOU_DISABLED === "true") return;
     const cache = caches.default;
@@ -175,7 +157,7 @@ async function sendThankYou(env, request, email, service) {
         to: [email],
         reply_to: "info@rainscope.ca",
         subject: `Thank You for Reaching Out Regarding - ${service} With Rainscope Filmworks`,
-        html: thankYouHtml(),
+        html: thankYouEmail(formName),
       }),
       signal: AbortSignal.timeout(8000),
     });
