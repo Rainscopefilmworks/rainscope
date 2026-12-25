@@ -45,7 +45,16 @@ const json = (body, status = 200) =>
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost(ctx) {
+  try {
+    return await handle(ctx);
+  } catch (e) {
+    console.error("contact: unexpected error", String(e && e.stack || e));
+    return json({ ok: false, error: "Server error", detail: String(e && e.message || e).slice(0, 200) }, 500);
+  }
+}
+
+async function handle({ request, env }) {
   const origin = request.headers.get("Origin") || "";
   if (origin && !ALLOWED_ORIGINS.test(origin)) return json({ ok: false, error: "Not allowed" }, 403);
 
