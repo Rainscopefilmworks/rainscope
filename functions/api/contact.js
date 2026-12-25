@@ -100,7 +100,7 @@ async function handle({ request, env }) {
 
   if (!emailOk && !sheetOk && !discordOk) {
     console.error("contact: every route failed");
-    return json({ ok: false, error: "Delivery failed", routes: { email: emailOk, sheet: sheetOk, discord: discordOk } }, 502);
+    return json({ ok: false, error: "Delivery failed", routes: { email: emailOk, sheet: sheetOk, discord: discordOk }, sheetInfo: lastSheetInfo }, 500);
   }
   if (!emailOk) console.error("contact: email failed, saved via", sheetOk ? "sheet" : "", discordOk ? "discord" : "");
   return json({ ok: true, routes: { email: emailOk, sheet: sheetOk, discord: discordOk } });
@@ -137,6 +137,8 @@ async function sendEmail(env, { subject, text, html, replyTo }) {
 const APPS_SCRIPT_URL =
   "https://script.google.com/macros/s/AKfycbzMvRqqR_oA5YBljGVrkbpl3EFjQljEu-_uHaHwIJdQPdFw_jWvrxznR7ik-Lu_dURkdw/exec";
 
+let lastSheetInfo = "";
+
 async function logToSheet(env, formName, v, source) {
   try {
     const fd = new FormData();
@@ -167,6 +169,7 @@ async function logToSheet(env, formName, v, source) {
       r = await fetch(loc, { method: "GET", redirect: "manual", signal: AbortSignal.timeout(8000) });
     }
     const body = (await r.text()).slice(0, 2000);
+    lastSheetInfo = `${r.status} ${body.slice(0, 120).replace(/\s+/g, " ")}`;
     const failed =
       r.status !== 200 ||
       /<title>[^<]*(error|not found)/i.test(body) ||
