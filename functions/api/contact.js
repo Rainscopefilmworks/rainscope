@@ -9,7 +9,8 @@
 //   CONTACT_FROM         optional           default "Rainscope Website <website@rainscope.ca>" (rainscope.ca is verified in Resend)
 //   DISCORD_BOT_TOKEN    optional (secret)  Discord bot token; with DISCORD_CHANNEL_ID, posts a copy of each enquiry
 //   DISCORD_CHANNEL_ID   optional           channel the bot posts in (the bot needs View Channel + Send Messages there)
-//   A Discord failure never fails the request.
+//   APPS_SCRIPT_URL      optional           Apps Script that logs rows to the "2026 Leads from site" sheet (default: the existing one)
+//   A Discord or sheet failure never fails the request.
 
 const FORMS = {
   filmworks_project_planner: {
@@ -44,7 +45,7 @@ const json = (body, status = 200) =>
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, waitUntil }) {
   const origin = request.headers.get("Origin") || "";
   if (origin && !ALLOWED_ORIGINS.test(origin)) return json({ ok: false, error: "Not allowed" }, 403);
 
@@ -74,6 +75,11 @@ export async function onRequestPost({ request, env }) {
     console.error("contact: RESEND_API_KEY is not set");
     return json({ ok: false, error: "Not configured" }, 500);
   }
+
+  // Keep logging to the "2026 Leads from site" sheet through the existing Apps Script.
+  // Runs in the background with a timeout so a slow or dead script (it may still call n8n)
+  // can never delay or fail the request.
+  if (waitUntil) waitUntil(logToSheet(env, data.form_name, values, typeof data.source === "string" ? data.source : ""));
 
   const source = typeof data.source === "string" ? data.source.slice(0, 200) : "";
   const subject = `${form.label}: ${values.name}`;
@@ -107,6 +113,43 @@ export async function onRequestPost({ request, env }) {
 
   await notifyDiscord(env, form.label, rows);
   return json({ ok: true });
+}
+
+const APPS_SCRIPT_URL =
+  "https://script.google.com/macros/s/AKfycbzMvRqqR_oA5YBljGVrkbpl3EFjQljEu-_uHaHwIJdQPdFw_jWvrxznR7ik-Lu_dURkdw/exec";
+
+async function logToSheet(env, formName, v, source) {
+  try {
+    const fd = new FormData();
+    const when = new Date().toLocaleString("sv-SE", { timeZone: "America/Vancouver" }).slice(0, 16);
+    fd.set("form_name", formName);
+    fd.set("name", v.name);
+    fd.set("email", v.email);
+    fd.set("source", source.slice(0, 200));
+    fd.set("submitted_at", when);
+    if (formName === "live_event_inquiry") {
+      fd.set("project_deadline", v.event_date);
+      fd.set(
+        "project_details",
+        ["Live event production inquiry", `Contact: ${v.name}`, `Email: ${v.email}`, `Event date: ${v.event_date}`, `Event size: ${v.event_size}`].join("\n")
+      );
+      fd.append("services[]", "Live Event Production / AV");
+    } else {
+      fd.set("project_details", v.project_details);
+      fd.set("project_type", v.project_type);
+      fd.append("services[]", v.project_type);
+    }
+    // The script saves the row before it redirects, so don't follow the redirect.
+    const r = await fetch(env.APPS_SCRIPT_URL || APPS_SCRIPT_URL, {
+      method: "POST",
+      body: fd,
+      redirect: "manual",
+      signal: AbortSignal.timeout(8000),
+    });
+    if (r.status >= 400) console.error("contact: sheet log failed", r.status);
+  } catch (e) {
+    console.error("contact: sheet log failed", String(e));
+  }
 }
 
 async function notifyDiscord(env, label, rows, prefix = "") {
