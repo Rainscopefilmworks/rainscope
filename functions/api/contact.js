@@ -9,8 +9,11 @@
 //   CONTACT_FROM         optional           default "Rainscope Website <website@rainscope.ca>" (rainscope.ca is verified in Resend)
 //   DISCORD_BOT_TOKEN    optional (secret)  Discord bot token; with DISCORD_CHANNEL_ID, posts a copy of each enquiry
 //   DISCORD_CHANNEL_ID   optional           channel the bot posts in (the bot needs View Channel + Send Messages there)
+//   THANK_YOU_DISABLED   optional           set to "true" to switch off the automatic thank-you to visitors
 //   APPS_SCRIPT_URL      optional           Apps Script that logs rows to the "2026 Leads from site" sheet (default: the existing one)
 //   The enquiry counts as received if email, the sheet or Discord confirms; the visitor sees an error only if all fail.
+
+import { thankYouEmail, notificationEmail } from "../../lib/email.js";
 
 const FORMS = {
   filmworks_project_planner: {
@@ -42,8 +45,6 @@ const json = (body, status = 200) =>
     headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
   });
 
-const esc = (s) =>
-  String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 export async function onRequestPost(ctx) {
   try {
@@ -54,7 +55,7 @@ export async function onRequestPost(ctx) {
   }
 }
 
-async function handle({ request, env }) {
+async function handle({ request, env, waitUntil }) {
   const origin = request.headers.get("Origin") || "";
   if (origin && !ALLOWED_ORIGINS.test(origin)) return json({ ok: false, error: "Not allowed" }, 403);
 
@@ -84,10 +85,7 @@ async function handle({ request, env }) {
   const subject = `${form.label}: ${values.name}`;
   const rows = form.fields.map(([key, label]) => [label, values[key]]);
   const text = rows.map(([l, v]) => `${l}: ${v}`).join("\n") + (source ? `\n\nSent from ${source}` : "");
-  const html =
-    `<h2 style="margin:0 0 12px">${esc(form.label)}</h2><table cellpadding="6" style="border-collapse:collapse">` +
-    rows.map(([l, v]) => `<tr><td style="vertical-align:top;color:#666"><b>${esc(l)}</b></td><td style="white-space:pre-wrap">${esc(v)}</td></tr>`).join("") +
-    `</table>` + (source ? `<p style="color:#888">Sent from ${esc(source)}</p>` : "");
+  const html = notificationEmail({ formName: data.form_name, label: form.label, rows, source, name: values.name, email: values.email });
 
   // Three routes, tried together: email, the leads sheet (Apps Script) and Discord.
   // The enquiry counts as received if ANY of them confirms. Only when all fail does the visitor see an error.
@@ -96,14 +94,77 @@ async function handle({ request, env }) {
     safe(sendEmail(env, { subject, text, html, replyTo: values.email })),
     safe(logToSheet(env, data.form_name, values, source)),
   ]);
-  const discordOk = await notifyDiscord(env, form.label, rows, emailOk ? "" : "⚠️ Email did not send for this enquiry");
+  const serviceLabel = serviceFor(data.form_name, values);
+  const lead = {
+    name: values.name,
+    service: serviceLabel,
+    email: values.email,
+    source,
+    details: data.form_name === "live_event_inquiry"
+      ? ["Live event production inquiry", `Contact: ${values.name}`, `Email: ${values.email}`, `Event date: ${values.event_date}`, `Event size: ${values.event_size}`].join("\n")
+      : values.project_details,
+  };
+  const discordOk = await notifyDiscord(env, lead, emailOk ? "" : "⚠️ Email did not send for this enquiry");
 
   if (!emailOk && !sheetOk && !discordOk) {
     console.error("contact: every route failed");
     return json({ ok: false, error: "Delivery failed", routes: { email: emailOk, sheet: sheetOk, discord: discordOk } }, 500);
   }
   if (!emailOk) console.error("contact: email failed, saved via", sheetOk ? "sheet" : "", discordOk ? "discord" : "");
+
+  // Automatic thank-you to the visitor, only once the enquiry itself is safely saved.
+  if (waitUntil) waitUntil(sendThankYou(env, request, values.email, serviceLabel, data.form_name));
   return json({ ok: true, routes: { email: emailOk, sheet: sheetOk, discord: discordOk } });
+}
+
+// Fixed list so visitor text never reaches the subject line of the thank-you.
+const SERVICE_LABELS = [
+  "Narrative Film / Cinematic Collaboration",
+  "High-End Commercial Campaign",
+  "Corporate Production (Monthly Retainer)",
+  "Music Video Production",
+  "Specialized Cinematography / Other",
+];
+function serviceFor(formName, values) {
+  if (formName === "live_event_inquiry") return "Live Event Production / AV";
+  return SERVICE_LABELS.find((l) => l === values.project_type) || "Video Production";
+}
+
+// Abuse guard: a public form that emails whatever address is typed can be used to spam people.
+// So: fixed wording, nothing from the visitor in the body, at most one thank-you per address per day,
+// and a few per sender address per hour. Uses the edge cache, so it is per data centre and best effort.
+async function sendThankYou(env, request, email, service, formName) {
+  try {
+    if (!env.RESEND_API_KEY || env.THANK_YOU_DISABLED === "true") return;
+    const cache = caches.default;
+    const hash = async (t) =>
+      [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 32);
+    const emailKey = new Request(`https://thanks.invalid/e/${await hash(email.toLowerCase())}`);
+    if (await cache.match(emailKey)) return;
+    const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+    const ipKey = new Request(`https://thanks.invalid/i/${await hash(ip)}`);
+    const seen = Number((await (await cache.match(ipKey))?.text()) || 0);
+    if (seen >= 3) return;
+    const mk = (body, ttl) => new Response(body, { headers: { "Cache-Control": `max-age=${ttl}` } });
+    await cache.put(emailKey, mk("1", 86400));
+    await cache.put(ipKey, mk(String(seen + 1), 3600));
+
+    const r = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from: env.CONTACT_FROM || "Rainscope Website <website@rainscope.ca>",
+        to: [email],
+        reply_to: "info@rainscope.ca",
+        subject: `Thank You for Reaching Out Regarding - ${service} With Rainscope Filmworks`,
+        html: thankYouEmail(formName),
+      }),
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!r.ok) console.error("contact: thank-you failed", r.status, await r.text());
+  } catch (e) {
+    console.error("contact: thank-you failed", String(e));
+  }
 }
 
 async function sendEmail(env, { subject, text, html, replyTo }) {
@@ -183,9 +244,18 @@ async function logToSheet(env, formName, v, source) {
   }
 }
 
-async function notifyDiscord(env, label, rows, prefix = "") {
+async function notifyDiscord(env, lead, prefix = "") {
   if (!env.DISCORD_BOT_TOKEN || !env.DISCORD_CHANNEL_ID) return false;
-  const body = rows.map(([l, v]) => `**${l}:** ${v}`).join("\n").slice(0, 1800);
+  const np = (v) => (v && String(v).trim()) || "Not provided";
+  const when = new Date().toLocaleString("en-CA", { timeZone: "America/Vancouver", dateStyle: "medium", timeStyle: "short" });
+  const details = np(lead.details).replace(/`/g, "'").slice(0, 1200);
+  const fence = "`".repeat(3);
+  const content =
+    (prefix ? prefix + "\n" : "") +
+    `🎬 **New Website Lead**\n` +
+    `**Name:** ${np(lead.name)}\n**Service:** ${np(lead.service)}\n**Budget:** Not provided\n` +
+    `**Email:** ${np(lead.email)}\n**Phone:** Not provided\n**Website:** Not provided\n**Source:** ${np(lead.source)}\n\n` +
+    `**Project Details:**\n${fence}\n${details}\n${fence}\n_Submitted: ${when}_`;
   try {
     const r = await fetch(`https://discord.com/api/v10/channels/${env.DISCORD_CHANNEL_ID}/messages`, {
       method: "POST",
@@ -194,7 +264,7 @@ async function notifyDiscord(env, label, rows, prefix = "") {
         "Content-Type": "application/json",
         "User-Agent": "DiscordBot (https://rainscope.ca, 1.0)",
       },
-      body: JSON.stringify({ content: `${prefix ? prefix + "\n" : ""}**New ${label}**\n${body}`, allowed_mentions: { parse: [] } }),
+      body: JSON.stringify({ content: content.slice(0, 1990), allowed_mentions: { parse: [] } }),
     });
     if (!r.ok) console.error("contact: Discord failed", r.status);
     return r.ok;
