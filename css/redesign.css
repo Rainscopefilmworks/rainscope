@@ -843,3 +843,40 @@ body.rd-page .rd-production-media {
   }
   body.has-mobile-cta .site-footer { padding-bottom: 5rem; }
 }
+
+/* 404 page */
+.nf-hero { position: relative; overflow: hidden; min-height: 100vh; display: flex; align-items: center; padding: 7rem 0 4rem; }
+.nf-bg {
+  position: absolute; inset: 0;
+  background: linear-gradient(to bottom, rgba(5,5,7,0.55), #050507 92%), url('/assets/home/live-stage.jpg') center / cover;
+  opacity: 0.4;
+}
+.nf-inner { position: relative; text-align: center; max-width: 60rem; margin: 0 auto; }
+.nf-code { display: block; width: fit-content; margin-inline: auto !important;
+  margin: 0; font-family: var(--font-display); font-weight: 700; line-height: 1;
+  font-size: clamp(5rem, 22vw, 11rem); letter-spacing: -0.04em;
+  background: linear-gradient(90deg, #31e880, #0094c6 50%, #ba8fff);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.nf-inner h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); margin-top: 0.5rem; }
+.nf-lede { color: var(--color-text-secondary); margin: 0.75rem 0 2.25rem; }
+.nf-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; text-align: left; }
+.nf-card {
+  --c: #31e880; position: relative; display: flex; flex-direction: column; gap: 0.35rem;
+  padding: 1.4rem 1.25rem 1.25rem; border-radius: 12px; text-decoration: none; color: #fff;
+  background: rgba(10, 12, 14, 0.7); border: 1px solid rgba(255,255,255,0.08);
+  border-top: 3px solid var(--c); backdrop-filter: blur(6px);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+.nf-card:hover, .nf-card:focus-visible { transform: translateY(-3px); border-color: var(--c); }
+.nf-blue { --c: #0094c6; }
+.nf-lav { --c: #ba8fff; }
+.nf-label { font-family: var(--font-display); font-weight: 600; font-size: 1.25rem; color: var(--c); }
+.nf-desc { color: var(--color-text-secondary); font-size: 0.95rem; }
+.nf-go { position: absolute; right: 1.1rem; top: 1.2rem; color: var(--c); }
+.nf-home { margin-top: 2rem; }
+.nf-home a { color: var(--color-text-secondary); }
+@media (max-width: 720px) {
+  .nf-cards { grid-template-columns: 1fr; }
+  .nf-hero { padding-top: 6rem; }
+}

@@ -19,17 +19,19 @@ eleventyExcludeFromCollections: true
 <body class="theme-about rd-page">
   {% include "header.njk" %}
 
-  <main class="site-content" style="padding-top: 0;">
-    <section class="rd-hero-plain">
-      <div class="rd-wrap rd-hero-content">
-        <h1>Page not found</h1>
-        <p>That address doesn't lead anywhere. Try one of these instead.</p>
-        <p class="rd-notfound-links">
-          <a class="btn btn-primary" href="/rentals/">Rentals</a>
-          <a class="btn btn-primary" href="/filmworks/">Filmworks</a>
-          <a class="btn btn-primary" href="/live/">Live</a>
-          <a class="btn btn-primary" href="/">Home</a>
-        </p>
+  <main class="site-content nf-page" style="padding-top: 0;">
+    <section class="nf-hero">
+      <div class="nf-bg" aria-hidden="true"></div>
+      <div class="rd-wrap nf-inner">
+        <p class="nf-code" aria-hidden="true">404</p>
+        <h1>This page has left the set</h1>
+        <p class="nf-lede">The address you followed doesn't lead anywhere. Pick up where you left off:</p>
+        <div class="nf-cards">
+          <a class="nf-card nf-green" href="/rentals/"><span class="nf-label">Rentals</span><span class="nf-desc">Cameras, lenses, lighting and grip</span><span class="nf-go" aria-hidden="true">&rarr;</span></a>
+          <a class="nf-card nf-blue" href="/filmworks/"><span class="nf-label">Filmworks</span><span class="nf-desc">Video production and films</span><span class="nf-go" aria-hidden="true">&rarr;</span></a>
+          <a class="nf-card nf-lav" href="/live/"><span class="nf-label">Live</span><span class="nf-desc">Sound, video and crew for events</span><span class="nf-go" aria-hidden="true">&rarr;</span></a>
+        </div>
+        <p class="nf-home"><a href="/">Back to the homepage</a></p>
       </div>
     </section>
   </main>
