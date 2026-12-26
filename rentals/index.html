@@ -215,6 +215,7 @@ theme: rentals
   {% include "header.njk" %}
 
   <main class="site-content commerce-atmosphere">
+    {% if not closure.enabled %}
     <section class="commerce-hero" aria-labelledby="commerce-hero-title">
       <div class="commerce-hero-inner">
         <p class="section-title commerce-hero-eyebrow"><span>{{ pd.heroTagline | default(pd.sectionSubtitle) }}</span></p>
@@ -223,6 +224,7 @@ theme: rentals
         <p class="commerce-hero-crosslink">Need a full crew, not just gear? Explore <a href="{{ base }}filmworks/">video production with Filmworks</a> or <a href="{{ base }}live/">live event AV and webcasting</a>. See what's trending in our <a href="{{ base }}blog/">Gear Blog</a>.</p>
       </div>
     </section>
+    {% endif %}
 
     {% if closure.enabled %}
     <section class="container rs-closed-wrap">
@@ -234,6 +236,7 @@ theme: rentals
     </section>
     {% endif %}
 
+    {% if not closure.enabled %}
 <section class="container">
       <input id="rs-search" class="commerce-search font-tech" type="search" placeholder="Search gear, kits, lenses…" aria-label="Search catalog">
 
@@ -266,14 +269,14 @@ theme: rentals
                   {% for v in item.variations %}<option value="{{ v.id }}" data-vname="{{ v.name }}" data-cents="{{ ((v.price or 0) * 100) | round }}">{{ v.name }}{% if v.price %} &mdash; {{ v.price | cad }}{% endif %} / day</option>{% endfor %}
                 </select>{% elif first.name != 'Regular' and first.name != 'Default' %}<div class="gear-variant">{{ first.name }}</div>{% endif %}
               </div>
-              {% if not closure.enabled %}<button type="button" class="btn btn-secondary add-to-quote-btn" data-add data-variation-id="{{ first.id }}" data-vname="{{ first.name }}" data-cents="{{ ((first.price or 0) * 100) | round }}">Add to Quote</button>{% endif %}
+              <button type="button" class="btn btn-secondary add-to-quote-btn" data-add data-variation-id="{{ first.id }}" data-vname="{{ first.name }}" data-cents="{{ ((first.price or 0) * 100) | round }}">Add to Quote</button>
             </div>
           </article>
           {% endfor %}
           <em id="rs-empty" hidden>No items match your search or filter.</em>
         </div>
 
-        {% if not closure.enabled %}<dialog id="cart-modal" class="commerce-cart-panel glass-panel" closedby="any" aria-labelledby="modal-cart-title">
+        <dialog id="cart-modal" class="commerce-cart-panel glass-panel" closedby="any" aria-labelledby="modal-cart-title">
           <div class="commerce-cart-inner">
             <button type="button" class="close-modal-btn commerce-cart-close commerce-mobile-only" aria-label="Close quote cart">&times;</button>
             <h2 class="commerce-cart-title font-tech" id="modal-cart-title">
@@ -333,9 +336,10 @@ theme: rentals
               </form>
             </div>
           </div>
-        </dialog>{% endif %}
+        </dialog>
       </div>
     </section>
+{% endif %}
 
     {% set testimonialTag = "rentals" %}
     {% include "testimonials.njk" %}
@@ -399,6 +403,8 @@ theme: rentals
   <script src="{{ base }}js/commerce-cart-shell.js?v={{ buildVersion }}"></script>
 {% endif %}
   <script src="{{ base }}js/main.js?v={{ buildVersion }}"></script>
+{% if not closure.enabled %}
   <script src="{{ base }}js/rentals.js?v={{ buildVersion }}"></script>
+{% endif %}
 </body>
 </html>
