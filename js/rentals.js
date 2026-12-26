@@ -1,26 +1,38 @@
 (function () {
   "use strict";
 
-  const config = window.SquareConfig;
-  const utils = window.SquareUtils;
-
-  if (!config || !utils) {
-    console.error("rentals.js requires window.SquareConfig and window.SquareUtils.");
-    return;
-  }
-
-  const PROXY_BASE = config.PROXY_BASE;
-  const LOCATION_ID = config.LOCATION_ID || "L5CDX7TRVDN0C";
-  const CART_KEY = (config.CART_KEYS && config.CART_KEYS.rentals) || "rs_cart";
-  const EXCLUDE_SET = utils.buildExcludeSet(config.RENTALS_EXCLUDE_CATEGORIES || []);
+  // The gear list is rendered into the page at build time from _data/rentalCatalog.json.
+  // This script filters it, keeps the quote cart and sends the request to /api/contact.
+  const CART_KEY = "rs_cart";
+  const utils = {
+    escapeHTML: function (str) {
+      if (typeof str !== "string") return "";
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    },
+    safeParseJSON: function (str, fallback) {
+      try {
+        const parsed = JSON.parse(str);
+        if (!Array.isArray(parsed)) return fallback || [];
+        return parsed.filter(function (item) {
+          return item && typeof item === "object" && typeof item.variationId === "string" && typeof item.name === "string";
+        });
+      } catch (e) {
+        return fallback || [];
+      }
+    },
+    money: function (n) {
+      return n.toLocaleString("en-CA", { style: "currency", currency: "CAD" });
+    },
+    priceNum: function (pm) {
+      return pm && typeof pm.amount === "number" ? pm.amount / 100 : 0;
+    }
+  };
   const MS = 86400000;
   const GST_RATE = 0.05;
   const SERVICE_FEE_RATE = 0.03;
 
-  let objects = [];
-  let items = [];
-  let categories = [];
-  let imagesById = {};
   let activeCat = "all";
 
   function toISO(d) {
@@ -67,11 +79,6 @@
     const weeks = Math.floor(actualDays / 7);
     const rem = actualDays % 7;
     return weeks * 4 + Math.min(4, rem);
-  }
-
-  function itemCatId(it) {
-    const ids = utils.itemCatIds(it);
-    return ids[0] || null;
   }
 
   function ensureToast() {
@@ -142,13 +149,6 @@
         dialogId: "cart-modal",
         toggleId: "cart-toggle"
       });
-    }
-
-    function createIdempotencyKey() {
-      if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
-        return crypto.randomUUID();
-      }
-      return "rs-" + Date.now() + "-" + Math.random().toString(36).slice(2);
     }
 
     function setSubmitting(active) {
@@ -316,320 +316,69 @@
       showToast("Added to quote");
     }
 
-    function inCat(it) {
-      if (activeCat === "all") return true;
-      const ids = utils.itemCatIds(it);
-      if (activeCat === "__unassigned") return ids.length === 0;
-      return ids.indexOf(activeCat) >= 0;
-    }
+    const $cards = Array.prototype.slice.call($grid.querySelectorAll(".gear-card"));
+    const $empty = document.getElementById("rs-empty");
 
     function renderGrid() {
       const query = ($search ? $search.value : "").toLowerCase().trim();
-
-      const list = items.filter(function (it) {
-        if (!inCat(it)) return false;
-        if (!query) return true;
-        return (it.item_data && it.item_data.name ? it.item_data.name : "")
-          .toLowerCase()
-          .includes(query);
+      let shown = 0;
+      $cards.forEach(function (card) {
+        const catOk = activeCat === "all" || card.getAttribute("data-cat") === activeCat;
+        const textOk = !query || (card.getAttribute("data-name") || "").indexOf(query) >= 0;
+        const show = catOk && textOk;
+        card.hidden = !show;
+        if (show) shown += 1;
       });
+      if ($empty) $empty.hidden = shown > 0;
+    }
 
-      if (!list.length) {
-        $grid.innerHTML = "<em>No items match your search or filter.</em>";
-        return;
-      }
-
-      list.sort(function (a, b) {
-        const na = (a.item_data && a.item_data.name) || "";
-        const nb = (b.item_data && b.item_data.name) || "";
-        return na.localeCompare(nb);
-      });
-
-      $grid.innerHTML = list
-        .map(function (item) {
-          const itemData = item.item_data || {};
-          const vars = Array.isArray(itemData.variations) ? itemData.variations : [];
-          const first = vars[0];
-          const hasMultipleVariants = vars.length > 1;
-          const imgId = itemData.image_ids && itemData.image_ids[0];
-          const imageUrl = imgId && imagesById[imgId] && imagesById[imgId].image_data
-            ? imagesById[imgId].image_data.url || ""
-            : "";
-          const safeImage = /^https?:\/\//.test(imageUrl) ? utils.escapeHTML(imageUrl) : "";
-
-          const itemName = itemData.name || "Item";
-          const title = utils.escapeHTML(itemName);
-          const selectedVariationName =
-            (first &&
-              first.item_variation_data &&
-              first.item_variation_data.name &&
-              first.item_variation_data.name.trim()) ||
-            "Default";
-          const catName = categories.find(function (c) {
-            return c.id === itemCatId(item);
+    function bindGrid() {
+      if ($cats) {
+        Array.prototype.forEach.call($cats.querySelectorAll("[data-cat]"), function (btn) {
+          btn.addEventListener("click", function () {
+            activeCat = btn.getAttribute("data-cat") || "all";
+            Array.prototype.forEach.call($cats.querySelectorAll(".filter-btn"), function (el) {
+              el.classList.remove("active");
+            });
+            btn.classList.add("active");
+            renderGrid();
           });
-          const catLabel = utils.escapeHTML(
-            (catName && catName.category_data && catName.category_data.name) || "Unassigned"
-          );
-
-          const firstPrice = first && first.item_variation_data ? first.item_variation_data.price_money : null;
-          const priceText = firstPrice
-            ? utils.escapeHTML(utils.money(firstPrice.amount / 100) + " / day")
-            : "—";
-
-          const options = vars
-            .map(function (v) {
-              const vd = v.item_variation_data || {};
-              const p = vd.price_money || null;
-              const pjson = p ? JSON.stringify(p).replace(/"/g, "&quot;") : "";
-              const vname = utils.escapeHTML(vd.name || "Default");
-              const linePrice = p ? utils.escapeHTML(utils.money(p.amount / 100)) : "";
-              return (
-                '<option value="' +
-                utils.escapeHTML(v.id || "") +
-                '" data-price="' +
-                pjson +
-                '">' +
-                vname +
-                (linePrice ? " — " + linePrice : "") +
-                " / day</option>"
-              );
-            })
-            .join("");
-
-          const singleVariantLabel =
-            !hasMultipleVariants &&
-            selectedVariationName &&
-            selectedVariationName.toLowerCase() !== "default" &&
-            selectedVariationName.toLowerCase() !== "regular"
-              ? '<div class="gear-variant">' + utils.escapeHTML(selectedVariationName) + "</div>"
-              : "";
-
-          const variantMarkup = hasMultipleVariants
-            ? '<select class="rs-variant" data-item="' +
-              utils.escapeHTML(item.id || "") +
-              '">' +
-              options +
-              "</select>"
-            : singleVariantLabel;
-
-          return (
-            '<article class="gear-card glass-panel">' +
-            '<div class="gear-media">' +
-            (safeImage
-              ? '<img class="gear-image" loading="lazy" src="' +
-                safeImage +
-                '" alt="' +
-                title +
-                '">'
-              : '<div class="gear-image-placeholder" aria-hidden="true">' +
-                '<img src="https://media.rainscope.ca/android-chrome-512x512.png" alt="" width="56" height="56">' +
-                '<span class="font-tech">' + catLabel + "</span></div>") +
-            "</div>" +
-            '<div class="gear-body">' +
-            '<div class="gear-header">' +
-            '  <div class="gear-category">' +
-            catLabel +
-            "</div>" +
-            '  <div class="gear-price" data-price-for="' +
-            utils.escapeHTML(item.id || "") +
-            '">' +
-            priceText +
-            "</div>" +
-            "</div>" +
-            '<h3 class="gear-title">' +
-            title +
-            "</h3>" +
-            '<div class="gear-options">' +
-            variantMarkup +
-            "</div>" +
-            '<button type="button" class="btn btn-secondary add-to-quote-btn" data-add="' +
-            utils.escapeHTML(item.id || "") +
-            '" data-variation-id="' +
-            utils.escapeHTML((first && first.id) || "") +
-            '">Add to Quote</button>' +
-            "</div>" +
-            "</article>"
-          );
-        })
-        .join("");
+        });
+      }
 
       Array.prototype.forEach.call($grid.querySelectorAll(".rs-variant"), function (sel) {
         sel.addEventListener("change", function () {
-          const itemId = sel.getAttribute("data-item");
+          const priceEl = sel.closest(".gear-card").querySelector(".gear-price");
           const opt = sel.options[sel.selectedIndex];
-          const priceStr = opt ? opt.getAttribute("data-price") : null;
-          const priceObj = priceStr ? JSON.parse(priceStr.replaceAll("&quot;", '"')) : null;
-          const priceEl = $grid.querySelector('[data-price-for="' + itemId + '"]');
+          const cents = opt ? parseInt(opt.getAttribute("data-cents"), 10) : NaN;
           if (priceEl) {
-            priceEl.textContent = priceObj ? utils.money(priceObj.amount / 100) + " / day" : "";
+            priceEl.textContent = Number.isNaN(cents) ? "" : utils.money(cents / 100) + " / day";
           }
         });
       });
 
       Array.prototype.forEach.call($grid.querySelectorAll("[data-add]"), function (btn) {
         btn.addEventListener("click", function () {
-          const itemId = btn.getAttribute("data-add");
-          const item = items.find(function (i) {
-            return i.id === itemId;
-          });
-          if (!item || !item.item_data) return;
-
-          const sel = $grid.querySelector('.rs-variant[data-item="' + itemId + '"]');
-          const varId = (sel && sel.value) || btn.getAttribute("data-variation-id");
-          const variations = Array.isArray(item.item_data.variations) ? item.item_data.variations : [];
-          const v =
-            variations.find(function (x) {
-              return x.id === varId;
-            }) || variations[0];
-          if (!v || !v.id) return;
-
-          const vName = (v.item_variation_data && v.item_variation_data.name) || "Default";
-          const lineName = (item.item_data.name || "Item") + " — " + vName;
-          const price = v.item_variation_data ? v.item_variation_data.price_money || null : null;
-          addToCart(v.id, lineName, price);
-        });
-      });
-    }
-
-    function renderCategories(nameById) {
-      if (!$cats) return;
-
-      const counts = new Map();
-      let unassigned = 0;
-
-      items.forEach(function (it) {
-        const cid = utils.displayCategoryId(it, nameById, EXCLUDE_SET);
-        if (cid) {
-          counts.set(cid, (counts.get(cid) || 0) + 1);
-        } else {
-          unassigned += 1;
-        }
-      });
-
-      const chips = [{ id: "all", name: "All", count: items.length }];
-      const entries = Array.from(counts.entries())
-        .map(function (pair) {
-          return { id: pair[0], name: nameById[pair[0]] || "Category", count: pair[1] };
-        })
-        .sort(function (a, b) {
-          return a.name.localeCompare(b.name);
-        });
-      chips.push.apply(chips, entries);
-      if (unassigned > 0) chips.push({ id: "__unassigned", name: "Unassigned", count: unassigned });
-
-      $cats.innerHTML = chips
-        .map(function (c) {
-          const active = c.id === activeCat ? " active" : "";
-          return (
-            '<button type="button" class="filter-btn' +
-            active +
-            '" data-cat="' +
-            utils.escapeHTML(c.id) +
-            '">' +
-            '<span>' +
-            utils.escapeHTML(c.name) +
-            "</span>" +
-            " (" +
-            c.count +
-            ")" +
-            "</button>"
-          );
-        })
-        .join("");
-
-      Array.prototype.forEach.call($cats.querySelectorAll("[data-cat]"), function (btn) {
-        btn.addEventListener("click", function () {
-          activeCat = btn.getAttribute("data-cat") || "all";
-          Array.prototype.forEach.call($cats.querySelectorAll(".filter-btn"), function (el) {
-            el.classList.remove("active");
-          });
-          btn.classList.add("active");
-          renderGrid();
-        });
-      });
-    }
-
-    async function loadCatalog() {
-      try {
-        $grid.innerHTML = utils.catalogSkeletonHTML(8);
-        const response = await fetch(PROXY_BASE + "/api/catalog?bust=" + Date.now());
-        if (!response.ok) {
-          throw new Error("HTTP " + response.status + ": " + response.statusText);
-        }
-
-        const data = await response.json();
-        objects = Array.isArray(data && data.objects) ? data.objects : [];
-        imagesById = Object.fromEntries(
-          objects
-            .filter(function (o) {
-              return o.type === "IMAGE" && o.image_data;
-            })
-            .map(function (o) {
-              return [o.id, o];
-            })
-        );
-        categories = objects.filter(function (o) {
-          return o.type === "CATEGORY" && !o.is_deleted && o.category_data;
-        });
-
-        const itemsRaw = objects.filter(function (o) {
-          return o.type === "ITEM" && !o.is_deleted && o.item_data;
-        });
-
-        const nameById = Object.fromEntries(
-          categories.map(function (c) {
-            return [c.id, c.category_data.name];
-          })
-        );
-
-        items = itemsRaw.filter(function (it) {
-          const pt = ((it.item_data && it.item_data.product_type) || "REGULAR").toUpperCase();
-          if (pt !== "REGULAR") return false;
-
-          const catIds = utils.itemCatIds(it);
-          if (catIds.length) {
-            const names = catIds
-              .map(function (id) {
-                return nameById[id];
-              })
-              .filter(Boolean);
-            const excluded = names.some(function (nm) {
-              return EXCLUDE_SET.has(utils.normalize(nm));
-            });
-            if (excluded) return false;
+          const card = btn.closest(".gear-card");
+          if (!card) return;
+          const sel = card.querySelector(".rs-variant");
+          let varId, vName, cents;
+          if (sel) {
+            const opt = sel.options[sel.selectedIndex];
+            varId = opt.value;
+            vName = opt.getAttribute("data-vname") || "Default";
+            cents = parseInt(opt.getAttribute("data-cents"), 10);
+          } else {
+            varId = btn.getAttribute("data-variation-id");
+            vName = btn.getAttribute("data-vname") || "Default";
+            cents = parseInt(btn.getAttribute("data-cents"), 10);
           }
-
-          const locs =
-            it.present_at_location_ids ||
-            (it.item_data && it.item_data.present_at_location_ids) ||
-            [];
-          const absent =
-            it.absent_at_location_ids ||
-            (it.item_data && it.item_data.absent_at_location_ids) ||
-            [];
-
-          if (absent.indexOf(LOCATION_ID) >= 0) return false;
-          return locs.length === 0 || locs.indexOf(LOCATION_ID) >= 0;
+          if (!varId) return;
+          const itemName = card.getAttribute("data-title") || "Item";
+          const price = Number.isNaN(cents) ? null : { amount: cents, currency: "CAD" };
+          addToCart(varId, itemName + " \u2014 " + vName, price);
         });
-
-        renderCategories(nameById);
-        renderGrid();
-      } catch (error) {
-        const msg = error && error.message ? error.message : "Unknown error";
-        const isCors = msg.includes("Failed to fetch") || msg.includes("CORS");
-        const displayMsg = isCors
-          ? "CORS error while loading catalog. Ensure this page is served from an allowed origin."
-          : msg;
-        $grid.innerHTML =
-          "<div style='color:red; padding: 1.5rem;'>" +
-          "<strong>Error loading catalog:</strong> " +
-          utils.escapeHTML(displayMsg) +
-          "</div>";
-        if ($cats) {
-          $cats.innerHTML = "<em style='color:red;'>Unable to load categories</em>";
-        }
-      }
+      });
     }
 
     async function submitEstimate() {
@@ -696,129 +445,56 @@
         startStr = startStr.slice(0, 10);
         endStr = endStr.slice(0, 10);
 
-        const idempotencyKey = createIdempotencyKey();
-        setSubmitting(true);
-
-        setStatus("Creating customer...");
-        const custRes = await fetch(PROXY_BASE + "/api/customer", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ given_name: given_name, family_name: family_name, email_address: email_address, phone_number: phone_number })
-        });
-        const cust = await custRes.json();
-
-        if (!cust || !cust.customer_id) {
-          alert("Estimate failed: could not create/find customer.");
-          setStatus("");
-          return;
-        }
-
         const daysActual = getDays();
-        if (daysActual < 0) {
-          alert("Invalid date range. Dropoff date must be after pickup date.");
-          setStatus("");
-          return;
-        }
         const daysBill = billableDays(daysActual);
         if (daysBill <= 0) {
           alert("Invalid date range. Billed days must be greater than 0.");
-          setStatus("");
           return;
         }
 
-        const line_items = cart.flatMap(function (l) {
+        const gearLines = cart.map(function (l) {
           const units = Math.max(1, parseInt(l.qty || "1", 10));
-          const base = { catalog_object_id: l.variationId, quantity: String(daysBill) };
-          return Array.from({ length: units }, function () {
-            return base;
-          });
+          const price = l.priceMoney ? " @ " + utils.money(utils.priceNum(l.priceMoney)) + "/day" : "";
+          return units + " x " + l.name + price;
         });
-
-        const subtotal = cart.reduce(function (sum, l) {
-          const price = utils.priceNum(l.priceMoney);
-          const units = Math.max(1, parseInt(l.qty || "1", 10));
-          return sum + price * units * daysBill;
+        const perDay = cart.reduce(function (sum, l) {
+          return sum + utils.priceNum(l.priceMoney) * Math.max(1, parseInt(l.qty || "1", 10));
         }, 0);
+        const details =
+          "Pickup " + startStr + ", dropoff " + endStr + " (" + daysActual + " day" +
+          (daysActual !== 1 ? "s" : "") + " in between, billed " + daysBill + ")\n" +
+          "Phone: " + (phone_number || "not given") + "\n\n" +
+          "Gear:\n" + gearLines.join("\n") + "\n\n" +
+          "Per-day total shown on the site: " + utils.money(perDay) +
+          (noteExtra ? "\n\nNotes: " + noteExtra : "");
 
-        const serviceFeeAmountCents = Math.round(subtotal * SERVICE_FEE_RATE * 100);
-
-        let gstTaxId = null;
-        if (Array.isArray(objects) && objects.length) {
-          const gstTax = objects.find(function (o) {
-            return (
-              o.type === "TAX" &&
-              o.tax_data &&
-              o.tax_data.name &&
-              o.tax_data.name.toLowerCase().includes("gst")
-            );
-          });
-          if (gstTax) gstTaxId = gstTax.id;
-        }
-
-        const taxes = [];
-        if (gstTaxId) {
-          taxes.push({ catalog_object_id: gstTaxId, scope: "ORDER" });
-        } else {
-          console.warn("GST tax not found in catalog.");
-        }
-
-        const service_charges = [];
-        if (serviceFeeAmountCents > 0) {
-          service_charges.push({
-            name: "Service Fee (3%)",
-            amount_money: { amount: serviceFeeAmountCents, currency: "CAD" },
-            calculation_phase: "TOTAL_PHASE"
-          });
-        }
-
-        const note =
-          (
-            "Rental: Pickup " +
-            startStr +
-            ", Dropoff " +
-            endStr +
-            " (" +
-            daysActual +
-            " day" +
-            (daysActual !== 1 ? "s" : "") +
-            " in between, billed " +
-            daysBill +
-            "). " +
-            (noteExtra || "")
-          ).trim();
-
-        const pickupDate = parseDate(startStr);
-        const serviceDate = pickupDate ? new Date(pickupDate.getTime() + MS) : null;
-        const serviceDateStr = serviceDate ? toISO(serviceDate) : null;
-
-        setStatus("Submitting estimate...");
-        const res = await fetch(PROXY_BASE + "/api/estimate", {
+        setSubmitting(true);
+        setStatus("Sending your request...");
+        const res = await fetch("/api/contact", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            customer_id: cust.customer_id,
-            location_id: LOCATION_ID,
-            line_items: line_items,
-            taxes: taxes,
-            service_charges: service_charges,
-            note: note,
-            publish: true,
-            delivery_method: "EMAIL",
-            start_date: startStr,
-            service_date: serviceDateStr,
-            idempotency_key: idempotencyKey
+            form_name: "rental_quote_request",
+            name: (given_name + " " + family_name).trim(),
+            email: email_address,
+            phone: phone_number || "",
+            pickup_date: startStr,
+            dropoff_date: endStr,
+            gear_and_notes: details,
+            website: "",
+            source: window.location.pathname
           })
         });
-
-        const data = await res.json();
-        if (!data || !data.ok) {
-          alert("Estimate failed:\n" + ((data && data.error) || "HTTP " + res.status));
+        let data = null;
+        try { data = await res.json(); } catch (e) { /* not JSON */ }
+        if (!res.ok || !data || !data.ok) {
+          alert("We couldn't send your request. Please email rentals@rainscope.ca with your gear list and dates.");
           setStatus("");
           return;
         }
 
-        setStatus("Estimate sent!");
-        alert("Estimate emailed. Thank you!");
+        setStatus("Request sent!");
+        alert("Request sent. We'll reply by email. Thank you!");
         cart.length = 0;
         saveCart();
         renderCart();
@@ -828,7 +504,7 @@
           cartShell.closeIfMobile();
         }
       } catch (err) {
-        alert("Estimate failed:\n" + ((err && err.message) || String(err)));
+        alert("We couldn't send your request. Please email rentals@rainscope.ca with your gear list and dates.");
         setStatus("");
       } finally {
         setSubmitting(false);
@@ -836,6 +512,7 @@
     }
 
     function bindEvents() {
+      bindGrid();
       if ($search) {
         $search.addEventListener("input", renderGrid);
       }
@@ -868,34 +545,24 @@
       }
     }
 
-    (async function startApp() {
-      try {
-        $grid.innerHTML = utils.catalogSkeletonHTML(8);
-
-        function nextWeekday(d) {
-          const result = new Date(d);
-          while (result.getDay() === 0 || result.getDay() === 6) {
-            result.setDate(result.getDate() + 1);
-          }
-          return result;
+    (function startApp() {
+      function nextWeekday(d) {
+        const result = new Date(d);
+        while (result.getDay() === 0 || result.getDay() === 6) {
+          result.setDate(result.getDate() + 1);
         }
-
-        const today = nextWeekday(new Date());
-        const tomorrow = nextWeekday(new Date(today.getTime() + MS));
-        const startInput = document.getElementById("rental-start");
-        const endInput = document.getElementById("rental-end");
-        if (startInput && endInput && !startInput.value && !endInput.value) {
-          startInput.value = toISO(today);
-          endInput.value = toISO(tomorrow);
-        }
-
-        await loadCatalog();
-      } catch (e) {
-        $grid.innerHTML =
-          "<em style='color:red;'>Failed to initialize: " +
-          utils.escapeHTML((e && e.message) || "Unknown error") +
-          "</em>";
+        return result;
       }
+
+      const today = nextWeekday(new Date());
+      const tomorrow = nextWeekday(new Date(today.getTime() + MS));
+      const startInput = document.getElementById("rental-start");
+      const endInput = document.getElementById("rental-end");
+      if (startInput && endInput && !startInput.value && !endInput.value) {
+        startInput.value = toISO(today);
+        endInput.value = toISO(tomorrow);
+      }
+      renderGrid();
 
       bindEvents();
       renderCart();

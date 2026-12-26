@@ -75,7 +75,7 @@ A site where each division has its own visual identity — its own accent color,
 
 ## Out of Scope
 
-- Cart, checkout, and quote-submission interaction logic (`js/rentals.js`, `js/shop.js`, `js/commerce-cart-shell.js`, Square integration) — visual polish only where the new palette/texture touches these surfaces; no flow or logic changes.
+- Cart, checkout, and quote-submission interaction logic (`js/rentals.js`, `js/shop.js`, `js/commerce-cart-shell.js`) — visual polish only where the new palette/texture touches these surfaces; no flow or logic changes.
 - Sanity CMS schema/content structure and the fetch pipeline (`scripts/fetch-sanity.js`) — this pass is visual/front-end only.
 - Adding Shop to the landing gateway — explicitly decided against; Shop stays reached via Rentals/nav.
 - SEO, redirects, deploy/hosting configuration — recently handled in a prior commit, not part of this pass.

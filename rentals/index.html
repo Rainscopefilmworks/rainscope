@@ -200,6 +200,8 @@ theme: rentals
       cursor: pointer;
     }
 
+    .gear-card[hidden], #rs-empty[hidden] { display: none; }
+    #rs-empty { grid-column: 1 / -1; padding: 1.5rem 0; }
     .rs-closure { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .5rem .9rem; padding: .7rem 1rem; background: linear-gradient(90deg, #0094c6, #00698f); color: #fff; font-size: .95rem; text-align: center; }
     .rs-closure__dot { width: .6rem; height: .6rem; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgba(255,255,255,.25); flex: none; }
     .rs-closed { max-width: 640px; margin: 4rem auto 6rem; padding: 3rem 1.5rem; text-align: center; }
@@ -224,6 +226,16 @@ theme: rentals
     </section>
     {% endif %}
 
+    {% if closure.enabled %}
+    <section class="container rs-closed-wrap">
+      <div class="rs-closed glass-panel">
+        <h2 class="rs-closed__title font-tech">{{ closure.heading }}</h2>
+        <p class="rs-closed__text">{{ closure.body }}</p>
+        <p class="rs-closed__contact">Questions? <a href="mailto:{{ business.rentalsEmail }}">{{ business.rentalsEmail }}</a></p>
+      </div>
+    </section>
+    {% endif %}
+
     {% if not closure.enabled %}
 <section class="container">
       <input id="rs-search" class="commerce-search font-tech" type="search" placeholder="Search gear, kits, lenses…" aria-label="Search catalog">
@@ -231,10 +243,38 @@ theme: rentals
       <div class="rentals-layout commerce-layout">
         <aside class="filter-sidebar glass-panel">
           <h2 class="filter-title font-tech">Categories</h2>
-          <ul class="filter-list" id="rs-cats-list" role="tablist"></ul>
+          <ul class="filter-list" id="rs-cats-list" role="tablist">
+            <li><button type="button" class="filter-btn active" data-cat="all"><span>All</span> ({{ rentalCatalog.items | length }})</button></li>
+            {% for c in rentalCatalog.categories %}<li><button type="button" class="filter-btn" data-cat="{{ c.id }}"><span>{{ c.name }}</span> ({{ c.count }})</button></li>
+            {% endfor %}
+          </ul>
         </aside>
 
-        <div class="catalog-grid rentals-catalog-grid" id="gear-catalog" aria-live="polite" aria-busy="true"></div>
+        <div class="catalog-grid rentals-catalog-grid" id="gear-catalog">
+          {% for item in rentalCatalog.items %}
+          {% set first = item.variations[0] %}
+          <article class="gear-card glass-panel" data-cat="{{ item.categoryId or '__unassigned' }}" data-name="{{ item.name | lower }}" data-title="{{ item.name }}">
+            <div class="gear-media">
+              {% if item.image %}<img class="gear-image" loading="lazy" src="{{ item.image }}" alt="{{ item.name }}" width="360" height="240">
+              {% else %}<div class="gear-image-placeholder" aria-hidden="true"><img src="https://media.rainscope.ca/android-chrome-512x512.png" alt="" width="56" height="56"><span class="font-tech">{{ item.category or 'Gear' }}</span></div>{% endif %}
+            </div>
+            <div class="gear-body">
+              <div class="gear-header">
+                <div class="gear-category">{{ item.category or 'Gear' }}</div>
+                <div class="gear-price">{% if first.price %}{{ first.price | cad }} / day{% else %}&mdash;{% endif %}</div>
+              </div>
+              <h3 class="gear-title">{{ item.name }}</h3>
+              <div class="gear-options">
+                {% if item.variations | length > 1 %}<select class="rs-variant" aria-label="{{ item.name }} options">
+                  {% for v in item.variations %}<option value="{{ v.id }}" data-vname="{{ v.name }}" data-cents="{{ ((v.price or 0) * 100) | round }}">{{ v.name }}{% if v.price %} &mdash; {{ v.price | cad }}{% endif %} / day</option>{% endfor %}
+                </select>{% elif first.name != 'Regular' and first.name != 'Default' %}<div class="gear-variant">{{ first.name }}</div>{% endif %}
+              </div>
+              <button type="button" class="btn btn-secondary add-to-quote-btn" data-add data-variation-id="{{ first.id }}" data-vname="{{ first.name }}" data-cents="{{ ((first.price or 0) * 100) | round }}">Add to Quote</button>
+            </div>
+          </article>
+          {% endfor %}
+          <em id="rs-empty" hidden>No items match your search or filter.</em>
+        </div>
 
         <dialog id="cart-modal" class="commerce-cart-panel glass-panel" closedby="any" aria-labelledby="modal-cart-title">
           <div class="commerce-cart-inner">
@@ -290,22 +330,13 @@ theme: rentals
                   <label for="rental-note" class="form-label">Notes</label>
                   <textarea id="rental-note" class="form-textarea" rows="2" placeholder="Delivery, PO, etc."></textarea>
                 </div>
-                <button type="submit" class="btn btn-primary" style="width: 100%;">Submit for Estimate</button>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Send Quote Request</button>
+                <p class="font-tech" style="font-size: 0.8rem; color: var(--color-text-secondary);">This sends us your request. We'll reply by email with your quote.</p>
                 <p id="rs-status" class="font-tech" style="font-size: 0.8rem; color: var(--color-text-secondary); min-height: 1.2em;"></p>
               </form>
             </div>
           </div>
         </dialog>
-      </div>
-    </section>
-
-{% endif %}
-{% if closure.enabled %}
-    <section class="container rs-closed-wrap">
-      <div class="rs-closed glass-panel">
-        <h2 class="rs-closed__title font-tech">{{ closure.heading }}</h2>
-        <p class="rs-closed__text">{{ closure.body }}</p>
-        <p class="rs-closed__contact">Questions? <a href="mailto:{{ business.rentalsEmail }}">{{ business.rentalsEmail }}</a></p>
       </div>
     </section>
 {% endif %}
@@ -368,12 +399,6 @@ theme: rentals
 {% endif %}
 
   <script src="{{ base }}js/cinematic-hero.js?v={{ buildVersion }}"></script>
-{% if not closure.enabled %}
-  <script src="{{ base }}js/square-config.js?v={{ buildVersion }}"></script>
-{% endif %}
-{% if not closure.enabled %}
-  <script src="{{ base }}js/square-utils.js?v={{ buildVersion }}"></script>
-{% endif %}
 {% if not closure.enabled %}
   <script src="{{ base }}js/commerce-cart-shell.js?v={{ buildVersion }}"></script>
 {% endif %}
