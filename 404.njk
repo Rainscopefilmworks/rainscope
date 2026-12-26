@@ -1,0 +1,40 @@
+---
+permalink: /404.html
+eleventyExcludeFromCollections: true
+---
+{% set base = "/" %}
+{% set pageTitle = "Page not found | Rainscope" %}
+{% set pageDescription = "That page doesn't exist. Head back to Rainscope Rentals, Filmworks or Live." %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, follow">
+  {% include "seo-head.njk" %}
+  <link rel="stylesheet" href="/css/style.css?v={{ buildVersion }}">
+  <link rel="stylesheet" href="/css/cinematic.css?v={{ buildVersion }}">
+  <link rel="stylesheet" href="/css/redesign.css?v={{ buildVersion }}">
+</head>
+<body class="theme-about rd-page">
+  {% include "header.njk" %}
+
+  <main class="site-content" style="padding-top: 0;">
+    <section class="rd-hero-plain">
+      <div class="rd-wrap rd-hero-content">
+        <h1>Page not found</h1>
+        <p>That address doesn't lead anywhere. Try one of these instead.</p>
+        <p class="rd-notfound-links">
+          <a class="btn btn-primary" href="/rentals/">Rentals</a>
+          <a class="btn btn-primary" href="/filmworks/">Filmworks</a>
+          <a class="btn btn-primary" href="/live/">Live</a>
+          <a class="btn btn-primary" href="/">Home</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  {% include "footer.njk" %}
+  <script src="/js/main.js?v={{ buildVersion }}"></script>
+</body>
+</html>

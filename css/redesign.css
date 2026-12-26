@@ -807,3 +807,39 @@ body.rd-page .rd-production-media {
 .rd-grid-posters {
   gap: clamp(2rem, 3vw, 2.75rem) clamp(1.25rem, 2.2vw, 2rem);
 }
+
+/* Plain legal text pages (privacy). */
+.rd-legal { max-width: 46rem; }
+.rd-legal h2 { font-size: 1.25rem; margin: 2.25rem 0 0.75rem; }
+.rd-legal h3 { font-size: 1.05rem; margin: 1.5rem 0 0.5rem; }
+.rd-legal p, .rd-legal li { color: var(--color-text-secondary); line-height: 1.7; }
+.rd-legal p { margin: 0 0 1rem; }
+.rd-legal ul { margin: 0 0 1rem; padding-left: 1.25rem; }
+.rd-legal li { margin-bottom: 0.5rem; }
+.rd-legal li strong { color: var(--color-text-primary); }
+.rd-legal a { color: var(--color-accent); }
+
+.rd-notfound-links { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; margin-top: 1.5rem; }
+
+/* Pinned "Get in touch" button on phones (Live and Filmworks). */
+.rd-mobile-cta { display: none; }
+@media (max-width: 768px) {
+  .rd-mobile-cta {
+    display: block;
+    position: fixed;
+    left: 1rem;
+    right: 1rem;
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    z-index: 90;
+    text-align: center;
+    padding: 0.9rem 1.25rem;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .rd-mobile-cta.is-hidden {
+    opacity: 0;
+    transform: translateY(1rem);
+    pointer-events: none;
+  }
+  body.has-mobile-cta .site-footer { padding-bottom: 5rem; }
+}
