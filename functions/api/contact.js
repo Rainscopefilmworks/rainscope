@@ -34,6 +34,18 @@ const FORMS = {
       ["event_size", "Event size", 200, true],
     ],
   },
+  // Gear quote request from /rentals/. Staff reply by email.
+  rental_quote_request: {
+    label: "Rental quote request",
+    fields: [
+      ["name", "Name", 200, true],
+      ["email", "Email", 200, true],
+      ["phone", "Phone", 40, false],
+      ["pickup_date", "Pickup", 20, true],
+      ["dropoff_date", "Dropoff", 20, true],
+      ["gear_and_notes", "Gear and notes", 6000, true],
+    ],
+  },
 };
 
 const ALLOWED_ORIGINS = /^https:\/\/((www\.)?rainscope(filmworks)?\.(ca|com)|([a-z0-9-]+\.)?rainscope\.pages\.dev)$/;
@@ -83,7 +95,7 @@ async function handle({ request, env, waitUntil }) {
 
   const source = typeof data.source === "string" ? data.source.slice(0, 200) : "";
   const subject = `${form.label}: ${values.name}`;
-  const rows = form.fields.map(([key, label]) => [label, values[key]]);
+  const rows = form.fields.map(([key, label]) => [label, values[key]]).filter(([, v]) => v);
   const text = rows.map(([l, v]) => `${l}: ${v}`).join("\n") + (source ? `\n\nSent from ${source}` : "");
   const html = notificationEmail({ formName: data.form_name, label: form.label, rows, source, name: values.name, email: values.email });
 
@@ -99,8 +111,11 @@ async function handle({ request, env, waitUntil }) {
     name: values.name,
     service: serviceLabel,
     email: values.email,
+    phone: values.phone,
     source,
-    details: data.form_name === "live_event_inquiry"
+    details: data.form_name === "rental_quote_request"
+      ? values.gear_and_notes
+      : data.form_name === "live_event_inquiry"
       ? ["Live event production inquiry", `Contact: ${values.name}`, `Email: ${values.email}`, `Event date: ${values.event_date}`, `Event size: ${values.event_size}`].join("\n")
       : values.project_details,
   };
@@ -113,7 +128,8 @@ async function handle({ request, env, waitUntil }) {
   if (!emailOk) console.error("contact: email failed, saved via", sheetOk ? "sheet" : "", discordOk ? "discord" : "");
 
   // Automatic thank-you to the visitor, only once the enquiry itself is safely saved.
-  if (waitUntil) waitUntil(sendThankYou(env, request, values.email, serviceLabel, data.form_name));
+  // Rental quote requests get a personal reply from staff, so no automatic thank-you.
+  if (waitUntil && data.form_name !== "rental_quote_request") waitUntil(sendThankYou(env, request, values.email, serviceLabel, data.form_name));
   return json({ ok: true, routes: { email: emailOk, sheet: sheetOk, discord: discordOk } });
 }
 
@@ -127,6 +143,7 @@ const SERVICE_LABELS = [
 ];
 function serviceFor(formName, values) {
   if (formName === "live_event_inquiry") return "Live Event Production / AV";
+  if (formName === "rental_quote_request") return "Rental quote request";
   return SERVICE_LABELS.find((l) => l === values.project_type) || "Video Production";
 }
 
@@ -207,7 +224,11 @@ async function logToSheet(env, formName, v, source) {
     fd.set("email", v.email);
     fd.set("source", source.slice(0, 200));
     fd.set("submitted_at", when);
-    if (formName === "live_event_inquiry") {
+    if (formName === "rental_quote_request") {
+      fd.set("project_deadline", `${v.pickup_date} to ${v.dropoff_date}`);
+      fd.set("project_details", `Phone: ${v.phone || "not given"}\n${v.gear_and_notes}`.slice(0, 5000));
+      fd.append("services[]", "Rental quote request");
+    } else if (formName === "live_event_inquiry") {
       fd.set("project_deadline", v.event_date);
       fd.set(
         "project_details",
@@ -254,7 +275,7 @@ async function notifyDiscord(env, lead, prefix = "") {
     (prefix ? prefix + "\n" : "") +
     `🎬 **New Website Lead**\n` +
     `**Name:** ${np(lead.name)}\n**Service:** ${np(lead.service)}\n**Budget:** Not provided\n` +
-    `**Email:** ${np(lead.email)}\n**Phone:** Not provided\n**Website:** Not provided\n**Source:** ${np(lead.source)}\n\n` +
+    `**Email:** ${np(lead.email)}\n**Phone:** ${np(lead.phone)}\n**Website:** Not provided\n**Source:** ${np(lead.source)}\n\n` +
     `**Project Details:**\n${fence}\n${details}\n${fence}\n_Submitted: ${when}_`;
   try {
     const r = await fetch(`https://discord.com/api/v10/channels/${env.DISCORD_CHANNEL_ID}/messages`, {

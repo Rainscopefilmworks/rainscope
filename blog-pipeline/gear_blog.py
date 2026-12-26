@@ -4,8 +4,8 @@ Weekly "trending gear" blog generator for rainscope.ca.
 
 Pipeline:
   1. Crawl gear news sites (sources.json) with crawl4AI.
-  2. Load the live rental inventory from the Square catalog proxy
-     (the same feed the /rentals/ page uses).
+  2. Load the rental inventory from the saved gear list in _data/rentalCatalog.json
+     (the same list the /rentals/ page shows).
   3. Ask Claude (via the Claude Code CLI, `claude -p`, signed in with a
      Claude subscription, so no API key) to pick what's trending and match
      it to gear we rent.
@@ -43,17 +43,8 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 POSTS_DIR = REPO / "blog" / "posts"
 
-PROXY_BASE = os.environ.get(
-    "RS_PROXY_BASE", "https://rainscope-square-proxy.sweet-queen-15c3.workers.dev"
-)
-LOCATION_ID = os.environ.get("RS_LOCATION_ID", "L5CDX7TRVDN0C")
+CATALOG_FILE = REPO / "_data" / "rentalCatalog.json"
 SITE_ORIGIN = os.environ.get("RS_SITE_ORIGIN", "https://rainscope.ca")
-
-# Keep in sync with js/square-config.js RENTALS_EXCLUDE_CATEGORIES.
-RENTALS_EXCLUDE_CATEGORIES = [
-    "labour", "services", "service", "A tile on the streets", "hidden",
-    "StuckOnSet", "Locations (EX)", "Location (EX)", "Tape", "Crafty/Catering",
-]
 
 MAX_CHARS_PER_SOURCE = int(os.environ.get("RS_MAX_CHARS_PER_SOURCE", "7000"))
 CLAUDE_TIMEOUT_SECS = int(os.environ.get("RS_CLAUDE_TIMEOUT", "900"))
@@ -78,70 +69,29 @@ def slugify(s: str) -> str:
 # --------------------------------------------------------------------------
 
 def fetch_catalog() -> dict:
-    url = f"{PROXY_BASE}/api/catalog?bust={int(dt.datetime.now().timestamp())}"
-    req = urllib.request.Request(url, headers={"User-Agent": "rainscope-gear-blog/1.0"})
-    with urllib.request.urlopen(req, timeout=120) as res:
-        return json.load(res)
+    """The saved rental gear list that /rentals/ is built from."""
+    return json.loads(CATALOG_FILE.read_text(encoding="utf-8"))
 
 
 def rental_items(catalog: dict) -> list[dict]:
-    """Mirror the filtering in js/rentals.js so we only suggest rentable gear."""
-    objects = catalog.get("objects") or []
-    images = {o["id"]: o for o in objects if o.get("type") == "IMAGE" and o.get("image_data")}
-    cats = {
-        o["id"]: o["category_data"].get("name", "")
-        for o in objects
-        if o.get("type") == "CATEGORY" and not o.get("is_deleted") and o.get("category_data")
-    }
-    exclude = {normalize(n) for n in RENTALS_EXCLUDE_CATEGORIES}
-
+    """Rentable gear from the saved list (already filtered when it was saved)."""
     out = []
-    for it in objects:
-        if it.get("type") != "ITEM" or it.get("is_deleted") or not it.get("item_data"):
-            continue
-        d = it["item_data"]
-        if (d.get("product_type") or "REGULAR").upper() != "REGULAR":
-            continue
-        cat_ids = []
-        if d.get("category_id"):
-            cat_ids.append(d["category_id"])
-        if (d.get("reporting_category") or {}).get("id"):
-            cat_ids.append(d["reporting_category"]["id"])
-        cat_ids += [c.get("id") for c in d.get("categories") or [] if c.get("id")]
-        names = [cats[c] for c in cat_ids if c in cats]
-        if any(normalize(n) in exclude for n in names):
-            continue
-        absent = it.get("absent_at_location_ids") or d.get("absent_at_location_ids") or []
-        present = it.get("present_at_location_ids") or d.get("present_at_location_ids") or []
-        if LOCATION_ID in absent or (present and LOCATION_ID not in present):
-            continue
-
-        variations = d.get("variations") or []
-        price = None
-        if variations:
-            pm = (variations[0].get("item_variation_data") or {}).get("price_money")
-            if pm and pm.get("amount") is not None:
-                price = pm["amount"] / 100
-        img_url = ""
-        # Item photo first; fall back to a photo attached to one of its variations.
-        img_ids = list(d.get("image_ids") or [])
-        for v in variations:
-            img_ids += (v.get("item_variation_data") or {}).get("image_ids") or []
-        for img_id in img_ids:
-            url = ((images.get(img_id) or {}).get("image_data") or {}).get("url", "")
-            if url.startswith("http"):
-                img_url = url
-                break
-        name = (d.get("name") or "").strip()
+    for it in catalog.get("items") or []:
+        name = (it.get("name") or "").strip()
         if not name:
             continue
+        variations = it.get("variations") or []
+        price = variations[0].get("price") if variations else None
+        image = it.get("image") or ""
+        if image.startswith("/"):
+            image = SITE_ORIGIN + image
         out.append({
             "id": it["id"],
             "name": name,
-            "category": names[0] if names else "",
+            "category": it.get("category") or "",
             "price_per_day": price,
-            "image": img_url,
-            "description": re.sub(r"\s+", " ", d.get("description") or "")[:200],
+            "image": image,
+            "description": re.sub(r"\s+", " ", it.get("description") or "")[:200],
         })
     out.sort(key=lambda x: x["name"].lower())
     return out
@@ -660,7 +610,7 @@ def main() -> int:
     ap.add_argument("--writer", choices=["auto", "claude", "template"], default=os.environ.get("RS_WRITER", "auto"))
     ap.add_argument("--dry-run", action="store_true", help="print the post, don't write it")
     ap.add_argument("--date", help="post date YYYY-MM-DD (default today)")
-    ap.add_argument("--inventory-file", help="use a saved /api/catalog JSON instead of fetching")
+    ap.add_argument("--inventory-file", help="use a different saved gear list JSON instead of _data/rentalCatalog.json")
     ap.add_argument("--crawl-cache", help="read crawl results from this JSON if it exists, else crawl and save to it")
     ap.add_argument("--force", action="store_true", help="write even if a post already exists for this date")
     ap.add_argument("--state-dir", default=str(HERE / "state"),
