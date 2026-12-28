@@ -576,7 +576,7 @@ a.rs-btn, a.rs-quote-btn { display: inline-flex; align-items: center; text-decor
 .rs-card--group select.rs-opt option { background: #1b1f27; color: #fff; }
 @media (max-width: 640px) { .rs-card--group select.rs-opt { min-height: 44px; font-size: 16px; } }
 /* Option links on the item page of a grouped gear type. */
-.rs-opts { display: flex; flex-wrap: wrap; gap: 6px; max-height: 132px; overflow-y: auto; scrollbar-width: thin; }
+.rs-opts { display: flex; flex-wrap: wrap; gap: 6px; }
 .rs-opts__label { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--rs-muted); margin: 10px 0 6px; }
 .rs-opt { padding: 7px 12px; font-size: 13px; line-height: 1.2; border-radius: var(--rs-radius); border: 1px solid var(--rs-line-2); background: transparent; color: var(--rs-text-2) !important; text-decoration: none; }
 .rs-opt:hover { border-color: var(--rs-blue); color: var(--rs-text) !important; }
