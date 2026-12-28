@@ -57,6 +57,17 @@
       "";
   }
 
+  // Other options of the same website group, as links to their own pages (each stays its own gear type).
+  function groupPicker() {
+    var g = item.group;
+    if (!g || !g.options || g.options.length < 2) return "";
+    return '<div class="rs-opts__label">' + RS.esc(g.optionLabel || "Option") + '</div><div class="rs-opts" role="group" aria-label="Choose ' + RS.esc((g.optionLabel || "option").toLowerCase()) + '">' +
+      g.options.map(function (o) {
+        var cur = o.slug === item.slug;
+        return '<a class="rs-opt" href="/rentals/' + encodeURIComponent(item.departmentSlug) + "/" + encodeURIComponent(o.slug) + '/"' + (cur ? ' aria-current="true"' : "") + ">" + RS.esc(o.label) + (o.dayCents ? " · " + RS.money(o.dayCents) : "") + "</a>";
+      }).join("") + "</div>";
+  }
+
   function render() {
     if (!item) {
       $root.innerHTML = '<div class="rs-error">We couldn\'t find that item. <a href="/rentals/">Back to all rentals</a></div>';
@@ -128,7 +139,7 @@
       "</div></div></div>" +
       '<aside class="rs-box" aria-label="Price and dates"><div style="display:flex;flex-direction:column;gap:6px">' +
       '<div class="rs-box__eyebrow">' + RS.esc([item.maker, item.department].filter(Boolean).join(" · ")) + "</div>" +
-      "<h1>" + RS.esc(item.name) + "</h1>" +
+      "<h1>" + RS.esc(item.name) + "</h1>" + groupPicker() +
       (item.priceOnRequest
         ? '<p class="rs-muted" style="margin:8px 0 0">Price on request. Email <a href="mailto:rentals@rainscope.ca">rentals@rainscope.ca</a>.</p>'
         : '<div class="rs-rates">' + rate("day", "Day", RS.money(item.dayCents), "1 pm to 11 am", kind === "day") +
