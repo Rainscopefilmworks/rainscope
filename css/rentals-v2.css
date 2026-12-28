@@ -565,3 +565,6 @@ a.rs-btn, a.rs-quote-btn { display: inline-flex; align-items: center; text-decor
   .rs-datescard__note--bad { color: #f5c46a; }
   .rs-box .rs-box__cal:not(.is-open) { display: none; }
 }
+
+/* Group cards: one listing with a picker */
+.rs-opt { width: 100%; margin: 6px 0 2px; padding: 6px 8px; font-size: 13px; border-radius: 8px; border: 1px solid var(--rs-line, #333); background: transparent; color: var(--rs-text); }
