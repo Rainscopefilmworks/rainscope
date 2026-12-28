@@ -154,8 +154,8 @@
     var url = itemUrl(o);
     var added = inQuote(o.slug);
     var out = o.freeForDates != null && o.freeForDates <= 0;
-    var sel = '<select class="rs-opt" data-opts="' + esc(card.slug) + '" aria-label="Choose ' + esc(card.optionLabel || "option") + '">' +
-      card.options.map(function (x) { return '<option value="' + esc(x.item.slug) + '">' + esc(x.label) + " · " + money(x.item.dayCents) + "</option>"; }).join("") + "</select>";
+    var sel = '<div class="rs-opts" role="group" aria-label="Choose ' + esc(card.optionLabel || "option") + '" data-opts="' + esc(card.slug) + '">' +
+      card.options.map(function (x, i) { return '<button type="button" class="rs-opt" data-opt="' + esc(x.item.slug) + '" aria-pressed="' + (i === 0 ? "true" : "false") + '">' + esc(x.label) + "</button>"; }).join("") + "</div>";
     return (
       '<article class="rs-card rs-card--group' + (first ? " rs-in" : "") + '" data-group="' + esc(card.slug) + '">' +
       '<a class="rs-card__media" href="' + url + '" tabindex="-1" aria-hidden="true">' + photo(o) + "</a>" +
@@ -169,9 +169,10 @@
     );
   }
   // The picker changed: point the card's links, price and add button at the chosen option.
-  function groupChange(selectEl, card) {
-    var o = groupPick(card, selectEl.value);
-    var art = selectEl.closest("article");
+  function groupChange(btn, card) {
+    var o = groupPick(card, btn.getAttribute("data-opt"));
+    var art = btn.closest("article");
+    art.querySelectorAll(".rs-opt").forEach(function (x) { x.setAttribute("aria-pressed", x === btn ? "true" : "false"); });
     var url = itemUrl(o);
     art.querySelectorAll("a").forEach(function (a) { a.setAttribute("href", url); });
     var added = inQuote(o.slug);

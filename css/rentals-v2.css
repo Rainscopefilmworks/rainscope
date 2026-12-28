@@ -567,4 +567,9 @@ a.rs-btn, a.rs-quote-btn { display: inline-flex; align-items: center; text-decor
 }
 
 /* Group cards: one listing with a picker */
-.rs-opt { width: 100%; margin: 6px 0 2px; padding: 6px 8px; font-size: 13px; border-radius: 8px; border: 1px solid var(--rs-line, #333); background: transparent; color: var(--rs-text); }
+.rs-opts { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; max-height: 112px; overflow-y: auto; scrollbar-width: thin; }
+.rs-opt { padding: 5px 10px; font: inherit; font-size: 12px; line-height: 1.2; border-radius: var(--rs-radius); border: 1px solid var(--rs-line-2); background: transparent; color: var(--rs-text-2); cursor: pointer; text-align: left; }
+.rs-opt:hover { border-color: var(--rs-blue); color: var(--rs-text); }
+.rs-opt[aria-pressed="true"] { border-color: var(--rs-blue); background: rgba(0,148,198,.18); color: var(--rs-text); font-weight: 600; }
+.rs-opt:focus-visible { outline: 2px solid var(--rs-blue-hi); outline-offset: 2px; }
+@media (max-width: 640px) { .rs-opt { min-height: 36px; padding: 6px 12px; font-size: 13px; } }
