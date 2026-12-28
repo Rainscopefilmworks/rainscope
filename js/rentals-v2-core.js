@@ -143,7 +143,52 @@
   // Product grid card, option D from the mockups ("Small icon button"):
   // name with a 26px add button beside it, then price with an availability dot.
   var shownCards = {}; // fade a card in only the first time it appears
+  function groupPick(card, slug) {
+    return (card.options.filter(function (o) { return o.item.slug === slug; })[0] || card.options[0]).item;
+  }
+  // A group is several gear types shown as one listing with a picker (for example V-mount batteries by capacity).
+  function groupCardHTML(card) {
+    var first = !shownCards[card.slug];
+    shownCards[card.slug] = true;
+    var o = card.options[0].item;
+    var url = itemUrl(o);
+    var added = inQuote(o.slug);
+    var out = o.freeForDates != null && o.freeForDates <= 0;
+    var sel = '<select class="rs-opt" data-opts="' + esc(card.slug) + '" aria-label="Choose ' + esc(card.optionLabel || "option") + '">' +
+      card.options.map(function (x) { return '<option value="' + esc(x.item.slug) + '">' + esc(x.label) + " · " + money(x.item.dayCents) + "</option>"; }).join("") + "</select>";
+    return (
+      '<article class="rs-card rs-card--group' + (first ? " rs-in" : "") + '" data-group="' + esc(card.slug) + '">' +
+      '<a class="rs-card__media" href="' + url + '" tabindex="-1" aria-hidden="true">' + photo(o) + "</a>" +
+      '<div class="rs-card__body">' +
+      '<div class="rs-card__row">' +
+      '<h2 class="rs-card__name"><a href="' + url + '">' + esc(card.name) + "</a></h2>" +
+      '<button type="button" class="rs-add" data-add="' + esc(o.slug) + '" aria-label="' + esc((added ? "Remove " : "Add ") + o.name + (added ? " from quote" : " to quote")) + '" aria-pressed="' + (added ? "true" : "false") + '"' + (out ? ' data-booked="1" aria-disabled="true"' : "") + ">" +
+      addInner(added) + "</button></div>" + sel +
+      '<div class="rs-card__row rs-card__row--base"><span class="rs-price" data-gprice>' + money(o.dayCents) + "<small> / day</small></span>" + avail(o) + "</div>" +
+      "</div></article>"
+    );
+  }
+  // The picker changed: point the card's links, price and add button at the chosen option.
+  function groupChange(selectEl, card) {
+    var o = groupPick(card, selectEl.value);
+    var art = selectEl.closest("article");
+    var url = itemUrl(o);
+    art.querySelectorAll("a").forEach(function (a) { a.setAttribute("href", url); });
+    var added = inQuote(o.slug);
+    var out = o.freeForDates != null && o.freeForDates <= 0;
+    var b = art.querySelector("button[data-add]");
+    b.setAttribute("data-add", o.slug);
+    b.setAttribute("aria-pressed", added ? "true" : "false");
+    b.setAttribute("aria-label", (added ? "Remove " : "Add ") + o.name + (added ? " from quote" : " to quote"));
+    if (out) { b.setAttribute("data-booked", "1"); b.setAttribute("aria-disabled", "true"); } else { b.removeAttribute("data-booked"); b.removeAttribute("aria-disabled"); }
+    b.innerHTML = addInner(added);
+    art.querySelector("[data-gprice]").innerHTML = money(o.dayCents) + "<small> / day</small>";
+    var m = art.querySelector(".rs-card__media");
+    if (m) m.innerHTML = photo(o);
+  }
+
   function cardHTML(card, opts) {
+    if (card.isGroup) return groupCardHTML(card);
     opts = opts || {};
     var first = !shownCards[card.slug];
     shownCards[card.slug] = true;
@@ -359,7 +404,7 @@
     esc: esc, money: money, dates: dates, setDates: setDates,
     inQuote: inQuote, toggle: toggle, syncAddButtons: syncAddButtons, calendar: calendar, lines: lines, on: on, itemUrl: itemUrl,
     setQty: setQty, clearQuote: clearQuote,
-    query: query, getJSON: getJSON, cardHTML: cardHTML, fmtDate: fmtDate, shortDate: shortDate,
+    query: query, getJSON: getJSON, cardHTML: cardHTML, groupChange: groupChange, fmtDate: fmtDate, shortDate: shortDate,
     setBilledDays: setBilledDays, renderBar: renderBar, photo: photo,
   };
 })();

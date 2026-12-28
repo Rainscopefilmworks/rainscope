@@ -5,6 +5,7 @@
   var PAGE = 24;
 
   var all = [];
+  var bySlug = {};
   var departments = [];
   var state = { dept: "all", sub: "", q: "", sort: "popular", shown: PAGE, loading: false };
 
@@ -35,7 +36,7 @@
     var list = all.filter(function (x) {
       return (state.dept === "all" || x.departmentSlug === state.dept) &&
         (!state.sub || x.subcategorySlug === state.sub) &&
-        (!q || x.name.toLowerCase().indexOf(q) >= 0 || x.department.toLowerCase().indexOf(q) >= 0);
+        (!q || x.name.toLowerCase().indexOf(q) >= 0 || (x._s || "").indexOf(q) >= 0 || x.department.toLowerCase().indexOf(q) >= 0);
     });
     var by = {
       popular: function (a, b) { return (b.timesRented || 0) - (a.timesRented || 0) || a._i - b._i; },
@@ -199,8 +200,14 @@
     var b = e.target.closest("[data-add]");
     if (!b) return;
     if (b.hasAttribute("data-booked")) { RS.notify("That one is booked for your dates. Pick other dates, or another item."); return; }
-    var c = all.find(function (x) { return x.slug === b.getAttribute("data-add"); });
+    var c = bySlug[b.getAttribute("data-add")];
     if (c) RS.toggle(c);
+  });
+  $grid.addEventListener("change", function (e) {
+    var s = e.target.closest("select[data-opts]");
+    if (!s) return;
+    var g = all.find(function (x) { return x.slug === s.getAttribute("data-opts"); });
+    if (g) RS.groupChange(s, g);
   });
   $status.addEventListener("click", function (e) { if (e.target.id === "rs-more") loadMore(); });
   // Dates or data source changed: availability changes, so re-render the grid.
@@ -225,7 +232,28 @@
     $status.textContent = "";
     RS.getJSON("/api/rentals/catalog" + RS.query())
       .then(function (data) {
-        all = (data.items || []).map(function (x, i) { x._i = i; return x; });
+        var items = (data.items || []).map(function (x, i) { x._i = i; return x; });
+        bySlug = {};
+        items.forEach(function (x) { bySlug[x.slug] = x; });
+        all = items.slice();
+        // Gear types the app puts in a group show as one card with a picker. A group needs two or more
+        // options that are on the list (free accessories are already filtered out above this).
+        (data.groups || []).forEach(function (g) {
+          var opts = (g.options || []).map(function (o) { return bySlug[o.slug] ? { item: bySlug[o.slug], label: o.label || bySlug[o.slug].name } : null; })
+            .filter(Boolean).sort(function (a, b) { return (a.item.dayCents || 0) - (b.item.dayCents || 0); });
+          if (opts.length < 2) return;
+          var inGroup = {};
+          opts.forEach(function (o) { inGroup[o.item.slug] = true; });
+          all = all.filter(function (x) { return !inGroup[x.slug]; });
+          var f = opts[0].item;
+          all.push({
+            isGroup: true, slug: "group-" + g.slug, name: g.name, optionLabel: g.optionLabel, options: opts,
+            department: f.department, departmentSlug: f.departmentSlug, subcategorySlug: f.subcategorySlug,
+            dayCents: f.dayCents, timesRented: opts.reduce(function (n, o) { return n + (o.item.timesRented || 0); }, 0), _i: f._i,
+            freeForDates: opts.some(function (o) { return o.item.freeForDates == null || o.item.freeForDates > 0; }) ? 1 : 0,
+            _s: opts.map(function (o) { return (o.label + " " + o.item.name).toLowerCase(); }).join(" "),
+          });
+        });
         departments = data.departments || [];
         if (state.dept !== "all" && !departments.some(function (d) { return d.slug === state.dept; })) { state.dept = "all"; state.sub = ""; }
         var curDept = departments.find(function (d) { return d.slug === state.dept; });
