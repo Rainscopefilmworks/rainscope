@@ -203,10 +203,11 @@
     var c = bySlug[b.getAttribute("data-add")];
     if (c) RS.toggle(c);
   });
-  $grid.addEventListener("change", function (e) {
-    var s = e.target.closest("select[data-opts]");
+  $grid.addEventListener("click", function (e) {
+    var s = e.target.closest("button[data-opt]");
     if (!s) return;
-    var g = all.find(function (x) { return x.slug === s.getAttribute("data-opts"); });
+    var box = s.closest("[data-opts]");
+    var g = all.find(function (x) { return x.slug === box.getAttribute("data-opts"); });
     if (g) RS.groupChange(s, g);
   });
   $status.addEventListener("click", function (e) { if (e.target.id === "rs-more") loadMore(); });
