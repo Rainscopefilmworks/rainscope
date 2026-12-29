@@ -157,3 +157,16 @@
   openFromHash();
   window.addEventListener("hashchange", openFromHash);
 })();
+
+// Films shelf: the arrow buttons slide the row of posters sideways.
+(function initFilmShelf() {
+  const shelf = document.querySelector("[data-shelf]");
+  if (!shelf) return;
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+  document.querySelectorAll("[data-shelf-step]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const step = Number(button.dataset.shelfStep) || 1;
+      shelf.scrollBy({ left: step * shelf.clientWidth * 0.8, behavior: calm.matches ? "auto" : "smooth" });
+    });
+  });
+})();
