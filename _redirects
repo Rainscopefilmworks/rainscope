@@ -5,3 +5,7 @@
 
 /shop /rentals/ 301
 /shop/* /rentals/ 301
+
+# Old contact page addresses go to the home page contact section.
+/contact /#contact 301
+/contact/ /#contact 301
