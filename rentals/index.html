@@ -1,6 +1,7 @@
 ---
 nav: rentals
 theme: rentals
+absoluteBase: true
 ---
 {% set base = page.url | basePath %}
 {% set pd = pageBySlug.rentals %}
@@ -68,9 +69,12 @@ theme: rentals
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css?v={{ buildVersion }}">
+  <link rel="stylesheet" href="/css/cinematic.css?v={{ buildVersion }}">
+  <link rel="stylesheet" href="/css/redesign.css?v={{ buildVersion }}">
   <link rel="stylesheet" href="/css/rentals-v2.css?v={{ buildVersion }}">
 </head>
-<body class="rs">
+<body class="rs rd-page">
 {% include "rs-top.njk" %}
 
 {% if closure.enabled %}

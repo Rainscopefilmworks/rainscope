@@ -26,10 +26,18 @@ body.rs {
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
 }
-.rs a { color: var(--rs-blue); text-decoration: none; }
-.rs a:hover { color: var(--rs-blue-hi); }
+.rs a:not(:is(.site-header, .site-footer) a) { color: var(--rs-blue); text-decoration: none; }
+.rs a:not(:is(.site-header, .site-footer) a):hover { color: var(--rs-blue-hi); }
+.rs .site-header, .rs .site-footer { font-family: var(--font-sans); }
 .rs button { font: inherit; }
 .rs-visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* The rentals pages use the same header and footer as the rest of the site. The site header is fixed, so the page starts below it. */
+body.rs { padding-top: 72px; display: block; }
+.rs-info { border-top: 1px solid var(--rs-rule); background: var(--rs-bg-dark); margin-top: 24px; }
+.rs-info__in { max-width: 1440px; margin: 0 auto; padding: 28px 24px; display: flex; flex-wrap: wrap; gap: 20px 48px; font-size: 13px; color: var(--rs-muted); line-height: 1.6; }
+.rs-info strong { color: var(--rs-text); font-weight: 600; }
+body.rs .site-footer { margin-top: 0; padding-bottom: 88px; }
 
 /* Header */
 /* No rule under the header at the top of the page (the page is the same colour); a hairline appears once content scrolls under it. */
