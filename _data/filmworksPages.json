@@ -11,7 +11,6 @@
     "lede": "Company stories, internal communications and recurring content, planned, filmed and edited by one Vancouver crew.",
     "heroImage": "assets/filmworks/corporate-video.jpg",
     "heroAlt": "A speaker presenting to a full room at a corporate event, from a Rainscope Filmworks corporate video",
-    "heroVideo": "https://media.rainscope.ca/work/work-4.mp4",
     "coverTitle": "Video your company can put to work",
     "coverIntro": [
       "A corporate video has a job: explain what you do, bring staff up to date, or show a customer who they would be working with. We start with that job and plan the shoot around it.",
@@ -132,7 +131,7 @@
       { "title": "Edit to the point", "text": "We keep the strongest answers in the speaker's own words, and you review the cut before it is finished." }
     ],
     "workTitle": "Real people on camera",
-    "workIntro": "Work we have filmed with real people and businesses, not testimonials. Select one to watch.",
+    "workIntro": "Examples of our work with real people and local businesses. Select one to watch.",
     "reels": ["All City Athletics", "Corporate Story", "Glorydays Fine Goods"],
     "costTitle": "What affects the cost",
     "costIntro": "Interview videos are usually simpler to film than a commercial. The quote depends mostly on these things.",
