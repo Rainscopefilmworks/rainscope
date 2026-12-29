@@ -1,4 +1,5 @@
 import { enabled, getGear } from "../../../lib/rentals-data.js";
+import { clip } from "../../../lib/rentals-pages.js";
 
 // /rentals/<department>/<item>/ : serves the item page template with the item's own
 // title, description and product data filled in for search engines and link previews.
@@ -25,8 +26,11 @@ export async function onRequestGet({ request, env, params, waitUntil }) {
   }
   const price = item.dayCents ? "$" + (item.dayCents / 100).toFixed(item.dayCents % 100 ? 2 : 0) + " a day" : "Price on request";
   const desc = (item.description || "").replace(/\s+/g, " ").trim();
-  const metaDesc = ("Rent the " + item.name + " in Vancouver from Rainscope. " + price + ", weekends bill 1 day. " + desc).slice(0, 158);
-  const title = item.name + " rental, Vancouver · Rainscope";
+  const metaDesc = clip("Rent the " + item.name + " in Vancouver from Rainscope. " + price + ", weekends bill 1 day. " + desc, 155);
+  // Search titles hold about 60 characters: long gear names drop the brand first, then get cut at a whole word.
+  const tail = " rental, Vancouver";
+  const fits = (item.name + tail + " · Rainscope").length <= 60;
+  const title = fits ? item.name + tail + " · Rainscope" : clip(item.name, 60 - tail.length) + tail;
   const ld = {
     "@context": "https://schema.org",
     "@type": "Product",
