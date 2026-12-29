@@ -82,6 +82,7 @@ theme: filmworks
         </div>
       </div>
     </section>
+    <div class="rd-streak" aria-hidden="true"></div>
 
     <section class="rd-section">
       <div class="rd-wrap rd-split">
@@ -92,11 +93,32 @@ theme: filmworks
             Need gear or an event crew? Explore our <a href="{{ base }}rentals/">equipment rentals</a> and <a href="{{ base }}live/">audio visual services</a>.
           </p>
         </div>
-        <div class="rd-col rd-col-wide rd-rows">
+        <div class="rd-col rd-col-wide rd-fw-pairs">
           {% for service in filmworksServices %}
-          <article class="rd-row">
+          <article>
             <h3 class="rd-h3">{{ service.title }}</h3>
             <p>{{ service.description }}</p>
+          </article>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section class="rd-section" id="business-video">
+      <div class="rd-wrap">
+        <div class="rd-head">
+          <h2 class="rd-h2">Video production for businesses</h2>
+          <p>Pick the kind of video you need to see how we make it and what affects the cost.</p>
+        </div>
+        <div class="rd-fw-lanes">
+          {% for item in filmworksPages %}
+          {% set photo = filmworksPhotos[item.slug] or {} %}
+          <article class="rd-fw-lane">
+            <img src="{{ (photo.image or item.heroImage) | mediaUrl(base) }}" alt="" loading="lazy" decoding="async"{% if photo.lanePos %} style="object-position: {{ photo.lanePos }}"{% endif %}>
+            <div class="rd-fw-lane-text">
+              <h3 class="rd-h3"><a href="{{ base }}filmworks/{{ item.slug }}/">{{ item.serviceName }}</a></h3>
+              <p>{{ item.teaser }}</p>
+            </div>
           </article>
           {% endfor %}
         </div>
@@ -109,7 +131,7 @@ theme: filmworks
           <h2 class="rd-h2">{{ pd.sectionCommercialTitle | default('Commercial Showcase') }}</h2>
           <p>{{ pd.sectionCommercialIntro }}</p>
         </div>
-        <div class="rd-grid rd-grid-work">
+        <div class="rd-grid rd-grid-work rd-fw-feature">
           {% for reel in workReels %}
           {% include "work-reel-tile.njk" %}
           {% endfor %}
@@ -117,30 +139,19 @@ theme: filmworks
       </div>
     </section>
 
-    <section class="rd-section" id="business-video">
-      <div class="rd-wrap rd-split">
-        <div class="rd-col">
-          <h2 class="rd-h2">Video production for businesses</h2>
-          <p class="rd-lede">Pick the kind of video you need to see how we make it and what affects the cost.</p>
-        </div>
-        <div class="rd-col rd-col-wide rd-rows">
-          {% for item in filmworksPages %}
-          <article class="rd-row">
-            <h3 class="rd-h3"><a href="{{ base }}filmworks/{{ item.slug }}/">{{ item.serviceName }}</a></h3>
-            <p>{{ item.teaser }}</p>
-          </article>
-          {% endfor %}
-        </div>
-      </div>
-    </section>
-
     <section class="rd-section">
       <div class="rd-wrap">
-        <div class="rd-head">
-          <h2 class="rd-h2">{{ pd.sectionFilmsTitle }}</h2>
-          <p>{{ pd.sectionFilmsIntro }} Select a poster for credits and the logline.</p>
+        <div class="rd-head rd-fw-shelf-head">
+          <div>
+            <h2 class="rd-h2">{{ pd.sectionFilmsTitle }}</h2>
+            <p>{{ pd.sectionFilmsIntro }} Select a poster for credits and the logline.</p>
+          </div>
+          <div class="rd-fw-arrows">
+            <button type="button" data-shelf-step="-1" aria-label="Earlier films"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+            <button type="button" data-shelf-step="1" aria-label="More films"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+          </div>
         </div>
-        <div class="rd-grid rd-grid-posters">
+        <div class="rd-fw-shelf" data-shelf tabindex="0" role="group" aria-label="Films">
           {% for film in films %}
           <button type="button" class="rd-tile film-card"
                data-title="{{ film.title }}"
@@ -187,7 +198,7 @@ theme: filmworks
             <span>{{ business.streetAddress }}, {{ business.addressLocality }}</span>
           </address>
         </div>
-        <div class="rd-col rd-col-wide">
+        <div class="rd-col rd-col-wide rd-fw-panel">
           <form id="project-planner-form" novalidate>
             <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
             <div class="rd-form-fields">
