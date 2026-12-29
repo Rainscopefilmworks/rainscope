@@ -1,25 +1,5 @@
 {
-  "corporate-video": {
-    "lanePos": "70% 50%"
-  },
-  "commercial-video": {
-    "image": "assets/filmworks/commercial-bruschetta.jpg",
-    "alt": "Hand lifting a piece of bruschetta from a plate on a wooden counter, from the Just Another spec ad",
-    "heroPos": "50% 45%",
-    "heroPosPhone": "62% 50%",
-    "lanePos": "58% 55%",
-    "video": false
-  },
-  "brand-story-video": {
-    "image": "assets/filmworks/brand-story-jade.jpg",
-    "alt": "Model looking over their shoulder at the camera, holding a jar of Jade cream, from the Jade Skin Care spec ad",
-    "heroPos": "50% 30%",
-    "heroPosPhone": "52% 20%",
-    "lanePos": "74% 25%",
-    "reels": [
-      "Glorydays Fine Goods",
-      "Jade Skin Care - Spec Ad",
-      "All City Athletics"
-    ]
-  }
+  "corporate-video": {"lanePos": "70% 50%"},
+  "commercial-video": {"heroPos": "50% 45%", "heroPosPhone": "62% 50%", "lanePos": "58% 55%"},
+  "brand-story-video": {"heroPos": "50% 30%", "heroPosPhone": "52% 20%", "lanePos": "74% 25%"}
 }
