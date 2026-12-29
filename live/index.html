@@ -189,7 +189,7 @@ theme: live
                   <source data-src="{{ project.preview }}" type="video/mp4">
                 </video>
                 {% elif cover %}
-                <img src="{{ cover }}" alt="" loading="lazy">
+                <img src="{{ cover }}" alt="{{ cover | livePhotoAlt }}" loading="lazy">
                 {% endif %}
               </span>
               {# Two more photos beside the cover, skipping the cover itself. #}
@@ -197,8 +197,8 @@ theme: live
               {% for img in project.images or [] %}{% if img != cover and sideImages.length < 2 %}{% set sideImages = (sideImages.push(img), sideImages) %}{% endif %}{% endfor %}
               {% if sideImages.length == 2 %}
               <span class="rd-production-side">
-                <span class="rd-media"><img src="{{ sideImages[0] }}" alt="" loading="lazy"></span>
-                <span class="rd-media"><img src="{{ sideImages[1] }}" alt="" loading="lazy"></span>
+                <span class="rd-media"><img src="{{ sideImages[0] }}" alt="{{ sideImages[0] | livePhotoAlt }}" loading="lazy"></span>
+                <span class="rd-media"><img src="{{ sideImages[1] }}" alt="{{ sideImages[1] | livePhotoAlt }}" loading="lazy"></span>
               </span>
               {% endif %}
             </button>

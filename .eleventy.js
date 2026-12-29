@@ -81,6 +81,13 @@ module.exports = function (eleventyConfig) {
     return `${base}${url}`;
   });
 
+  // Alt text for Live page production photos, looked up by file name (no extension).
+  const livePhotoAlt = require("./_data/livePhotoAlt.json");
+  eleventyConfig.addFilter("livePhotoAlt", (url) => {
+    const stem = String(url || "").split("?")[0].split("/").pop().replace(/\.[^.]+$/, "");
+    return livePhotoAlt[stem] || "";
+  });
+
   eleventyConfig.addFilter("cad", (n) =>
     typeof n === "number" ? n.toLocaleString("en-CA", { style: "currency", currency: "CAD" }) : ""
   );
