@@ -8,11 +8,11 @@ const DOMAIN = "https://rainscope.ca";
 const APP_TIMEOUT_MS = 4000;
 const xml = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-async function catalogue(env) {
+async function catalogue(env, ip) {
   let timer;
   try {
     return await Promise.race([
-      getCatalog({ env, range: null }),
+      getCatalog({ env, range: null, ip }),
       new Promise((_, no) => { timer = setTimeout(() => no(new Error("app_timeout")), APP_TIMEOUT_MS); }),
     ]);
   } catch (e) {
@@ -37,7 +37,7 @@ export async function onRequestGet({ request, env }) {
   const rentals = await env.ASSETS.fetch(new URL("/rentals/", request.url).toString());
   if (!(await rentals.text()).includes('id="rs-grid"')) return out(text);
 
-  const data = await catalogue(env);
+  const data = await catalogue(env, request.headers.get("CF-Connecting-IP"));
   if (!data) return out(text);
 
   const urls = [];
