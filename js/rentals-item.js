@@ -129,7 +129,7 @@
       '<div class="rs-item__photo">' + RS.photo(item) + "</div>" +
       '<div class="rs-item__cols"><div class="rs-item__col">' +
       (item.description ? '<p class="rs-desc">' + RS.esc(item.description) + "</p>" : "") +
-      "<h2>What's in the kit</h2>" + kit + "</div>" +
+      "<h2>" + (item.isPackage ? "What's in the package" : "What's in the kit") + "</h2>" + kit + "</div>" +
       '<div class="rs-item__col"><h2>Specs</h2>' + specs + "</div></div>" +
       '<div class="rs-know"><h2>Good to know</h2><div class="rs-know__grid">' +
       '<div class="rs-know__card"><b>Pickup and return</b><span>Pick up after 1 pm, return before 11 am, at Unit 245, 1868 Glen Drive.</span></div>' +
