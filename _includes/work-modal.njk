@@ -1,0 +1,15 @@
+  <div class="work-modal" id="workModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="workModalTitle">
+    <div class="work-modal-backdrop" data-close></div>
+    <div class="work-modal-content" role="document">
+      <button class="work-modal-close" type="button" aria-label="Close project">&times;</button>
+      <div class="work-modal-media">
+        <iframe id="workModalEmbed" title="Project video player" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" hidden></iframe>
+        <video id="workModalVideo" controls playsinline preload="metadata" hidden></video>
+      </div>
+      <div class="work-modal-info">
+        <p class="work-modal-category" id="workModalCategory"></p>
+        <h2 class="work-modal-title font-display" id="workModalTitle"></h2>
+        <p class="work-modal-description" id="workModalDescription"></p>
+      </div>
+    </div>
+  </div>

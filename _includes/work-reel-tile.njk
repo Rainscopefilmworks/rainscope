@@ -1,0 +1,22 @@
+          <button
+            class="rd-tile video-gallery-item"
+            type="button"
+            id="{{ reel.title | slug }}"
+            data-project="{{ reel.title | slug }}"
+            data-title="{{ reel.title }}"
+            data-category="{{ reel.category }}"
+            data-description="{{ reel.description }}"
+            {% if reel.embed %}data-embed="{{ reel.embed }}"{% endif %}
+            {% if reel.video %}data-video="{{ reel.video }}"{% endif %}
+          >
+            <span class="rd-media rd-media-wide">
+              <video loop muted playsinline preload="none" data-deferred-work-video aria-hidden="true">
+                <source data-src="{{ reel.preview or reel.video }}" type="video/mp4">
+              </video>
+              <span class="rd-play" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+            </span>
+            <span class="rd-caption">
+              <span class="rd-caption-title">{{ reel.title }}</span>
+              <span class="rd-caption-meta">{{ reel.category }}</span>
+            </span>
+          </button>

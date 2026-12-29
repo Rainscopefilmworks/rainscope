@@ -16,7 +16,6 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy("_redirects");
   eleventyConfig.addPassthroughCopy("robots.txt");
   eleventyConfig.addPassthroughCopy("favicon.ico");
-  eleventyConfig.addPassthroughCopy("worker");
 
   eleventyConfig.addFilter("basePath", (url) => {
     if (!url || url === "/") return "";
@@ -48,6 +47,10 @@ module.exports = function (eleventyConfig) {
     if (/^https?:\/\//.test(url)) return url;
     return `${base}${url}`;
   });
+
+  eleventyConfig.addFilter("cad", (n) =>
+    typeof n === "number" ? n.toLocaleString("en-CA", { style: "currency", currency: "CAD" }) : ""
+  );
 
   eleventyConfig.addFilter("isoDate", (d) => new Date(d).toISOString().slice(0, 10));
 

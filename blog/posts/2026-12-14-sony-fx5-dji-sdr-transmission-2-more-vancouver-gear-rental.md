@@ -1,5 +1,5 @@
 ---
-title: "Sony FX5, DJI SDR Transmission 2 & More: Vancouver Gear Rental"
+title: "Sony FX5, DJI SDR Transmission 2: Vancouver Gear Rental"
 description: "Trending film and live AV gear for Dec 14, 2026: Sony FX5 RAW, DJI SDR Transmission 2, SmallHD PageOS 6.4.2. Rent the FX5 and FX3 in Vancouver."
 date: 2026-12-14
 permalink: /blog/sony-fx5-dji-sdr-transmission-2-more-vancouver-gear-rental-2026-12-14/

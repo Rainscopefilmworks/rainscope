@@ -270,6 +270,26 @@ document.addEventListener('DOMContentLoaded', () => {
     return { init };
   })();
 
+  // Date fields open the calendar on click or focus, so nobody has to type a date.
+  document.querySelectorAll('input[type="date"]').forEach((input) => {
+    if (!input.min) {
+      const now = new Date();
+      input.min = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    }
+    if (typeof input.showPicker !== 'function') return;
+    const open = () => {
+      try { input.showPicker(); } catch (error) { /* needs a user gesture; ignore */ }
+    };
+    input.addEventListener('click', open);
+    input.addEventListener('keydown', (event) => {
+      // Keep typing out of the field; Tab, Enter, Space and Escape still work.
+      if (event.key.length === 1 && event.key !== ' ') {
+        event.preventDefault();
+        open();
+      }
+    });
+  });
+
   // Initialize form validation fallbacks
   const allForms = document.querySelectorAll('form');
   const googleFormIds = new Set(['project-planner-form', 'live-consultation-form']);
@@ -318,12 +338,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (usesGoogleForms) {
         if (submitButton) submitButton.disabled = true;
+        const prevNote = form.querySelector('.form-send-error');
+        if (prevNote) prevNote.remove();
 
         try {
           await window.GoogleForms.submitToGoogleForm(form);
         } catch (error) {
           if (submitButton) submitButton.disabled = false;
-          alert('Something went wrong while sending your request. Please try again.');
+          let note = form.querySelector('.form-send-error');
+          if (!note) {
+            note = document.createElement('p');
+            note.className = 'form-send-error';
+            note.setAttribute('role', 'alert');
+            note.style.cssText = 'margin-top:1rem;color:#ff8a80;line-height:1.5;';
+            form.appendChild(note);
+          }
+          note.textContent = 'Sorry, your message did not go through. Please try again, or email info@rainscope.ca or call (604) 566-8855.';
           return;
         }
 
