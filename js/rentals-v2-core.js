@@ -203,7 +203,7 @@
       '<article class="rs-card' + (first ? " rs-in" : "") + '">' +
       '<a class="rs-card__media" href="' + url + '" tabindex="-1" aria-hidden="true">' + photo(card) + "</a>" +
       '<div class="rs-card__body">' +
-      (opts.tag ? '<span class="rs-tag">' + esc(opts.tag) + "</span>" : "") +
+      ((opts.tag || card.isPackage) ? '<span class="rs-tag">' + esc(opts.tag || "Package") + "</span>" : "") +
       '<div class="rs-card__row">' +
       '<h2 class="rs-card__name"><a href="' + url + '">' + esc(card.name) + "</a></h2>" +
       '<button type="button" class="rs-add" data-add="' + esc(card.slug) + '" aria-label="' + esc(label) + '" aria-pressed="' + (added ? "true" : "false") + '"' + (card.priceOnRequest ? " disabled" : "") + (out ? ' data-booked="1" aria-disabled="true"' : "") + ">" +
