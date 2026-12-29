@@ -10,7 +10,7 @@ export async function onRequestGet({ request, env, params, waitUntil }) {
   const tpl = await env.ASSETS.fetch(new URL("/rentals/item/", url).toString());
   let item = null;
   try {
-    item = await getGear({ env, range: null, slug: params.slug });
+    item = await getGear({ env, range: null, slug: params.slug, ip: request.headers.get("CF-Connecting-IP") });
   } catch (e) {
     // The app is down or erroring: say "try again later" (503), not "no such gear" (404), so
     // search engines keep the page. The page as built is sent and its script tries again.
