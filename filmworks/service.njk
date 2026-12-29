@@ -11,9 +11,15 @@ theme: filmworks
 {% set base = page.url | basePath %}
 {% set pageTitle = svc.title %}
 {% set pageDescription = svc.description %}
-{% set heroSrc = svc.heroImage | mediaUrl(base) %}
-{% set ogImage = svc.heroImage | mediaUrl(siteSettings.domain ~ "/") %}
-{% set ogImageAlt = svc.heroAlt %}
+{# Staging photo choices live in _data/filmworksPhotos.json until Sanity is updated at launch. #}
+{% set photo = filmworksPhotos[svc.slug] or {} %}
+{% set heroImage = photo.image or svc.heroImage %}
+{% set heroAlt = photo.alt or svc.heroAlt %}
+{% set svcReels = photo.reels or svc.reels %}
+{% set heroVideo = svc.heroVideo %}{% if photo.video === false %}{% set heroVideo = null %}{% endif %}
+{% set heroSrc = heroImage | mediaUrl(base) %}
+{% set ogImage = heroImage | mediaUrl(siteSettings.domain ~ "/") %}
+{% set ogImageAlt = heroAlt %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -68,13 +74,13 @@ theme: filmworks
 
   <main class="site-content">
 
-    <section class="hero-reel hero-reel--cinematic">
-      {% if svc.heroVideo %}
+    <section class="hero-reel hero-reel--cinematic rd-fw-hero"{% if photo.heroPos %} style="--fw-pos: {{ photo.heroPos }}; --fw-pos-phone: {{ photo.heroPosPhone or photo.heroPos }}"{% endif %}>
+      {% if heroVideo %}
       <video class="hero-reel-video" autoplay loop muted playsinline poster="{{ heroSrc }}" aria-hidden="true">
-        <source src="{{ svc.heroVideo }}" type="video/mp4">
+        <source src="{{ heroVideo }}" type="video/mp4">
       </video>
       {% else %}
-      <img class="hero-reel-image" src="{{ heroSrc }}" alt="{{ svc.heroAlt }}" loading="eager" fetchpriority="high">
+      <img class="hero-reel-image" src="{{ heroSrc }}" alt="{{ heroAlt }}" loading="eager" fetchpriority="high">
       {% endif %}
       <div class="rd-wrap rd-hero-content">
         <p class="rd-crumbs"><a href="{{ base }}filmworks/">Rainscope Filmworks</a> &rsaquo; {{ svc.crumb }}</p>
@@ -86,6 +92,7 @@ theme: filmworks
         </div>
       </div>
     </section>
+    <div class="rd-streak" aria-hidden="true"></div>
 
     <section class="rd-section">
       <div class="rd-wrap rd-split">
@@ -93,9 +100,9 @@ theme: filmworks
           <h2 class="rd-h2">{{ svc.coverTitle }}</h2>
           {% for para in svc.coverIntro %}<p class="rd-lede">{{ para }}</p>{% endfor %}
         </div>
-        <div class="rd-col rd-col-wide rd-rows">
+        <div class="rd-col rd-col-wide rd-fw-pairs">
           {% for item in svc.covers %}
-          <article class="rd-row">
+          <article>
             <h3 class="rd-h3">{{ item.title }}</h3>
             <p>{{ item.text }}</p>
           </article>
@@ -104,15 +111,15 @@ theme: filmworks
       </div>
     </section>
 
-    {% if svc.reels and svc.reels.length %}
+    {% if svcReels and svcReels.length %}
     <section class="rd-section rd-glow" id="work">
       <div class="rd-wrap">
         <div class="rd-head">
           <h2 class="rd-h2">{{ svc.workTitle }}</h2>
           <p>{{ svc.workIntro }}</p>
         </div>
-        <div class="rd-grid rd-grid-work">
-          {% for title in svc.reels %}{% for reel in workReels %}{% if reel.title == title %}
+        <div class="rd-grid rd-grid-work rd-fw-feature">
+          {% for title in svcReels %}{% for reel in workReels %}{% if reel.title == title %}
           {% include "work-reel-tile.njk" %}
           {% endif %}{% endfor %}{% endfor %}
         </div>
@@ -126,10 +133,10 @@ theme: filmworks
         <div class="rd-head">
           <h2 class="rd-h2">{{ svc.stepsTitle }}</h2>
         </div>
-        <ol class="rd-steps">
+        <ol class="rd-fw-timeline">
           {% for step in svc.steps %}
           <li>
-            <span class="rd-step-num" aria-hidden="true">{{ loop.index }}</span>
+            <span class="rd-fw-num" aria-hidden="true">{{ loop.index }}</span>
             <h3 class="rd-h3">{{ step.title }}</h3>
             <p>{{ step.text }}</p>
           </li>
@@ -138,58 +145,60 @@ theme: filmworks
       </div>
     </section>
 
-    {% include "filmworks-quotes.njk" %}
-
     <section class="rd-section" id="cost">
       <div class="rd-wrap rd-split">
         <div class="rd-col">
           <h2 class="rd-h2">{{ svc.costTitle }}</h2>
           <p class="rd-lede">{{ svc.costIntro }}</p>
+          <div class="rd-fw-stack">
+            {% for item in svc.costItems %}
+            <article>
+              <h3 class="rd-h3">{{ item.title }}</h3>
+              <p>{{ item.text }}</p>
+            </article>
+            {% endfor %}
+          </div>
         </div>
-        <div class="rd-col rd-col-wide rd-rows">
-          {% for item in svc.costItems %}
-          <article class="rd-row">
-            <h3 class="rd-h3">{{ item.title }}</h3>
-            <p>{{ item.text }}</p>
-          </article>
-          {% endfor %}
+        {% if svc.faqs and svc.faqs.length %}
+        <div class="rd-col" id="faq">
+          <h2 class="rd-h2">Common questions</h2>
+          <div class="rd-faq">
+            {% for item in svc.faqs %}
+            <details{% if loop.first %} open{% endif %}>
+              <summary>{{ item.question }}</summary>
+              <p>{{ item.answer }}</p>
+            </details>
+            {% endfor %}
+          </div>
         </div>
+        {% endif %}
       </div>
     </section>
 
-    {% if svc.faqs and svc.faqs.length %}
-    <section class="rd-section" id="faq">
-      <div class="rd-wrap rd-split">
-        <div class="rd-col">
-          <h2 class="rd-h2">Common questions</h2>
-        </div>
-        <div class="rd-col rd-col-wide rd-faq" style="gap: 0;">
-          {% for item in svc.faqs %}
-          <details{% if loop.first %} open{% endif %}>
-            <summary>{{ item.question }}</summary>
-            <p>{{ item.answer }}</p>
-          </details>
-          {% endfor %}
-        </div>
-      </div>
-    </section>
-    {% endif %}
+    {% include "filmworks-quotes.njk" %}
 
     <section class="rd-section">
-      <div class="rd-wrap rd-split">
-        <div class="rd-col">
+      <div class="rd-wrap">
+        <div class="rd-head">
           <h2 class="rd-h2">Other ways we can help</h2>
         </div>
-        <div class="rd-col rd-col-wide rd-rows">
+        <div class="rd-fw-lanes rd-fw-lanes-short">
           {% for item in filmworksPages %}{% if item.slug != svc.slug %}
-          <article class="rd-row">
-            <h3 class="rd-h3"><a href="{{ base }}filmworks/{{ item.slug }}/">{{ item.serviceName }}</a></h3>
-            <p>{{ item.teaser }}</p>
+          {% set other = filmworksPhotos[item.slug] or {} %}
+          <article class="rd-fw-lane">
+            <img src="{{ (other.image or item.heroImage) | mediaUrl(base) }}" alt="" loading="lazy" decoding="async"{% if other.lanePos %} style="object-position: {{ other.lanePos }}"{% endif %}>
+            <div class="rd-fw-lane-text">
+              <h3 class="rd-h3"><a href="{{ base }}filmworks/{{ item.slug }}/">{{ item.serviceName }}</a></h3>
+              <p>{{ item.teaser }}</p>
+            </div>
           </article>
           {% endif %}{% endfor %}
-          <article class="rd-row">
-            <h3 class="rd-h3"><a href="{{ base }}live/">Corporate events</a></h3>
-            <p>Event sound, screens, cameras and crew from Rainscope Live.</p>
+          <article class="rd-fw-lane">
+            <img src="{{ base }}assets/live/live-ballroom-screens.jpg" alt="" loading="lazy" decoding="async">
+            <div class="rd-fw-lane-text">
+              <h3 class="rd-h3"><a href="{{ base }}live/">Corporate events</a></h3>
+              <p>Event sound, screens, cameras and crew from Rainscope Live.</p>
+            </div>
           </article>
         </div>
       </div>
@@ -206,7 +215,7 @@ theme: filmworks
             <span>{{ business.streetAddress }}, {{ business.addressLocality }}</span>
           </address>
         </div>
-        <div class="rd-col rd-col-wide">
+        <div class="rd-col rd-col-wide rd-fw-panel">
           <form id="project-planner-form" novalidate>
             <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
             <div class="rd-form-fields">
