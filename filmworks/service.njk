@@ -1,0 +1,260 @@
+---
+pagination:
+  data: filmworksPages
+  size: 1
+  alias: svc
+  addAllPagesToCollections: true
+permalink: "filmworks/{{ svc.slug }}/index.html"
+nav: filmworks
+theme: filmworks
+---
+{% set base = page.url | basePath %}
+{% set pageTitle = svc.title %}
+{% set pageDescription = svc.description %}
+{% set heroSrc = svc.heroImage | mediaUrl(base) %}
+{% set ogImage = svc.heroImage | mediaUrl(siteSettings.domain ~ "/") %}
+{% set ogImageAlt = svc.heroAlt %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  {% set schemaJson %}
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Service",
+      "name": {{ svc.serviceName | jsonld | safe }},
+      "serviceType": {{ svc.serviceName | jsonld | safe }},
+      "description": {{ svc.description | jsonld | safe }},
+      "url": "{{ siteSettings.domain }}{{ page.url }}",
+      "provider": {
+        "@type": "ProfessionalService",
+        "name": "Rainscope Filmworks",
+        "url": "{{ siteSettings.domain }}/filmworks/",
+        "telephone": "{{ business.phoneE164 }}",
+        "email": "{{ business.email }}"
+      },
+      "areaServed": { "@type": "City", "name": "Vancouver" }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Rainscope", "item": "{{ siteSettings.domain }}/" },
+        { "@type": "ListItem", "position": 2, "name": "Filmworks", "item": "{{ siteSettings.domain }}/filmworks/" },
+        { "@type": "ListItem", "position": 3, "name": {{ svc.crumb | jsonld | safe }}, "item": "{{ siteSettings.domain }}{{ page.url }}" }
+      ]
+    }{% if svc.faqs and svc.faqs.length %},
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {% for item in svc.faqs %}{ "@type": "Question", "name": {{ item.question | jsonld | safe }}, "acceptedAnswer": { "@type": "Answer", "text": {{ item.answer | jsonld | safe }} } }{% if not loop.last %},{% endif %}
+        {% endfor %}
+      ]
+    }{% endif %}
+  ]
+}
+  {% endset %}
+  {% include "seo-head.njk" %}
+  <link rel="stylesheet" href="{{ base }}css/style.css?v={{ buildVersion }}">
+  <link rel="stylesheet" href="{{ base }}css/cinematic.css?v={{ buildVersion }}">
+  <link rel="stylesheet" href="{{ base }}css/redesign.css?v={{ buildVersion }}">
+</head>
+<body class="theme-filmworks hero-cinematic rd-page">
+
+  {% set contactHref = "#contact" %}
+  {% include "header.njk" %}
+
+  <main class="site-content">
+
+    <section class="hero-reel hero-reel--cinematic">
+      {% if svc.heroVideo %}
+      <video class="hero-reel-video" autoplay loop muted playsinline poster="{{ heroSrc }}" aria-hidden="true">
+        <source src="{{ svc.heroVideo }}" type="video/mp4">
+      </video>
+      {% else %}
+      <img class="hero-reel-image" src="{{ heroSrc }}" alt="{{ svc.heroAlt }}" loading="eager" fetchpriority="high">
+      {% endif %}
+      <div class="rd-wrap rd-hero-content">
+        <p class="rd-crumbs"><a href="{{ base }}filmworks/">Rainscope Filmworks</a> &rsaquo; {{ svc.crumb }}</p>
+        <h1>{{ svc.heroTitle }}</h1>
+        <p>{{ svc.lede }}</p>
+        <div class="rd-actions">
+          <a class="btn btn-primary" href="#contact">Get a quote</a>
+          <a class="btn btn-secondary" href="#work">See our work</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="rd-section">
+      <div class="rd-wrap rd-split">
+        <div class="rd-col">
+          <h2 class="rd-h2">{{ svc.coverTitle }}</h2>
+          {% for para in svc.coverIntro %}<p class="rd-lede">{{ para }}</p>{% endfor %}
+        </div>
+        <div class="rd-col rd-col-wide rd-rows">
+          {% for item in svc.covers %}
+          <article class="rd-row">
+            <h3 class="rd-h3">{{ item.title }}</h3>
+            <p>{{ item.text }}</p>
+          </article>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    {% if svc.reels and svc.reels.length %}
+    <section class="rd-section rd-glow" id="work">
+      <div class="rd-wrap">
+        <div class="rd-head">
+          <h2 class="rd-h2">{{ svc.workTitle }}</h2>
+          <p>{{ svc.workIntro }}</p>
+        </div>
+        <div class="rd-grid rd-grid-work">
+          {% for title in svc.reels %}{% for reel in workReels %}{% if reel.title == title %}
+          {% include "work-reel-tile.njk" %}
+          {% endif %}{% endfor %}{% endfor %}
+        </div>
+        <p class="rd-more"><a class="rd-textlink" href="{{ base }}filmworks/#work">See all our work</a></p>
+      </div>
+    </section>
+    {% endif %}
+
+    <section class="rd-section" id="process">
+      <div class="rd-wrap">
+        <div class="rd-head">
+          <h2 class="rd-h2">{{ svc.stepsTitle }}</h2>
+        </div>
+        <ol class="rd-steps">
+          {% for step in svc.steps %}
+          <li>
+            <span class="rd-step-num" aria-hidden="true">{{ loop.index }}</span>
+            <h3 class="rd-h3">{{ step.title }}</h3>
+            <p>{{ step.text }}</p>
+          </li>
+          {% endfor %}
+        </ol>
+      </div>
+    </section>
+
+    {% include "filmworks-quotes.njk" %}
+
+    <section class="rd-section" id="cost">
+      <div class="rd-wrap rd-split">
+        <div class="rd-col">
+          <h2 class="rd-h2">{{ svc.costTitle }}</h2>
+          <p class="rd-lede">{{ svc.costIntro }}</p>
+        </div>
+        <div class="rd-col rd-col-wide rd-rows">
+          {% for item in svc.costItems %}
+          <article class="rd-row">
+            <h3 class="rd-h3">{{ item.title }}</h3>
+            <p>{{ item.text }}</p>
+          </article>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    {% if svc.faqs and svc.faqs.length %}
+    <section class="rd-section" id="faq">
+      <div class="rd-wrap rd-split">
+        <div class="rd-col">
+          <h2 class="rd-h2">Common questions</h2>
+        </div>
+        <div class="rd-col rd-col-wide rd-faq" style="gap: 0;">
+          {% for item in svc.faqs %}
+          <details{% if loop.first %} open{% endif %}>
+            <summary>{{ item.question }}</summary>
+            <p>{{ item.answer }}</p>
+          </details>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+    {% endif %}
+
+    <section class="rd-section">
+      <div class="rd-wrap rd-split">
+        <div class="rd-col">
+          <h2 class="rd-h2">Other ways we can help</h2>
+        </div>
+        <div class="rd-col rd-col-wide rd-rows">
+          {% for item in filmworksPages %}{% if item.slug != svc.slug %}
+          <article class="rd-row">
+            <h3 class="rd-h3"><a href="{{ base }}filmworks/{{ item.slug }}/">{{ item.serviceName }}</a></h3>
+            <p>{{ item.teaser }}</p>
+          </article>
+          {% endif %}{% endfor %}
+          <article class="rd-row">
+            <h3 class="rd-h3"><a href="{{ base }}live/">Corporate events</a></h3>
+            <p>Event sound, screens, cameras and crew from Rainscope Live.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="rd-section rd-glow" id="contact">
+      <div class="rd-wrap rd-split">
+        <div class="rd-col">
+          <h2 class="rd-h2">Start your project</h2>
+          <p class="rd-lede">{{ svc.contactIntro }}</p>
+          <address class="rd-contact-lines">
+            <a href="tel:{{ business.phoneE164 }}">{{ business.phone }}</a>
+            <a href="mailto:{{ business.email }}">{{ business.email }}</a>
+            <span>{{ business.streetAddress }}, {{ business.addressLocality }}</span>
+          </address>
+        </div>
+        <div class="rd-col rd-col-wide">
+          <form id="project-planner-form" novalidate>
+            <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+            <div class="rd-form-fields">
+              <div class="form-group">
+                <label for="client-name" class="form-label">Your name</label>
+                <input type="text" id="client-name" name="name" class="form-input" required autocomplete="name" placeholder="Alex Kim">
+                <span class="form-error">Please fill in your name.</span>
+              </div>
+
+              <div class="form-group">
+                <label for="client-email" class="form-label">Email address</label>
+                <input type="email" id="client-email" name="email" class="form-input" required autocomplete="email" placeholder="you@example.com">
+                <span class="form-error">Please enter a valid email address.</span>
+              </div>
+
+              <div class="form-group rd-field-full">
+                <label for="project-type" class="form-label">Project focus</label>
+                <select id="project-type" name="type" class="form-select" required>
+                  <option value="" disabled{% if not svc.projectType %} selected{% endif %}>Select an option...</option>
+                  {% for opt in [["corporate_video", "Corporate video project"], ["corporate", "Corporate production (monthly retainer)"], ["commercial", "Commercial campaign"], ["testimonial", "Testimonial or interview video"], ["other", "Something else"]] %}
+                  <option value="{{ opt[0] }}"{% if opt[0] == svc.projectType %} selected{% endif %}>{{ opt[1] }}</option>
+                  {% endfor %}
+                </select>
+                <span class="form-error">Please select a project focus.</span>
+              </div>
+
+              <div class="form-group rd-field-full">
+                <label for="project-details" class="form-label">Tell us about the project</label>
+                <textarea id="project-details" name="details" class="form-textarea" rows="4" required minlength="10" placeholder="Timeline, budget and what you have in mind"></textarea>
+                <span class="form-error">Please supply a description (at least 10 characters).</span>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Send project details</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  {% include "footer.njk" %}
+  {% include "work-modal.njk" %}
+
+  <script src="{{ base }}js/google-forms.js?v={{ buildVersion }}"></script>
+  <script src="{{ base }}js/cinematic-hero.js?v={{ buildVersion }}"></script>
+  <script src="{{ base }}js/main.js?v={{ buildVersion }}"></script>
+  <script src="{{ base }}js/filmworks-work.js?v={{ buildVersion }}"></script>
+  {% include "mobile-cta.njk" %}
+</body>
+</html>

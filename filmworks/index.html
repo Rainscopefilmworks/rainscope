@@ -111,28 +111,24 @@ theme: filmworks
         </div>
         <div class="rd-grid rd-grid-work">
           {% for reel in workReels %}
-          <button
-            class="rd-tile video-gallery-item"
-            type="button"
-            id="{{ reel.title | slug }}"
-            data-project="{{ reel.title | slug }}"
-            data-title="{{ reel.title }}"
-            data-category="{{ reel.category }}"
-            data-description="{{ reel.description }}"
-            {% if reel.embed %}data-embed="{{ reel.embed }}"{% endif %}
-            {% if reel.video %}data-video="{{ reel.video }}"{% endif %}
-          >
-            <span class="rd-media rd-media-wide">
-              <video loop muted playsinline preload="none" data-deferred-work-video aria-hidden="true">
-                <source data-src="{{ reel.preview or reel.video }}" type="video/mp4">
-              </video>
-              <span class="rd-play" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
-            </span>
-            <span class="rd-caption">
-              <span class="rd-caption-title">{{ reel.title }}</span>
-              <span class="rd-caption-meta">{{ reel.category }}</span>
-            </span>
-          </button>
+          {% include "work-reel-tile.njk" %}
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section class="rd-section" id="business-video">
+      <div class="rd-wrap rd-split">
+        <div class="rd-col">
+          <h2 class="rd-h2">Video production for businesses</h2>
+          <p class="rd-lede">Pick the kind of video you need to see how we make it and what affects the cost.</p>
+        </div>
+        <div class="rd-col rd-col-wide rd-rows">
+          {% for item in filmworksPages %}
+          <article class="rd-row">
+            <h3 class="rd-h3"><a href="{{ base }}filmworks/{{ item.slug }}/">{{ item.serviceName }}</a></h3>
+            <p>{{ item.teaser }}</p>
+          </article>
           {% endfor %}
         </div>
       </div>
@@ -178,25 +174,7 @@ theme: filmworks
       </div>
     </section>
 
-    {% set shownTestimonials = testimonials | withTag("filmworks") %}
-    {% if shownTestimonials.length > 0 %}
-    <section class="rd-section rd-glow" id="testimonials" aria-label="Client testimonials">
-      <div class="rd-wrap">
-        <div class="rd-head">
-          <h2 class="rd-h2">What clients say</h2>
-          <p><span class="rd-stars" aria-hidden="true">★★★★★</span> {{ siteSettings.googleRating | default(5) }} on Google. <a class="rd-link" href="{{ siteSettings.googleMapsUrl | default('https://maps.app.goo.gl/UfKXqDaY4pjSpGc16') }}" target="_blank" rel="noopener noreferrer">Read all reviews</a></p>
-        </div>
-        <div class="rd-quotes">
-          {% for testimonial in shownTestimonials %}
-          <figure class="rd-quote">
-            <blockquote>{{ testimonial.quote }}</blockquote>
-            <figcaption>{{ testimonial.name }}</figcaption>
-          </figure>
-          {% endfor %}
-        </div>
-      </div>
-    </section>
-    {% endif %}
+    {% include "filmworks-quotes.njk" %}
 
     <section class="rd-section" id="contact">
       <div class="rd-wrap rd-split">
@@ -299,21 +277,7 @@ theme: filmworks
     </div>
   </dialog>
 
-  <div class="work-modal" id="workModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="workModalTitle">
-    <div class="work-modal-backdrop" data-close></div>
-    <div class="work-modal-content" role="document">
-      <button class="work-modal-close" type="button" aria-label="Close project">&times;</button>
-      <div class="work-modal-media">
-        <iframe id="workModalEmbed" title="Project video player" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" hidden></iframe>
-        <video id="workModalVideo" controls playsinline preload="metadata" hidden></video>
-      </div>
-      <div class="work-modal-info">
-        <p class="work-modal-category" id="workModalCategory"></p>
-        <h2 class="work-modal-title font-display" id="workModalTitle"></h2>
-        <p class="work-modal-description" id="workModalDescription"></p>
-      </div>
-    </div>
-  </div>
+  {% include "work-modal.njk" %}
 
     <script src="{{ base }}js/google-forms.js?v={{ buildVersion }}"></script>
   <script src="{{ base }}js/cinematic-hero.js?v={{ buildVersion }}"></script>

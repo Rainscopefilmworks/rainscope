@@ -23,10 +23,23 @@ const QUERIES = {
   liveServices: `*[_type == "liveService"] | order(sortOrder asc)`,
   liveProjects: `*[_type == "liveProject"] | order(sortOrder asc)`,
   filmworksServices: `*[_type == "filmworksService"] | order(sortOrder asc)`,
+  // reels are references to workReel documents; the templates match them by title.
+  filmworksPages: `*[_type == "filmworksPage"] | order(sortOrder asc){..., "reels": reels[]->title}`,
   faqItems: `*[_type == "faqItem"] | order(sortOrder asc)`,
   formCopy: `*[_type == "formCopy"][0]`,
   testimonials: `*[_type == "testimonial"] | order(sortOrder asc)`
 };
+
+// Files where a page that is not published in Sanity yet keeps its committed copy,
+// matched by slug. Publishing the page in Sanity replaces the whole committed copy.
+const MERGE_BY_SLUG = ["filmworksPages"];
+
+function mergeBySlug(local, remote) {
+  const slugs = new Set(remote.map((item) => item.slug));
+  return [...remote, ...local.filter((item) => !slugs.has(item.slug))].sort(
+    (a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99)
+  );
+}
 
 const LEGACY_SITE = "https://rainscopefilmworks.com";
 const PRIMARY_SITE = "https://rainscope.ca";
@@ -98,6 +111,10 @@ async function fetchFromSanity() {
     if (isEmpty && fs.existsSync(outPath)) {
       console.log(`[fetch-sanity] Skipped ${filename}.json (Sanity empty, kept local file)`);
       continue;
+    }
+
+    if (MERGE_BY_SLUG.includes(filename) && fs.existsSync(outPath)) {
+      result = mergeBySlug(JSON.parse(fs.readFileSync(outPath, "utf8")), result);
     }
 
     fs.writeFileSync(outPath, JSON.stringify(result, null, 2) + "\n");
