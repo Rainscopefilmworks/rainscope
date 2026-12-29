@@ -33,7 +33,7 @@ export async function onRequestGet({ request, env, params, waitUntil }) {
   }
   const desc = (item.description || "").replace(/\s+/g, " ").trim();
   const metaDesc = gearMetaDescription(item);
-  const title = gearTitle(item.name);
+  const title = gearTitle(item.name, item.slug);
   const h1 = '<h1 class="rs-visually-hidden">' + item.name.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") + "</h1>";
   const ld = {
     "@context": "https://schema.org",
