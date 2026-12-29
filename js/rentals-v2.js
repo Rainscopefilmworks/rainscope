@@ -94,7 +94,7 @@
     if ($title) $title.innerHTML = sub ? RS.esc(sub.name) : d ? RS.esc(d.name) + '<span class="rs-wide"> rentals in Vancouver</span>' : "All gear";
     if ($intro) { $intro.textContent = copy ? copy.intro : ""; $intro.hidden = !copy || Boolean(sub); }
     document.title = copy ? copy.title : homeTitle || "Rentals in Vancouver | Rainscope";
-    $h1.textContent = sub ? sub.name + " rentals in Vancouver" : d ? d.name + " rentals in Vancouver" : "Lighting, grip and camera rentals in Vancouver";
+    $h1.textContent = sub ? sub.name + " rentals in Vancouver" : d ? (copy && copy.h1) || d.name + " rentals in Vancouver" : "Lighting, grip and camera rentals in Vancouver";
   }
 
   function renderGrid() {

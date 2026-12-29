@@ -12,7 +12,14 @@ export async function onRequestGet({ request, env, params, waitUntil }) {
   try {
     item = await getGear({ env, range: null, slug: params.slug });
   } catch (e) {
-    item = null;
+    // The app is down or erroring: say "try again later" (503), not "no such gear" (404), so
+    // search engines keep the page. The page as built is sent and its script tries again.
+    const headers = new Headers(tpl.headers);
+    headers.delete("ETag");
+    headers.delete("Content-Length");
+    headers.set("Retry-After", "120");
+    headers.set("Cache-Control", "no-store");
+    return new Response(tpl.body, { status: 503, headers });
   }
   if (!item) {
     return new HTMLRewriter()
