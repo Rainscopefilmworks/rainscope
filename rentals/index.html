@@ -68,7 +68,7 @@ theme: rentals
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ base }}css/rentals-v2.css?v={{ buildVersion }}">
+  <link rel="stylesheet" href="/css/rentals-v2.css?v={{ buildVersion }}">
 </head>
 <body class="rs">
 {% include "rs-top.njk" %}
@@ -118,6 +118,7 @@ theme: rentals
       <div class="rs-pagebar__title" id="rs-title" aria-hidden="true">All gear</div>
       {% include "rs-actions.njk" %}
     </div>
+    <p class="rs-intro" id="rs-intro" hidden></p>
     <div class="rs-grid" id="rs-grid"></div>
     <div class="rs-status" id="rs-status" role="status" aria-live="polite"></div>
     <div id="rs-sentinel" aria-hidden="true" style="height:1px"></div>
@@ -127,8 +128,9 @@ theme: rentals
 {% endif %}
 {% if not closure.enabled %}
 {% include "rs-bottom.njk" %}
-<script src="{{ base }}js/rentals-v2-core.js?v={{ buildVersion }}"></script>
-<script src="{{ base }}js/rentals-v2.js?v={{ buildVersion }}"></script>
+<script type="application/json" id="rs-dept-copy">{}</script>
+<script src="/js/rentals-v2-core.js?v={{ buildVersion }}"></script>
+<script src="/js/rentals-v2.js?v={{ buildVersion }}"></script>
 {% endif %}
 </body>
 </html>

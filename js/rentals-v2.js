@@ -16,12 +16,25 @@
   var $sort = document.getElementById("rs-sort");
   var $sentinel = document.getElementById("rs-sentinel");
   var $h1 = document.getElementById("rs-h1");
+  var $intro = document.getElementById("rs-intro");
 
   var params = new URLSearchParams(location.search);
-  if (params.get("dept")) state.dept = params.get("dept");
-  if (params.get("sub")) state.sub = params.get("sub");
-  if (params.get("q")) state.q = params.get("q");
-  $q.value = state.q;
+  // Departments are pages (/rentals/lighting/). The server sends their titles and intros in #rs-dept-copy.
+  var sentCopy = {};
+  try { sentCopy = JSON.parse(document.getElementById("rs-dept-copy").textContent) || {}; } catch (e) { /* server text missing: plain headings */ }
+  var deptCopy = sentCopy.depts || {};
+  function readUrl() {
+    params = new URLSearchParams(location.search);
+    var m = location.pathname.match(/^\/rentals\/([^/]+)\/?$/);
+    state.dept = m ? decodeURIComponent(m[1]) : params.get("dept") || "all";
+    state.sub = params.get("sub") || "";
+    state.q = params.get("q") || "";
+    $q.value = state.q;
+  }
+  readUrl();
+  function deptPath(slug) { return slug === "all" ? "/rentals/" : "/rentals/" + encodeURIComponent(slug) + "/"; }
+  // The title is HTML-escaped in the page source, so let the browser decode it.
+  var homeTitle = state.dept === "all" ? document.title : new DOMParser().parseFromString(sentCopy.homeTitle || "", "text/html").body.textContent;
 
   function skeletons(n) {
     var s = "";
@@ -57,9 +70,9 @@
     var rows = [{ slug: "all", name: "All gear", count: total }].concat(departments);
     $depts.innerHTML = rows.map(function (d) {
       var open = state.dept === d.slug;
-      var html = '<button type="button" class="rs-dept" data-dept="' + RS.esc(d.slug) + '"' +
+      var html = '<a class="rs-dept" href="' + RS.esc(deptPath(d.slug)) + '" data-dept="' + RS.esc(d.slug) + '"' +
         (open && !state.sub ? ' aria-current="page"' : "") + (open ? ' aria-expanded="true"' : "") + "><span>" + RS.esc(d.name) +
-        '</span><span class="rs-dept__n">' + d.count + "</span></button>";
+        '</span><span class="rs-dept__n">' + d.count + "</span></a>";
       // The open department lists its subcategories right under it.
       if (open && d.subcategories && d.subcategories.length) {
         html += '<div class="rs-subs">' + d.subcategories.map(function (s) {
@@ -77,7 +90,10 @@
     var d = departments.find(function (x) { return x.slug === state.dept; });
     var sub = d && state.sub && (d.subcategories || []).find(function (x) { return x.slug === state.sub; });
     var $title = document.getElementById("rs-title");
-    if ($title) $title.textContent = sub ? sub.name : d ? d.name : "All gear";
+    var copy = d && deptCopy[d.slug];
+    if ($title) $title.innerHTML = sub ? RS.esc(sub.name) : d ? RS.esc(d.name) + '<span class="rs-wide"> rentals in Vancouver</span>' : "All gear";
+    if ($intro) { $intro.textContent = copy ? copy.intro : ""; $intro.hidden = !copy || Boolean(sub); }
+    document.title = copy ? copy.title : homeTitle || "Rentals in Vancouver | Rainscope";
     $h1.textContent = sub ? sub.name + " rentals in Vancouver" : d ? d.name + " rentals in Vancouver" : "Camera, lens, lighting and grip rentals in Vancouver";
   }
 
@@ -119,19 +135,23 @@
 
   function syncUrl() {
     var p = new URLSearchParams(location.search);
-    if (state.dept === "all") p.delete("dept"); else p.set("dept", state.dept);
+    p.delete("dept");
     if (state.sub && state.dept !== "all") p.set("sub", state.sub); else p.delete("sub");
     if (state.q) p.set("q", state.q); else p.delete("q");
     var s = p.toString();
-    history.replaceState(null, "", location.pathname + (s ? "?" + s : ""));
+    history.replaceState(null, "", deptPath(state.dept) + (s ? "?" + s : ""));
   }
 
+  var keep = 0; // cards the server sent: show at least that many first, so the page doesn't shrink
   function reset() {
-    state.shown = PAGE;
+    var wasSent = keep > 0;
+    state.shown = keep || PAGE;
+    keep = 0;
     syncUrl();
     heading();
     renderDepts();
     renderGrid();
+    if (wasSent) $grid.querySelectorAll(".rs-in").forEach(function (el) { el.classList.remove("rs-in"); }); // already on screen: no fade-in
     check();
   }
 
@@ -184,10 +204,19 @@
   // ---------- Events ----------
   $depts.addEventListener("click", function (e) {
     var b = e.target.closest("[data-dept]");
-    if (!b) return;
-    state.dept = b.getAttribute("data-dept");
+    if (!b || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // open in a new tab as usual
+    if (!all.length) return; // gear not loaded yet: follow the link
+    e.preventDefault();
+    var dept = b.getAttribute("data-dept");
+    if (dept !== state.dept) history.pushState(null, "", deptPath(dept) + location.search);
+    state.dept = dept;
     state.sub = b.getAttribute("data-sub") || "";
     window.scrollTo(0, 0);
+    reset();
+  });
+  window.addEventListener("popstate", function () {
+    if (!all.length) { load(); return; }
+    readUrl();
     reset();
   });
   var t;
@@ -228,7 +257,10 @@
 
   // ---------- Load ----------
   function load() {
-    $grid.innerHTML = skeletons(10);
+    // The server already sent this page's cards: keep them on screen until the live list arrives.
+    var sent = all.length ? 0 : $grid.querySelectorAll(".rs-card").length;
+    if (sent) keep = Math.max(PAGE, sent);
+    else $grid.innerHTML = skeletons(10);
     $status.textContent = "";
     RS.getJSON("/api/rentals/catalog" + RS.query())
       .then(function (data) {
