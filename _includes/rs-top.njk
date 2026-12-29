@@ -1,16 +1,7 @@
 {% if closure.enabled %}<div class="rs-closure" role="status"><span class="rs-closure__dot" aria-hidden="true"></span><strong>{{ closure.title }}</strong> <span>{{ closure.text }}</span></div>{% endif %}
 {% if closure.enabled %}<script>if(/^\/rentals\/(item|quote)/.test(location.pathname))location.replace("/rentals/");</script>{% endif %}
 <a class="rs-visually-hidden" href="#rs-content">Skip to gear</a>
-<header class="rs-header">
-  <div class="rs-header__in">
-    <a class="rs-logo" href="/"><img src="https://media.rainscope.ca/android-chrome-192x192.png" alt="" width="24" height="24">Rainscope</a>
-    <nav class="rs-nav" aria-label="Main">
-      {% for item in siteSettings.nav %}{% if item.slug != 'shop' %}
-      <a href="/{{ item.href }}"{% if item.slug == "rentals" %} aria-current="page"{% endif %}>{{ item.label }}</a>
-      {% endif %}{% endfor %}
-    </nav>
-  </div>
-</header>
+{% include "header.njk" %}
 <dialog class="rs-modal" data-login-modal aria-labelledby="rs-login-title">
   <form method="dialog" class="rs-modal__x"><button aria-label="Close">&times;</button></form>
   <h2 id="rs-login-title" class="rs-modal__title">Log in</h2>
