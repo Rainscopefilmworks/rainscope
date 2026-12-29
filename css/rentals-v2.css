@@ -49,6 +49,9 @@ body.rs {
 /* Log in and Quote live in the page: one row under the header, with the page's own title, breadcrumbs or steps on the left. */
 .rs-pagebar { display: flex; align-items: center; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap; min-height: 38px; }
 .rs-pagebar__title { font-size: 18px; font-weight: 600; letter-spacing: -.01em; min-width: 0; }
+/* Phones show just "Lighting", so the title stays on one row with Log in and Quote. */
+@media (max-width: 600px) { .rs-pagebar__title .rs-wide { display: none; } }
+.rs-intro { margin: -4px 0 0; max-width: 720px; font-size: 14px; line-height: 1.5; color: var(--rs-text-2); }
 .rs-pagebar--item, .rs-pagebar--quote { margin: 0 auto; padding: 12px 24px 0; }
 .rs-pagebar--item { max-width: 1120px; }
 .rs-pagebar--quote { max-width: 1180px; }
@@ -145,6 +148,9 @@ button.rs-login { font: inherit; font-size: 14px; font-weight: 500; background: 
 .rs-depts { display: flex; flex-direction: column; gap: 2px; }
 .rs-dept { font-size: 14px; text-align: left; display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; min-height: 32px; padding: 0 10px; border: 0; border-radius: var(--rs-radius); cursor: pointer; background: transparent; color: var(--rs-text-2); }
 .rs-dept:hover { background: rgba(255,255,255,.04); }
+/* Departments are links: same look as the subcategory buttons, not link blue. */
+.rs a.rs-dept, .rs a.rs-dept:hover { color: var(--rs-text-2); font-size: inherit; }
+.rs a.rs-dept[aria-current="page"] { color: #fff; }
 .rs-dept[aria-current="page"] { background: rgba(0,148,198,.16); color: var(--rs-text); font-weight: 600; }
 .rs-subs { display: flex; flex-direction: column; gap: 2px; margin: 2px 0 6px 12px; padding-left: 8px; border-left: 1px solid rgba(255,255,255,.12); }
 .rs-dept--sub { font-size: 13px; min-height: 28px; }

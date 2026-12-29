@@ -79,7 +79,7 @@
     var added = RS.inQuote(item.slug);
     var out = item.freeForDates != null && item.freeForDates <= 0;
     var today = new Date().toISOString().slice(0, 10);
-    var crumbsDept = '<a href="/rentals/?dept=' + encodeURIComponent(item.departmentSlug) + '">' + RS.esc(item.department) + "</a>";
+    var crumbsDept = '<a href="/rentals/' + encodeURIComponent(item.departmentSlug) + '/">' + RS.esc(item.department) + "</a>";
 
     var avail = "";
     if (d && item.freeForDates != null) {
