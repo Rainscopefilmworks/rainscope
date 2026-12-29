@@ -234,8 +234,8 @@ POST_SCHEMA = {
     "additionalProperties": False,
     "required": ["title", "meta_description", "intro", "trends", "closing", "keywords"],
     "properties": {
-        "title": {"type": "string", "description": "SEO title, max ~65 chars"},
-        "meta_description": {"type": "string", "description": "Max ~155 chars"},
+        "title": {"type": "string", "description": "SEO title, max 60 chars"},
+        "meta_description": {"type": "string", "description": "Max 155 chars"},
         "intro": {"type": "string", "description": "Markdown, 1-2 short paragraphs"},
         "trends": {
             "type": "array",
@@ -520,9 +520,18 @@ def validate(post: dict, inventory: list[dict], crawl: list[dict]) -> dict:
     if len(trends) < 2:
         raise RuntimeError(f"only {len(trends)} usable trends after validation")
     post["trends"] = trends
-    post["title"] = (post.get("title") or "").strip()[:110]
-    post["meta_description"] = (post.get("meta_description") or "").strip()[:170]
+    post["title"] = trim_words((post.get("title") or "").strip(), 60)
+    post["meta_description"] = trim_words((post.get("meta_description") or "").strip(), 155)
     return post
+
+
+def trim_words(s: str, limit: int) -> str:
+    """Cut s to at most `limit` chars, at a whole word."""
+    if len(s) <= limit:
+        return s
+    cut = s[:limit + 1]
+    cut = cut[:cut.rfind(" ")] if " " in cut[:limit + 1].strip() else s[:limit]
+    return cut.rstrip(" ,;:-&")
 
 
 def yaml_str(s: str) -> str:

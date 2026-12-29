@@ -1,6 +1,6 @@
 ---
 title: "COLBOR CL600, SmallHD Ultra 7 & More: Vancouver Gear Rentals"
-description: "This week's trending film and live gear: COLBOR CL600, SmallHD ULTRA 7 Bolt 6, Azden SGM-PX, Blackmagic Camera 3.6 streaming, and haze. Rent it in Vancouver."
+description: "Trending gear for Dec 28, 2026: COLBOR CL600, SmallHD Ultra 7 and more, plus close matches you can rent from Rainscope in Vancouver."
 date: 2026-12-28
 permalink: /blog/colbor-cl600-smallhd-ultra-7-more-vancouver-gear-rentals-2026-12-28/
 writer: claude

@@ -1,6 +1,6 @@
 ---
-title: "NANLUX Gobo Projector, Lectrosonics L1 Lav & Vancouver Rentals"
-description: "Trending gear for Dec 21, 2026: NANLUX projection optics, Lectrosonics L1 lav, Lomography Petzval 35, USB4 media tools, big V-Mounts. Rent close matches in Vancouver."
+title: "NANLUX Gobo, Lectrosonics L1 Lav & Vancouver Rentals"
+description: "Trending gear for Dec 21, 2026: NANLUX gobo projector, Lectrosonics L1 lav, Lomography Petzval 35 and big V-Mounts. Rent close matches in Vancouver."
 date: 2026-12-21
 permalink: /blog/nanlux-gobo-projector-lectrosonics-l1-lav-vancouver-rentals-2026-12-21/
 writer: claude
