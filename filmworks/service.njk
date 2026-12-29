@@ -226,7 +226,7 @@ theme: filmworks
                 <label for="project-type" class="form-label">Project focus</label>
                 <select id="project-type" name="type" class="form-select" required>
                   <option value="" disabled{% if not svc.projectType %} selected{% endif %}>Select an option...</option>
-                  {% for opt in [["corporate_video", "Corporate video project"], ["corporate", "Corporate production (monthly retainer)"], ["commercial", "Commercial campaign"], ["testimonial", "Testimonial or interview video"], ["other", "Something else"]] %}
+                  {% for opt in [["corporate_video", "Corporate video project"], ["corporate", "Corporate production (monthly retainer)"], ["commercial", "Commercial campaign"], ["brand_story", "Brand story video"], ["other", "Something else"]] %}
                   <option value="{{ opt[0] }}"{% if opt[0] == svc.projectType %} selected{% endif %}>{{ opt[1] }}</option>
                   {% endfor %}
                 </select>

@@ -100,7 +100,7 @@ export default defineType({
         list: [
           { title: "Corporate video project", value: "corporate_video" },
           { title: "Commercial campaign", value: "commercial" },
-          { title: "Testimonial / interview video", value: "testimonial" }
+          { title: "Brand story video", value: "brand_story" }
         ]
       },
       group: "contact"

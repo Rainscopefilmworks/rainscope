@@ -139,7 +139,7 @@ const SERVICE_LABELS = [
   "High-End Commercial Campaign",
   "Corporate Production (Monthly Retainer)",
   "Corporate Video Project",
-  "Testimonial / Interview Video",
+  "Brand Story Video",
   "Music Video Production",
   "Specialized Cinematography / Other",
 ];

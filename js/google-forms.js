@@ -4,7 +4,7 @@
     commercial: "High-End Commercial Campaign",
     corporate: "Corporate Production (Monthly Retainer)",
     corporate_video: "Corporate Video Project",
-    testimonial: "Testimonial / Interview Video",
+    brand_story: "Brand Story Video",
     music: "Music Video Production",
     other: "Specialized Cinematography / Other",
   };

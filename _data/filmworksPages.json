@@ -3,12 +3,12 @@
     "slug": "corporate-video",
     "sortOrder": 1,
     "title": "Corporate Video Production Vancouver | Rainscope Filmworks",
-    "description": "Corporate video production in Vancouver: company stories, internal communications, event coverage and monthly video retainers from one local crew.",
+    "description": "Corporate video production in Vancouver: company profiles, internal communications, event coverage and monthly video retainers from one local crew.",
     "crumb": "Corporate video",
     "serviceName": "Corporate video production",
-    "teaser": "Company stories, internal communications and monthly video retainers for teams that need steady output.",
+    "teaser": "Company profiles, internal communications and monthly video retainers for teams that need steady output.",
     "heroTitle": "Corporate Video Production in Vancouver",
-    "lede": "Company stories, internal communications and recurring content, planned, filmed and edited by one Vancouver crew.",
+    "lede": "Company profiles, internal communications and recurring content, planned, filmed and edited by one Vancouver crew.",
     "heroImage": "assets/filmworks/corporate-video.jpg",
     "heroAlt": "A speaker presenting to a full room at a corporate event, from a Rainscope Filmworks corporate video",
     "coverTitle": "Video your company can put to work",
@@ -17,7 +17,7 @@
       "Rainscope Filmworks is based in Vancouver and works from its own cameras, lenses, lighting and audio gear, so the crew and the equipment come from one place."
     ],
     "covers": [
-      { "title": "Company stories", "text": "A clear film about who you are and why you do the work, built around your leadership and your team." },
+      { "title": "Company profiles", "text": "A clear overview of what you do and who you do it for, built around your leadership and your team." },
       { "title": "Internal communications", "text": "Leadership updates, announcements and staff messages that people can watch when it suits them." },
       { "title": "Event coverage", "text": "Conferences, talks and company gatherings filmed and cut into something you can share afterwards." },
       { "title": "Monthly video retainers", "text": "A regular schedule of filming and editing for teams that need new video every month, without starting from zero each time." }
@@ -53,22 +53,22 @@
     "slug": "commercial-video",
     "sortOrder": 2,
     "title": "Commercial Video Production Vancouver | Rainscope Filmworks",
-    "description": "Commercial video production in Vancouver: brand films, product launches and ad campaigns for broadcast, digital and social, from concept to final cut.",
+    "description": "Commercial video production in Vancouver: ads, product launches and campaigns for broadcast, digital and social, from concept to final cut.",
     "crumb": "Commercial video",
     "serviceName": "Commercial video production",
-    "teaser": "Brand films, product launches and ad campaigns made for broadcast, digital and social.",
+    "teaser": "Ads, product launches and campaigns made for broadcast, digital and social.",
     "heroTitle": "Commercial Video Production in Vancouver",
-    "lede": "Brand films, product launches and ad campaigns with the look of a film set, made for the platform they will run on.",
+    "lede": "Ads, product launches and campaigns with the look of a film set, made for the platform they will run on.",
     "heroImage": "assets/filmworks/commercial-video.jpg",
     "heroAlt": "Candles and wine bottles on a dinner table, from a Rainscope Filmworks spec ad",
     "heroVideo": "https://media.rainscope.ca/work/work-7.mp4",
-    "coverTitle": "Ads and brand films built around one idea",
+    "coverTitle": "Ads built around one idea",
     "coverIntro": [
       "A good commercial says one thing and says it well. We help you find that one thing, then use casting, light, camera and sound to make people remember it.",
       "Our crew also makes narrative films, and that shows in the commercial work: lighting with intent, performances that feel real, and an edit that holds attention."
     ],
     "covers": [
-      { "title": "Brand films", "text": "Longer pieces about what your company stands for, made for your website, a launch or a campaign." },
+      { "title": "Ad campaigns", "text": "One idea carried across a set of spots, so people recognize you wherever they see it." },
       { "title": "Product launches", "text": "Product shots and story together, showing what is new and why someone should want it." },
       { "title": "Broadcast and online ads", "text": "Spots planned from the start for the length and format of the place they will run." },
       { "title": "Social campaigns", "text": "Short edits with a strong opening, made for reach and for watching on a phone." }
@@ -101,53 +101,53 @@
     "contactIntro": "Tell us what you are launching, where the ad will run and roughly what you have to spend. We reply within 24 hours with next steps."
   },
   {
-    "slug": "testimonial-video",
+    "slug": "brand-story-video",
     "sortOrder": 3,
-    "title": "Testimonial Video Production Vancouver | Rainscope Filmworks",
-    "description": "Testimonial and interview video production in Vancouver. We plan the questions, light the room, record clean sound and edit your customers' own words.",
-    "crumb": "Testimonial video",
-    "serviceName": "Testimonial and interview video production",
-    "teaser": "Customer stories and interviews, filmed so people are comfortable and sound like themselves.",
-    "heroTitle": "Testimonial and Interview Videos in Vancouver",
-    "lede": "Your customers and your team, in their own words, with good light, clean sound and an edit that gets to the point.",
-    "heroImage": "assets/filmworks/testimonial-video.jpg",
+    "title": "Brand Story Video Production in Vancouver | Rainscope",
+    "description": "Brand video production in Vancouver. We film brand stories about the people, the place and the reason behind your business.",
+    "crumb": "Brand stories",
+    "serviceName": "Brand story video production",
+    "teaser": "Short films about the people, the place and the reason behind your business.",
+    "heroTitle": "Brand Story Videos in Vancouver",
+    "lede": "Short films about the people, the place and the reason behind your business, made by a crew that also makes narrative films.",
+    "heroImage": "assets/filmworks/brand-story-video.jpg",
     "heroAlt": "A man in a white T-shirt seated in front of a red railing, from a Rainscope Filmworks video",
-    "coverTitle": "Let people hear it from someone who knows",
+    "coverTitle": "Show people who they are buying from",
     "coverIntro": [
-      "Buyers trust a customer more than a sales page. A testimonial video lets that customer explain what the problem was, what changed and why they would choose you again.",
-      "The hard part is making someone who is not an actor feel at ease. We keep the setup calm, talk instead of reading from a script, and give people room to answer again."
+      "An ad asks for a sale. A brand story gives people a reason to care first: who started the business, what they believe and what it looks like when the work is done well.",
+      "Our brand video production comes from a crew that also makes short films, so we look for the same things in your story: a person to follow, something at stake and a moment that stays with you."
     ],
     "covers": [
-      { "title": "Customer testimonials", "text": "One customer telling the story of working with you, cut down to the moments that matter." },
-      { "title": "Case study videos", "text": "An interview combined with footage of the work itself, so viewers see the result as well as hear about it." },
-      { "title": "Team and founder interviews", "text": "The people behind the company, for your website, hiring or a launch." },
-      { "title": "Expert and panel interviews", "text": "Clear answers from people who know the subject, filmed at your office or on location." }
+      { "title": "Founder stories", "text": "Why the business exists, told by the person who started it, with the place and the work on screen." },
+      { "title": "Behind the work", "text": "How the product is made or the service is done, filmed with the people who do it every day." },
+      { "title": "Community and place", "text": "The neighbourhood, the regulars and the team that make your business what it is." },
+      { "title": "Customer stories", "text": "A customer's own account of what changed for them, filmed as a story and not as a sales pitch." }
     ],
-    "stepsTitle": "How an interview shoot works",
+    "stepsTitle": "How a brand story comes together",
     "steps": [
-      { "title": "Choose the story", "text": "We talk through who to interview and what a viewer should take away, then draft questions together." },
-      { "title": "Prepare the guest", "text": "Your guest knows the topics, the timing and what to wear before the day, so nothing is a surprise." },
-      { "title": "Film the conversation", "text": "We light the space, record clean sound and lead a relaxed conversation. We can film supporting footage on the same visit." },
-      { "title": "Edit to the point", "text": "We keep the strongest answers in the speaker's own words, and you review the cut before it is finished." }
+      { "title": "Find the story", "text": "We talk with you about how the business started, who is in it and what you want people to feel, then agree on one story to tell." },
+      { "title": "Plan the film", "text": "We choose the people, the places and the moments to capture, and send you an outline and a quote." },
+      { "title": "Film real moments", "text": "We record conversations and the work as it happens, with proper light and sound, and keep it relaxed for anyone new to the camera." },
+      { "title": "Shape it in the edit", "text": "We build the film around the strongest moments, finish the colour and sound, and you review the cut before delivery." }
     ],
-    "workTitle": "Real people on camera",
-    "workIntro": "Examples of our work with real people and local businesses. Select one to watch.",
-    "reels": ["All City Athletics", "Corporate Story", "Glorydays Fine Goods"],
+    "workTitle": "Stories we have filmed",
+    "workIntro": "A Main Street clothing store, a gym community and a company event. Select one to watch.",
+    "reels": ["Glorydays Fine Goods", "All City Athletics", "Corporate Story"],
     "costTitle": "What affects the cost",
-    "costIntro": "Interview videos are usually simpler to film than a commercial. The quote depends mostly on these things.",
+    "costIntro": "Every brand story is quoted for the job. These things change the number most.",
     "costItems": [
-      { "title": "How many people", "text": "Several interviews at one location in one day cost less per video than a separate visit for each." },
-      { "title": "Location", "text": "A quiet room you already have is the simplest option. Travel or a rented space adds to the cost." },
-      { "title": "Supporting footage", "text": "Filming the work, the product or the place takes extra time, and makes the finished video stronger." },
-      { "title": "Number of cuts", "text": "A full version plus short clips for social takes more editing than one video." }
+      { "title": "People and places", "text": "One person in one location is the simplest version. More voices and more places need more filming time." },
+      { "title": "Filming days", "text": "Some stories fit in a day. Others need separate visits, such as an opening, a harvest or a busy weekend." },
+      { "title": "Crew and equipment", "text": "A small crew suits a quiet interview. A more cinematic look needs more lighting, camera support and people." },
+      { "title": "Length and versions", "text": "A main film plus short cuts for social takes more editing than one video." }
     ],
     "faqs": [
-      { "question": "What questions should we ask in a testimonial video?", "answer": "Ask what the problem was, why they chose you, what working together was like and what is different now. We help you write the questions for your business." },
-      { "question": "What if our customer is nervous on camera?", "answer": "Most people are at first. We treat it as a conversation, there is no script to memorize, and any answer can be done again." },
-      { "question": "How long should a testimonial video be?", "answer": "Short enough to hold attention. One to two minutes is a common length for a website, with shorter clips for social." },
-      { "question": "Can you film several testimonials in one day?", "answer": "Yes, if the guests can come to one location. Tell us how many people you have in mind and we will plan the schedule." }
+      { "question": "What is a brand story video?", "answer": "It is a short film about the people and the purpose behind a business. It builds trust and recognition, where an ad promotes one product or offer." },
+      { "question": "How long should a brand story video be?", "answer": "Long enough to tell one story well. Two to three minutes is a common length for a website, with shorter cuts for social." },
+      { "question": "Do we need a script?", "answer": "Usually not. We plan the questions and the scenes, and people speak in their own words. If your story needs narration, we can write it with you." },
+      { "question": "What if we are not comfortable on camera?", "answer": "Most people are not at first. We treat it as a conversation, and any answer can be done again." }
     ],
-    "projectType": "testimonial",
-    "contactIntro": "Tell us who you would like to interview, when you need it and roughly what you have to spend. We reply within 24 hours with next steps."
+    "projectType": "brand_story",
+    "contactIntro": "Tell us a little about your business, when you need the film and roughly what you have to spend. We reply within 24 hours with next steps."
   }
 ]
