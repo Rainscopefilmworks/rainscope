@@ -390,11 +390,11 @@
   });
   on(renderBar);
 
-  // The header only shows its bottom hairline once the page has scrolled under it.
+  // Like the home page: the site header is clear at the top and turns solid once the page scrolls under it.
   (function () {
-    var hd = document.querySelector(".rs-header");
+    var hd = document.querySelector("header.site-header");
     if (!hd) return;
-    function stuck() { hd.classList.toggle("is-stuck", window.scrollY > 4); }
+    function stuck() { hd.classList.toggle("is-scrolled", window.scrollY > 8); }
     window.addEventListener("scroll", stuck, { passive: true });
     stuck();
   })();
