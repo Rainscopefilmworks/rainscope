@@ -1,4 +1,20 @@
 const { execSync } = require("child_process");
+const fs = require("fs");
+
+// Small copies of big photos and the hero video (see scripts/optimize-media.mjs).
+// Only touches <img src>, data-images, data-poster and <source src>; meta tags and schema keep the originals.
+function loadMediaOpt() {
+  try {
+    return JSON.parse(fs.readFileSync("_data/mediaOpt.json", "utf8"));
+  } catch (err) {
+    return {};
+  }
+}
+// Muted background videos only (the small copies have no sound track).
+const SMALL_VIDEOS = {
+  "https://media.rainscope.ca/hero-videov3.mp4": "/assets/filmworks/hero-reel-web.mp4",
+  "https://media.rainscope.ca/work/work-9.mp4": "/assets/filmworks/work-9-preview-web.mp4",
+};
 
 module.exports = function (eleventyConfig) {
   eleventyConfig.addGlobalData("buildVersion", () => {
@@ -7,6 +23,23 @@ module.exports = function (eleventyConfig) {
     } catch (err) {
       return String(Date.now());
     }
+  });
+
+  eleventyConfig.addTransform("mediaOpt", (content, outputPath) => {
+    if (!outputPath || !outputPath.endsWith(".html")) return content;
+    const opt = loadMediaOpt();
+    const pick = (url, size) => (opt[url] && opt[url][size]) || url;
+    let out = content.replace(/data-images='([^']*)'/g, (m, json) =>
+      `data-images='${json.replace(/https:\/\/media\.rainscope\.ca\/[^"&\\\s]+/g, (u) => pick(u, "full"))}'`
+    );
+    out = out.replace(/(<img\b[^>]*?\ssrc=")([^"]+)(")/g, (m, a, u, c) => a + pick(u, "card") + c);
+    out = out.replace(/(style="[^"]*url\(')([^']+)('\))/g, (m, a, u, c) => a + pick(u, "card") + c);
+    out = out.replace(/(\sdata-poster=")([^"]+)(")/g, (m, a, u, c) => a + pick(u, "card") + c);
+    for (const [from, to] of Object.entries(SMALL_VIDEOS)) {
+      out = out.split(`<source src="${from}"`).join(`<source src="${to}"`);
+      out = out.split(`<source data-src="${from}"`).join(`<source data-src="${to}"`);
+    }
+    return out;
   });
 
   eleventyConfig.addPassthroughCopy("css");
