@@ -41,8 +41,8 @@ export default defineType({
       group: "seo",
       validation: (rule) => rule.required().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, { name: "lowercase words joined by hyphens" })
     }),
-    defineField({ name: "title", type: "string", title: "Page title (Google)", group: "seo", validation: (rule) => rule.required().max(65) }),
-    defineField({ name: "description", type: "text", rows: 3, title: "Meta description", group: "seo", validation: (rule) => rule.required().max(160) }),
+    defineField({ name: "title", type: "string", title: "Page title (Google)", group: "seo", validation: (rule) => rule.required().max(60) }),
+    defineField({ name: "description", type: "text", rows: 3, title: "Meta description", group: "seo", validation: (rule) => rule.required().max(155) }),
     defineField({ name: "serviceName", type: "string", title: "Service name", description: "Used in links from the Filmworks page and in Google's structured data.", group: "seo", validation: (rule) => rule.required() }),
     defineField({ name: "crumb", type: "string", title: "Short name", description: "Shown in the breadcrumb.", group: "seo", validation: (rule) => rule.required() }),
     defineField({ name: "teaser", type: "text", rows: 2, title: "Teaser", description: "One line shown where other pages link here.", group: "seo" }),

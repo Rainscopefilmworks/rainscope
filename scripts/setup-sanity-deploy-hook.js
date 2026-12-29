@@ -25,7 +25,7 @@ const CF_API = "https://api.cloudflare.com/client/v4";
 const DEPLOY_HOOK_NAME = "Sanity CMS publish";
 const SANITY_WEBHOOK_NAME = "Cloudflare Pages rebuild";
 const CONTENT_FILTER =
-  '_type in ["siteSettings","page","film","workReel","teamMember","liveService","liveProject","filmworksService","faqItem","formCopy","testimonial"]';
+  '_type in ["siteSettings","page","film","workReel","teamMember","liveService","liveProject","filmworksService","filmworksPage","faqItem","formCopy","testimonial"]';
 
 const projectId = process.env.SANITY_PROJECT_ID;
 const dataset = process.env.SANITY_DATASET || "production";
