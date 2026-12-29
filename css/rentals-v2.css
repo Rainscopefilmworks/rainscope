@@ -29,6 +29,9 @@ body.rs {
 .rs a:not(:is(.site-header, .site-footer) a) { color: var(--rs-blue); text-decoration: none; }
 .rs a:not(:is(.site-header, .site-footer) a):hover { color: var(--rs-blue-hi); }
 .rs .site-header, .rs .site-footer { font-family: var(--font-sans); }
+/* See-through header with a soft tint of the rentals blue; a little firmer once the page has scrolled under it. */
+body.rs header.site-header { background-color: rgba(0, 148, 198, .08); border-bottom-color: rgba(92, 196, 234, .14); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+body.rs header.site-header.is-scrolled { background-color: rgba(9, 24, 34, .62); border-bottom-color: rgba(92, 196, 234, .22); }
 .rs button { font: inherit; }
 .rs-visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
