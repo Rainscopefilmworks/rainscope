@@ -3,7 +3,7 @@
 Every Monday at 7:00 AM the always-on Linux server (or a Mac, see below):
 
 1. crawls the gear news sites in `sources.json` with [crawl4AI](https://github.com/unclecode/crawl4ai),
-2. loads the live rental inventory from the Square catalog proxy (same feed as `/rentals/`),
+2. loads the rental inventory from the saved gear list `_data/rentalCatalog.json` (the same list `/rentals/` shows),
 3. asks Claude, through the Claude Code CLI signed in with the Rainscope Claude subscription (no API key), to pick 4 to 5 trending film / live-AV items and match each to gear we rent,
 4. writes `blog/posts/<date>-<slug>.md` and pushes it to a `gear-blog/<date>` draft branch (Cloudflare builds a preview of it),
 5. posts the draft and its preview link to Discord. Reply to that message:

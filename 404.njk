@@ -1,0 +1,42 @@
+---
+permalink: /404.html
+eleventyExcludeFromCollections: true
+---
+{% set base = "/" %}
+{% set pageTitle = "Page not found | Rainscope" %}
+{% set pageDescription = "That page doesn't exist. Head back to Rainscope Rentals, Filmworks or Live." %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, follow">
+  {% include "seo-head.njk" %}
+  <link rel="stylesheet" href="/css/style.css?v={{ buildVersion }}">
+  <link rel="stylesheet" href="/css/cinematic.css?v={{ buildVersion }}">
+  <link rel="stylesheet" href="/css/redesign.css?v={{ buildVersion }}">
+</head>
+<body class="theme-about rd-page">
+  {% include "header.njk" %}
+
+  <main class="site-content nf-page" style="padding-top: 0;">
+    <section class="nf-hero">
+      <div class="nf-bg" aria-hidden="true"></div>
+      <div class="rd-wrap nf-inner">
+        <p class="nf-code" aria-hidden="true">404</p>
+        <h1>This page has self wrapped</h1>
+        <p class="nf-lede">The address you followed doesn't lead anywhere. Pick up where you left off:</p>
+        <div class="nf-cards">
+          <a class="nf-card nf-green" href="/rentals/"><span class="nf-label">Rentals</span><span class="nf-desc">Cameras, lenses, lighting and grip</span><span class="nf-go" aria-hidden="true">&rarr;</span></a>
+          <a class="nf-card nf-blue" href="/filmworks/"><span class="nf-label">Filmworks</span><span class="nf-desc">Video production and films</span><span class="nf-go" aria-hidden="true">&rarr;</span></a>
+          <a class="nf-card nf-lav" href="/live/"><span class="nf-label">Live</span><span class="nf-desc">Sound, video and crew for events</span><span class="nf-go" aria-hidden="true">&rarr;</span></a>
+        </div>
+        <p class="nf-home"><a href="/">Back to the homepage</a></p>
+      </div>
+    </section>
+  </main>
+
+  {% include "footer.njk" %}
+  <script src="/js/main.js?v={{ buildVersion }}"></script>
+</body>
+</html>

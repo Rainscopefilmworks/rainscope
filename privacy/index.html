@@ -1,0 +1,72 @@
+---
+permalink: /privacy/
+---
+{% set base = page.url | basePath %}
+{% set pageTitle = "Privacy Policy | Rainscope" %}
+{% set pageDescription = "How Rainscope collects, uses and protects personal information from our website, enquiry forms and rental quotes." %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  {% include "seo-head.njk" %}
+  <link rel="stylesheet" href="{{ base }}css/style.css?v={{ buildVersion }}">
+  <link rel="stylesheet" href="{{ base }}css/cinematic.css?v={{ buildVersion }}">
+  <link rel="stylesheet" href="{{ base }}css/redesign.css?v={{ buildVersion }}">
+</head>
+<body class="theme-about rd-page">
+  {% include "header.njk" %}
+
+  <main class="site-content" style="padding-top: 0;">
+    <section class="rd-hero-plain">
+      <div class="rd-wrap rd-hero-content">
+        <h1>Privacy policy</h1>
+        <p>Last updated December 26, 2026</p>
+      </div>
+    </section>
+
+    <section class="rd-section" style="padding-top: clamp(2rem, 4vw, 3rem);">
+      <div class="rd-wrap rd-legal">
+        <p>This policy explains what personal information Rainscope Filmworks ("Rainscope", "we") collects through rainscope.ca, why, and who handles it. We are based in Vancouver, BC, and follow Canada's Personal Information Protection and Electronic Documents Act (PIPEDA) and BC's Personal Information Protection Act.</p>
+
+        <h2>What we collect</h2>
+        <h3>When you send us an enquiry</h3>
+        <p>The Filmworks and Live forms ask for your name, your email address, the type of project or event, and the details you choose to write. We use this only to reply to you and to plan and quote your work.</p>
+
+        <h3>When you request a rental quote</h3>
+        <p>When you request or book a rental, we collect your name, email address, phone number (if you give one), the gear and dates you chose, and any notes. We use it to prepare your quote and, if you go ahead, your booking. Payments are handled by our payment processor (see below).</p>
+
+        <h3>When you visit the site</h3>
+        <p>We use PostHog analytics to understand how people use the site and to fix problems. It records the pages you visit, what you click or tap, how far you scroll, taps that seem to do nothing, and technical details such as your browser, device type, errors, page load speed, the page you came from, and your approximate location based on your IP address. It also records anonymous session replays, which are a playback of how you moved around and used the pages. Anything you type into a form field is masked and is not recorded. Replays are kept for 30 days. PostHog may store an identifier in your browser (a cookie or local storage) so repeat visits can be counted. We do not use this to identify you by name, and we do not use advertising trackers. PostHog stores this data in the United States.</p>
+
+        <h2>Who handles your information</h2>
+        <p>We use these service providers to run the site and respond to you. Some of them store data outside Canada, including in the United States.</p>
+        <ul>
+          <li><strong>Cloudflare:</strong> hosts the website and processes form submissions.</li>
+          <li><strong>Resend:</strong> sends our email, including the automatic thank-you you receive after an enquiry.</li>
+          <li><strong>Google (Gmail, Drive and Sheets):</strong> receives enquiries at our inbox and in a private leads spreadsheet.</li>
+          <li><strong>Discord:</strong> a private team channel where we are notified of new enquiries.</li>
+          <li><strong>Stripe:</strong> processes payments when you book a rental. We never see or store your full card number.</li>
+          <li><strong>Rainscope's own booking system:</strong> when you book a rental, our own app stores your customer details, quotes, bookings and invoices.</li>
+          <li><strong>PostHog:</strong> website analytics and session replays, as described above (stored in the United States).</li>
+          <li><strong>Google Maps and YouTube:</strong> some pages embed a map or a video. Those providers may set their own cookies when you play or load them.</li>
+        </ul>
+        <p>We do not sell your information or give it to anyone for their own marketing.</p>
+
+        <h2>How long we keep it</h2>
+        <p>We keep enquiries and quotes for as long as we need them to respond to you and to keep ordinary business and tax records. Session replays are deleted after 30 days. If you want your information deleted sooner, ask us (see below) and we will remove it unless we are required to keep it.</p>
+
+        <h2>Your choices</h2>
+        <p>You can ask to see the personal information we hold about you, correct it, or have it deleted, and you can withdraw consent to us contacting you. You can also block analytics with your browser's privacy settings or a content blocker, and the site will still work.</p>
+
+        <h2>Contact</h2>
+        <p>Questions or requests about your information: <a href="mailto:{{ business.email }}">{{ business.email }}</a>, or write to Rainscope, {{ business.addressOneLine }}.</p>
+        <p>We may update this policy as the site changes. The date at the top shows the latest version.</p>
+      </div>
+    </section>
+  </main>
+
+  {% include "footer.njk" %}
+  <script src="{{ base }}js/main.js?v={{ buildVersion }}"></script>
+</body>
+</html>

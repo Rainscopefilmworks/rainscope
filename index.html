@@ -14,456 +14,344 @@ layout: false
   <link rel="stylesheet" href="css/style.css?v={{ buildVersion }}">
   <link rel="stylesheet" href="css/cinematic.css?v={{ buildVersion }}">
   <style>
-    /* Landing page specific layout - Full screen split panel */
+    /* Home page: header, headline, three full-height division panels, contact row */
     body.landing-page {
-      height: 100dvh;
       min-height: 100dvh;
-      overflow: hidden;
       display: flex;
       flex-direction: column;
       background-color: #050507;
+      color: #fff;
     }
 
     .landing-header {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      z-index: 10;
-      padding: 2rem;
-      background: linear-gradient(to bottom, rgba(5, 5, 7, 0.8) 0%, rgba(5, 5, 7, 0) 100%);
+      flex-shrink: 0;
       display: flex;
-      justify-content: center;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem 2rem;
+      padding: calc(1rem + env(safe-area-inset-top, 0px)) clamp(1.25rem, 4vw, 3.5rem) 1rem;
+      position: relative;
+      z-index: 3;
     }
 
-    .landing-logo {
+    .home-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #fff;
+      text-decoration: none;
+    }
+
+    .home-logo img {
+      width: 30px;
+      height: 30px;
+    }
+
+    .home-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 2rem;
+    }
+
+    .home-nav .btn {
+      padding: 0.6rem 1.1rem;
+      font-size: 0.75rem;
+    }
+
+    .home-intro {
+      position: relative;
+      z-index: 3;
+      pointer-events: none;
+      flex-shrink: 0;
       display: flex;
       flex-direction: column;
-      align-items: center;
       gap: 0.5rem;
-      text-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+      padding: clamp(1rem, 2.4vw, 2rem) clamp(1.25rem, 4vw, 3.5rem);
     }
 
-    .landing-logo-lockup {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.75rem;
-    }
-
-    .landing-logo-text {
-      font-family: var(--font-display);
-      font-size: 2.5rem;
-      font-weight: 700;
-      text-transform: none;
-      letter-spacing: -0.02em;
-      text-align: center;
-      color: #fff;
-      line-height: 1;
-    }
-
-    .landing-logo-mark {
-      width: 44px;
-      height: 44px;
-      flex-shrink: 0;
-      object-fit: contain;
-    }
-
-    .landing-logo-tagline {
-      font-family: var(--font-sans);
-      font-size: 0.75rem;
-      font-weight: 500;
-      letter-spacing: 0.5em;
-      color: rgba(255, 255, 255, 0.5);
-      text-transform: uppercase;
-      text-align: center;
-      padding-left: 0.5em;
-    }
-
-    .landing-h1 {
+    .home-intro h1 {
       margin: 0;
-      font-size: 0.65rem;
-      letter-spacing: 0.25em;
-      line-height: 1.6;
-      padding-left: 0.25em;
+      max-width: 34ch;
+      font-family: var(--font-display);
+      font-size: clamp(1.3rem, 2vw, 1.75rem);
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      text-wrap: balance;
+    }
+
+    .home-intro p {
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.45;
+      color: #a7adba;
+    }
+
+    /* The three panels run up behind the headline and melt into each other:
+       no gaps, bars or hard edges between them. */
+    .split-container {
+      --overlap: clamp(5rem, 9vw, 8rem);
+      flex: 1 1 auto;
+      display: flex;
+      margin-top: calc(-1 * var(--overlap));
+      position: relative;
+      --tri: linear-gradient(90deg, #31e880 0%, #0094c6 50%, #ba8fff 100%);
+    }
+
+    /* Brand tri-colour gradient: a soft wash rising from under the panels,
+       green under Filmworks, blue under Rentals, lavender under Live,
+       resting on a thin glowing line. */
+    .split-container::after {
+      content: '';
+      position: absolute;
+      inset: 45% 0 0;
+      z-index: 1;
+      background: var(--tri);
+      opacity: 0.3;
+      -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.35) 55%, #000 100%);
+      mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.35) 55%, #000 100%);
+      pointer-events: none;
+    }
+
+    .split-container::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 2;
+      height: 2px;
+      background: var(--tri);
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+      pointer-events: none;
+    }
+
+    .home-door {
+      --door-accent: #31e880;
+      --door-label: #31e880;
+      --seam: #050507;
+      --seam-l: var(--seam);
+      --seam-r: var(--seam);
+      position: relative;
+      flex: 1 1 0;
+      min-width: 0;
+      min-height: clamp(460px, 74dvh, 780px);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      color: #fff;
+      text-decoration: none;
+    }
+
+    .home-door:first-child { --seam-l: transparent; }
+    .home-door:last-child { --seam-r: transparent; }
+
+    #door-rentals {
+      --door-accent: #0094c6;
+      --door-label: #3db9e6;
+    }
+
+    #door-live {
+      --door-accent: #ba8fff;
+      --door-label: #ba8fff;
+    }
+
+    .home-door:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: -4px;
+    }
+
+    .home-door-bg,
+    .home-door .panel-bg-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background-size: cover;
+      background-position: center;
+      filter: brightness(0.82);
+      transform: none;
+      transition: filter 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #door-rentals .home-door-bg {
+      background-image: url('https://images.unsplash.com/photo-1516035069371-29a1b244cc32?q=80&w=1200');
+      filter: grayscale(35%) brightness(0.7);
+    }
+
+    #door-live .home-door-bg {
+      background-image: url('assets/home/live-stage.jpg');
+    }
+
+    /* The Filmworks reel has black bars baked in: zoom past them. */
+    #door-filmworks .panel-bg-video,
+    #door-filmworks:hover .panel-bg-video,
+    #door-filmworks:focus-visible .panel-bg-video {
+      transform: scale(1.45);
+    }
+
+    .home-door:hover .home-door-bg,
+    .home-door:hover .panel-bg-video,
+    .home-door:focus-visible .home-door-bg,
+    .home-door:focus-visible .panel-bg-video {
+      filter: brightness(1);
+      transform: scale(1.03);
+    }
+
+    .home-door::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background:
+        linear-gradient(90deg, var(--seam-l) 0%, transparent 30%),
+        linear-gradient(270deg, var(--seam-r) 0%, transparent 30%),
+        linear-gradient(180deg, #050507 0%, rgba(5, 5, 7, 0.5) 20%, rgba(5, 5, 7, 0) 38%, rgba(5, 5, 7, 0.6) 68%, #050507 100%);
+      pointer-events: none;
+    }
+
+    .home-door-body {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      padding: clamp(1.5rem, 2.8vw, 2.5rem) clamp(1.25rem, 4vw, 3.5rem) clamp(2rem, 3.5vw, 3rem);
+    }
+
+    .home-door-label {
+      font-weight: 500;
+      color: var(--door-label);
+    }
+
+    .home-door h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(2.4rem, 4.4vw, 3.75rem);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      text-transform: none;
+    }
+
+    .home-door p {
+      margin: 0;
+      max-width: 34ch;
+      line-height: 1.45;
+      color: #d5dad8;
+    }
+
+    .home-door-cta {
+      margin-top: 0.5rem;
+      font-weight: 600;
+      color: var(--door-label);
+      transition: color 0.3s ease;
+    }
+
+    .home-door:hover .home-door-cta,
+    .home-door:focus-visible .home-door-cta {
+      color: #fff;
     }
 
     .landing-about {
       flex-shrink: 0;
-      padding: 0.9rem 2rem;
-      background: #050507;
-      border-top: 1px solid rgba(255, 255, 255, 0.03);
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      padding: 2rem clamp(1.25rem, 4vw, 3.5rem) calc(2rem + env(safe-area-inset-bottom, 0px));
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: #a7adba;
+    }
+
+    .landing-about > p {
+      margin: 0;
+      max-width: 110ch;
+      font-size: 0.8rem;
+      color: #8b919e;
     }
 
     .landing-nap {
-      max-width: 1100px;
-      margin: 0.4rem auto 0;
-      font-family: var(--font-sans);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem 2.5rem;
       font-style: normal;
-      font-size: 0.75rem;
-      line-height: 1.6;
-      color: rgba(255, 255, 255, 0.5);
-      text-align: center;
+    }
+
+    .landing-nap > div {
+      flex: 1 1 150px;
+    }
+
+    .landing-nap strong {
+      display: block;
+      font-weight: 600;
+      color: #fff;
     }
 
     .landing-nap a {
       color: inherit;
     }
 
-    .landing-about p {
-      max-width: 1100px;
-      margin: 0 auto;
-      font-family: var(--font-sans);
-      font-size: 0.75rem;
-      line-height: 1.6;
-      color: rgba(255, 255, 255, 0.5);
-      text-align: center;
-    }
-
-    .split-container {
-      display: flex;
-      flex: 1;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      flex-direction: row;
-    }
-
-    .panel {
-      position: relative;
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      cursor: pointer;
-      transition: flex var(--transition-slow), filter var(--transition-slow);
-      text-align: center;
-      border-right: 1px solid rgba(255, 255, 255, 0.03);
-    }
-
-    .panel:last-child {
-      border-right: none;
-    }
-
-    /* Panel background images with dark overlays */
-    .panel-bg {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background-size: cover;
-      background-position: center;
-      transform: scale(1.05);
-      transition: transform var(--transition-slow);
-      filter: grayscale(40%) brightness(35%);
-      z-index: 1;
-    }
-
-    /* Film-grain over the panel imagery — clipped by .panel's own
-       overflow:hidden, sits above the image but below .panel-content
-       (z-index: 2), so the card text stays untouched. */
-    .panel-bg::after {
-      content: '';
-      position: absolute;
-      inset: -50%;
-      width: 200%;
-      height: 200%;
-      background-image: var(--texture-grain);
-      background-size: 180px 180px;
-      opacity: var(--grain-opacity-strong);
-      mix-blend-mode: overlay;
-      pointer-events: none;
-    }
-
-    /* Column-specific backgrounds — rentals uses still image; filmworks/live use video */
-    #panel-rentals .panel-bg {
-      background-image: linear-gradient(135deg, rgba(22, 25, 32, 0.95), rgba(15, 16, 19, 0.95)), url('https://images.unsplash.com/photo-1516035069371-29a1b244cc32?q=80&w=1200');
-    }
-
-    #panel-filmworks .panel-bg,
-    #panel-live .panel-bg {
-      background: #050507;
-    }
-
-    /* Hover effect: expand focused column, dim siblings */
-    .split-container:hover .panel {
-      flex: 0.85;
-      filter: grayscale(55%) brightness(42%);
-    }
-
-    .split-container .panel:hover {
-      flex: 1.4;
-      filter: none;
-      z-index: 2;
-    }
-
-    .split-container .panel:hover .panel-bg {
-      transform: scale(1);
-      filter: grayscale(10%) brightness(55%);
-    }
-
-    /* Content Cards on top of Panels */
-    .panel-content {
-      position: relative;
-      z-index: 2;
-      max-width: 320px;
-      padding: 2.5rem;
-      border-radius: 16px;
-      overflow: hidden;
-      background: rgba(10, 10, 12, 0.5);
-      border: 1px solid rgba(255, 255, 255, 0.05);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      transform: translateY(0);
-      transition: all var(--transition-normal);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 1.5rem;
-    }
-
-    .panel-content::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background-image: var(--texture-grain);
-      background-size: 160px 160px;
-      opacity: var(--grain-opacity);
-      mix-blend-mode: overlay;
-      pointer-events: none;
-    }
-
-    .panel-content > * {
-      position: relative;
-      z-index: 1;
-    }
-
-    .panel:hover .panel-content {
-      transform: translateY(-8px);
-      background: rgba(10, 10, 12, 0.7);
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
-    }
-
-    /* Individual brand touches on hover */
-    #panel-filmworks:hover .panel-content {
-      border-color: rgba(49, 232, 128, 0.3);
-      box-shadow: 0 10px 40px rgba(49, 232, 128, 0.15);
-    }
-    #panel-rentals:hover .panel-content {
-      border-color: rgba(0, 148, 198, 0.3);
-      box-shadow: 0 10px 40px rgba(0, 148, 198, 0.15);
-    }
-    #panel-live:hover .panel-content {
-      border-color: rgba(186, 143, 255, 0.3);
-      box-shadow: 0 10px 40px rgba(186, 143, 255, 0.15);
-    }
-
-    .panel-title {
-      font-size: 1.75rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      margin-bottom: 0.5rem;
+    .landing-nap a:hover {
       color: #fff;
     }
 
-    .panel-subtitle {
-      font-size: 0.75rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.2em;
-      margin-bottom: 1rem;
-    }
-
-    #panel-filmworks {
-      --color-accent: #31e880;
-      --color-accent-rgb: 49, 232, 128;
-      --color-accent-glow: rgba(49, 232, 128, 0.2);
-    }
-
-    #panel-rentals {
-      --color-accent: #0094c6;
-      --color-accent-rgb: 0, 148, 198;
-      --color-accent-glow: rgba(0, 148, 198, 0.15);
-    }
-
-    #panel-live {
-      --color-accent: #ba8fff;
-      --color-accent-rgb: 186, 143, 255;
-      --color-accent-glow: rgba(186, 143, 255, 0.2);
-    }
-
-    #panel-filmworks .panel-subtitle { color: #31e880; }
-    #panel-rentals .panel-subtitle { color: #0094c6; }
-    #panel-live .panel-subtitle { color: #ba8fff; }
-
-    .panel .btn {
-      border-color: rgba(var(--color-accent-rgb), 0.45);
-      color: var(--color-accent);
-      background: rgba(var(--color-accent-rgb), 0.08);
-    }
-
-    .panel .btn:hover {
-      background: rgba(var(--color-accent-rgb), 0.18);
-      border-color: var(--color-accent);
-      box-shadow: 0 4px 20px var(--color-accent-glow);
-    }
-
-    .panel-desc {
-      font-size: 0.9rem;
-      line-height: 1.5;
-      color: rgba(255, 255, 255, 0.7);
-      margin-bottom: 1rem;
-    }
-
-    /* Responsive scaling for landing page */
-    @media (max-width: 900px) {
-      body.landing-page {
-        height: auto;
-        min-height: 100dvh;
-        overflow-x: hidden;
-        overflow-y: auto;
-      }
-
-      .landing-header {
-        position: relative;
-        flex-shrink: 0;
-        padding: calc(1.25rem + env(safe-area-inset-top, 0px)) 1rem 0.75rem;
-        background: #050507;
-      }
-
-      .landing-logo-text {
-        font-size: 1.75rem;
-      }
-
-      .landing-logo-mark {
-        width: 36px;
-        height: 36px;
+    @media (max-width: 760px) {
+      .home-nav {
+        gap: 0.5rem 1.25rem;
       }
 
       .split-container {
+        --overlap: 3.5rem;
         flex-direction: column;
-        flex: 1 1 auto;
-        min-height: 0;
       }
 
-      .panel {
-        flex: 1 1 auto;
-        height: auto;
-        min-height: clamp(220px, 32dvh, 360px);
-        border-right: none;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.03);
-        padding: 0.75rem 1rem;
+      .split-container {
+        --tri: linear-gradient(180deg, #31e880 0%, #0094c6 50%, #ba8fff 100%);
       }
 
-      .panel-content {
-        padding: 1.5rem;
-        max-width: min(92vw, 340px);
-        gap: 1rem;
-        transform: none;
+      .split-container::after {
+        inset: 0;
+        opacity: 0.16;
+        -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 25%);
+        mask-image: linear-gradient(180deg, transparent 0%, #000 25%);
       }
 
-      .panel:hover .panel-content {
-        transform: none;
+      .split-container::before {
+        background: linear-gradient(90deg, #31e880, #0094c6, #ba8fff);
       }
 
-      .split-container:hover .panel {
-        flex: 1 1 auto;
-        filter: none;
+      .home-door {
+        --seam-l: transparent;
+        --seam-r: transparent;
+        flex: 0 0 auto;
+        min-height: 420px;
+        margin-top: -2.5rem;
       }
 
-      .split-container .panel:hover {
-        flex: 1 1 auto;
-      }
-    }
-
-    @media (max-width: 480px) {
-      .landing-header {
-        padding: 1rem 0.75rem 0.5rem;
-      }
-
-      .landing-logo-text {
-        font-size: 1.35rem;
-        letter-spacing: -0.02em;
-      }
-
-      .landing-logo-mark {
-        width: 32px;
-        height: 32px;
-      }
-
-      .landing-logo-tagline {
-        font-size: 0.6rem;
-        letter-spacing: 0.2em;
-        padding-left: 0.2em;
-      }
-
-      .landing-h1 {
-        font-size: 0.55rem;
-        letter-spacing: 0.12em;
-        padding-left: 0.12em;
-      }
-
-      .landing-about {
-        padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom, 0px));
-      }
-
-      .panel {
-        min-height: clamp(230px, 30dvh, 320px);
-        padding: 0.5rem 0.75rem;
-      }
-
-      .panel-content {
-        padding: 1rem 1.1rem;
-        max-width: 100%;
-        gap: 0.75rem;
-      }
-
-      .panel-title {
-        font-size: 1.15rem;
-        margin-bottom: 0.25rem;
-      }
-
-      .panel-subtitle {
-        margin-bottom: 0.5rem;
-      }
-
-      .panel-desc {
-        font-size: 0.8rem;
-        line-height: 1.45;
-        margin-bottom: 0.5rem;
-        display: -webkit-box;
-        -webkit-line-clamp: 3;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-      }
-
-      .panel .btn {
-        padding: 0.55rem 1.1rem;
-        font-size: 0.7rem;
+      .home-door:first-child {
+        margin-top: 0;
       }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .panel,
-      .panel-bg,
-      .panel-content {
+      .home-door-bg,
+      .home-door .panel-bg-video,
+      .home-door-cta {
         transition: none;
       }
 
-      .split-container:hover .panel,
-      .split-container .panel:hover {
-        flex: 1;
-        filter: none;
-      }
-
-      .split-container .panel:hover .panel-bg {
-        transform: scale(1.05);
-      }
-
-      .panel:hover .panel-content {
+      .home-door:hover .home-door-bg,
+      .home-door:hover .panel-bg-video {
         transform: none;
       }
     }
@@ -489,54 +377,57 @@ layout: false
   </div>
 
   <header class="landing-header">
-    <div class="landing-logo">
-      <div class="landing-logo-lockup">
-        <img
-          class="landing-logo-mark"
-          src="{{ logomarkUrl }}"
-          alt=""
-          width="44"
-          height="44"
-        >
-        <div class="landing-logo-text">{{ siteSettings.siteName }}</div>
-      </div>
-      <span class="landing-logo-tagline">{{ siteSettings.tagline }}</span>
-      <h1 class="landing-logo-tagline landing-h1">Film Rentals, Video Production and Live Event AV in Vancouver, BC</h1>
-      <div class="landing-progress landing-logo-progress" aria-hidden="true"></div>
-    </div>
+    <a href="/" class="home-logo" aria-current="page">
+      <img src="{{ logomarkUrl }}" alt="" width="30" height="30">
+      {{ siteSettings.siteName }}
+    </a>
+    <nav class="home-nav" aria-label="Main">
+      {% for item in siteSettings.nav %}{% if item.slug != "shop" %}
+      <a href="/{{ item.href }}" class="nav-link">{{ item.label }}</a>
+      {% endif %}{% endfor %}
+      <a href="/about/" class="nav-link">About</a>
+      <a href="#contact" class="btn btn-primary">Get in touch</a>
+    </nav>
   </header>
 
-  <div class="split-container">
-    
+  <div class="home-intro">
+    <h1>One Vancouver crew for video production, film rentals and live event AV.</h1>
+    <p>Rent the gear, hire the crew, or bring us the whole show.</p>
+  </div>
+
+  <main class="split-container">
     {% for panel in pd.panels %}
-    <a href="{{ panel.href }}" class="panel" id="panel-{{ panel.id }}">
-      <div class="panel-bg">
-        {% if panel.id == 'filmworks' and pageBySlug.filmworks.heroVideo %}
-        <video class="panel-bg-video" loop muted playsinline preload="metadata" aria-hidden="true">
-          <source src="{{ pageBySlug.filmworks.heroVideo }}" type="video/mp4">
-        </video>
-        {% elif panel.id == 'live' and pageBySlug.live.heroVideo %}
-        <video class="panel-bg-video" loop muted playsinline preload="metadata" aria-hidden="true">
-          <source src="{{ pageBySlug.live.heroVideo }}" type="video/mp4">
-        </video>
-        {% endif %}
-      </div>
-      <div class="panel-content">
-        <div>
-          <h2 class="panel-title {% if panel.id == 'rentals' %}font-tech{% else %}font-display{% endif %}">{{ panel.title }}</h2>
-          <div class="panel-subtitle">{{ panel.subtitle }}</div>
-        </div>
-        <p class="panel-desc">{{ panel.description }}</p>
-        <span class="btn btn-secondary">{{ panel.cta }}</span>
+    <a href="{{ panel.href }}" class="home-door" id="door-{{ panel.id }}">
+      {% if panel.id == 'filmworks' and pageBySlug.filmworks.heroVideo %}
+      <video class="panel-bg-video" loop muted playsinline preload="metadata" aria-hidden="true">
+        <source src="{{ pageBySlug.filmworks.heroVideo }}" type="video/mp4">
+      </video>
+      {% elif panel.id == 'live' and pageBySlug.live.heroVideo %}
+      <video class="panel-bg-video" loop muted playsinline preload="metadata" aria-hidden="true">
+        <source src="{{ pageBySlug.live.heroVideo }}" type="video/mp4">
+      </video>
+      {% else %}
+      <div class="home-door-bg"></div>
+      {% endif %}
+      <div class="home-door-body">
+        <div class="home-door-label">{{ panel.subtitle }}</div>
+        <h2>{{ panel.title | capitalize }}</h2>
+        <p>{{ panel.description }}</p>
+        <span class="home-door-cta">{{ panel.cta }}</span>
       </div>
     </a>
     {% endfor %}
+  </main>
 
-  </div>
-
-  <section class="landing-about" aria-label="About Rainscope">
+  <section class="landing-about" id="contact" aria-label="About Rainscope">
+    <address class="landing-nap">
+      <div><strong>Studio</strong>{{ business.streetAddress }}, {{ business.addressLocality }}, {{ business.addressRegion }} {{ business.postalCode }}</div>
+      <div><strong>Call</strong><a href="tel:{{ business.phoneE164 }}">{{ business.phone }}</a></div>
+      <div><strong>Email</strong><a href="mailto:{{ business.email }}">{{ business.email }}</a></div>
+      <div><strong>Hours</strong>Mon &amp; Fri 9–5, Tue–Thu by appointment</div>
+      <div><a href="/about/">About Rainscope</a><br><a href="/blog/">Gear blog</a></div>
+    </address>
     <p>{{ pd.intro | default("Rainscope is a Vancouver, BC production company with three lines under one roof. Rainscope Rentals supplies cinema cameras, lenses, lighting, grip and AV gear to productions across Vancouver. Filmworks handles video production, from narrative films to commercials and branded content. Live runs event AV, from camera switching, audio and vision to webcasting for corporate events and performances. Rent the gear, hire the crew, or bring us the whole show.") }}</p>
-    <address class="landing-nap">{{ business.name }} · {{ business.addressOneLine }} · <a href="tel:{{ business.phoneE164 }}">{{ business.phone }}</a> · <a href="mailto:{{ business.email }}">{{ business.email }}</a> · Mon &amp; Fri 9–5, Tue–Thu by appointment</address>
   </section>
 
   <script src="js/landing-intro.js?v={{ buildVersion }}"></script>

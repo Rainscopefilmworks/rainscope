@@ -188,3 +188,11 @@
   openFromHash();
   window.addEventListener("hashchange", openFromHash);
 })();
+
+// "View the gallery" text links open the same modal as the photo beside them.
+document.addEventListener("click", (event) => {
+  const link = event.target.closest("[data-open-project]");
+  if (!link) return;
+  const card = document.getElementById(link.getAttribute("data-open-project"));
+  if (card) card.click();
+});

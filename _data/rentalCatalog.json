@@ -1,0 +1,3623 @@
+{
+ "updated": "2026-12-26",
+ "note": "Saved copy of the rental gear list (saved 2026-12-26). Prices are per day in CAD.",
+ "categories": [
+  {
+   "id": "QSDYZOU3PCDGBSWRUZVOYFWQ",
+   "name": "Audio",
+   "count": 11
+  },
+  {
+   "id": "DHGTAWAWZ4WBRBXUAITZKXYI",
+   "name": "Batteries And AKS",
+   "count": 31
+  },
+  {
+   "id": "OTIA2TW2NPCBM2LB3ZBVRVYV",
+   "name": "Cables",
+   "count": 1
+  },
+  {
+   "id": "FXXUX62KTKHNQFB7F4XYFY57",
+   "name": "Camera",
+   "count": 12
+  },
+  {
+   "id": "EUKM5ZGWW3GEMYRDW2VJFHXI",
+   "name": "Camera Support",
+   "count": 15
+  },
+  {
+   "id": "QGYY5BFD546H2RJ2WDMKO3LK",
+   "name": "Comms",
+   "count": 3
+  },
+  {
+   "id": "GJGUSKAD4K7SOKYGYHJCYEBP",
+   "name": "Grip",
+   "count": 29
+  },
+  {
+   "id": "QI3JRKQMFVGU43UQKO7MENBA",
+   "name": "Lens",
+   "count": 31
+  },
+  {
+   "id": "TW5GW7JYC6AAT3AJWPBXDAL7",
+   "name": "Lighting",
+   "count": 37
+  },
+  {
+   "id": "HSJS7RNXZBPWDPVYCGRDMRSP",
+   "name": "Lighting - Modifiers",
+   "count": 13
+  },
+  {
+   "id": "GSS4WGXI5PWDKXFOW5UYQXPO",
+   "name": "Locations",
+   "count": 13
+  },
+  {
+   "id": "L5TS77YNOP2MWXHNOMPOTYYF",
+   "name": "Monitors",
+   "count": 13
+  },
+  {
+   "id": "A7RREVXZKPRMHYJWMOFSBYIV",
+   "name": "Photography",
+   "count": 5
+  },
+  {
+   "id": "MMPF7KLTGSOBIERZGIZTWCWC",
+   "name": "Power",
+   "count": 2
+  },
+  {
+   "id": "5VRTLHGS6DJM5OJIP7KXI6UI",
+   "name": "Video",
+   "count": 4
+  }
+ ],
+ "items": [
+  {
+   "id": "GCBS2DD473WKBKGZ43GJOYXX",
+   "name": "1.2k HMI",
+   "categoryId": "TW5GW7JYC6AAT3AJWPBXDAL7",
+   "category": "Lighting",
+   "description": "",
+   "variations": [
+    {
+     "id": "TR2WTNLKGY4GGKZZYUGBEBSP",
+     "name": "Regular",
+     "price": 100.0
+    }
+   ],
+   "image": "/assets/rentals/GCBS2DD473WKBKGZ43GJOYXX.jpg"
+  },
+  {
+   "id": "WY2A4SWHCBAP2GZGY24DEGNO",
+   "name": "10 x 10 Tent",
+   "categoryId": "GSS4WGXI5PWDKXFOW5UYQXPO",
+   "category": "Locations",
+   "description": "",
+   "variations": [
+    {
+     "id": "JFDJALXFYTYUZIMX5C3ETXYW",
+     "name": "Regular",
+     "price": 15.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "XFON5L5APFZ6WAMBWT7KVVSU",
+   "name": "10lb Fire Extinguisher",
+   "categoryId": "GSS4WGXI5PWDKXFOW5UYQXPO",
+   "category": "Locations",
+   "description": "",
+   "variations": [
+    {
+     "id": "C3VICSHH2CHR2CXO2IADQVD7",
+     "name": "Regular",
+     "price": 5.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "6UY4FGBIKBVDGLNCAMTYOYVP",
+   "name": "10x20 Blue Screen",
+   "categoryId": "GJGUSKAD4K7SOKYGYHJCYEBP",
+   "category": "Grip",
+   "description": "",
+   "variations": [
+    {
+     "id": "EDEZM42QCEUZOAQPCI4NRDMJ",
+     "name": "Regular",
+     "price": 10.0
+    }
+   ],
+   "image": "/assets/rentals/6UY4FGBIKBVDGLNCAMTYOYVP.jpg"
+  },
+  {
+   "id": "2JE3J3I7V27DEKFTM7JZBKEW",
+   "name": "130cm Umbrella Reflector - Parabolic",
+   "categoryId": "TW5GW7JYC6AAT3AJWPBXDAL7",
+   "category": "Lighting",
+   "description": "Neewer 130cm/51\" Parabolic Umbrella Reflector (NS2U)",
+   "variations": [
+    {
+     "id": "A4R2WEDOOXHA5BEFQI5FR73W",
+     "name": "Regular",
+     "price": 5.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "R4MT6K4ZNIC2PCAZYKSN2WFM",
+   "name": "15lb Shot Bag",
+   "categoryId": "GJGUSKAD4K7SOKYGYHJCYEBP",
+   "category": "Grip",
+   "description": "",
+   "variations": [
+    {
+     "id": "RLW5T4DR3CACCRFTGG6JOVN7",
+     "name": "Regular",
+     "price": 2.0
+    }
+   ],
+   "image": "/assets/rentals/R4MT6K4ZNIC2PCAZYKSN2WFM.jpg"
+  },
+  {
+   "id": "NP7EIT3O3PO6U7LRCTEMNYKC",
+   "name": "20\" Inch C-Stand",
+   "categoryId": "GJGUSKAD4K7SOKYGYHJCYEBP",
+   "category": "Grip",
+   "description": "",
+   "variations": [
+    {
+     "id": "ULKB4VKBRUYXUNGFKRN6P3HS",
+     "name": "Regular",
+     "price": 6.0
+    }
+   ],
+   "image": "/assets/rentals/NP7EIT3O3PO6U7LRCTEMNYKC.jpg"
+  },
+  {
+   "id": "O564AACJOMKYXP2N5AEX6HGM",
+   "name": "20lb Empty Propane Tank (Week Rental Only)",
+   "categoryId": "GSS4WGXI5PWDKXFOW5UYQXPO",
+   "category": "Locations",
+   "description": "",
+   "variations": [
+    {
+     "id": "DW6LMBTZUPZTD4QF5UEFA5WP",
+     "name": "Regular",
+     "price": 10.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "JUHHQSE7NHTXF2VHN2PPGWJO",
+   "name": "3 Riser Combi",
+   "categoryId": "GJGUSKAD4K7SOKYGYHJCYEBP",
+   "category": "Grip",
+   "description": "",
+   "variations": [
+    {
+     "id": "AK5A5QD5QSUXBJ7QNNWHENAI",
+     "name": "Aluminum",
+     "price": 15.0
+    },
+    {
+     "id": "HWNCWVET3HRV6DEZRLQG34BI",
+     "name": "Steel",
+     "price": 25.0
+    }
+   ],
+   "image": "/assets/rentals/JUHHQSE7NHTXF2VHN2PPGWJO.jpg"
+  },
+  {
+   "id": "OFK3MX2NIUJZ4L7VM5DIYFNX",
+   "name": "3-Riser Baby Stand",
+   "categoryId": "GJGUSKAD4K7SOKYGYHJCYEBP",
+   "category": "Grip",
+   "description": "Matthews 3-Riser Baby Stand",
+   "variations": [
+    {
+     "id": "XFHMG7S5MHDURK74VXM2IDUA",
+     "name": "Regular",
+     "price": 6.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "F5IQQAKKKHYNHVAN2Y5VC6RZ",
+   "name": "32 Inch TV - Confidence Monitor Kit",
+   "categoryId": "5VRTLHGS6DJM5OJIP7KXI6UI",
+   "category": "Video",
+   "description": "",
+   "variations": [
+    {
+     "id": "RGPC6QLFJ5IPE52MQKBLM2BL",
+     "name": "Regular",
+     "price": 100.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "Q3K2OQNCMY667LXZGEUY6RYS",
+   "name": "3D Projector",
+   "categoryId": "L5TS77YNOP2MWXHNOMPOTYYF",
+   "category": "Monitors",
+   "description": "",
+   "variations": [
+    {
+     "id": "PTKE3I7PNPIXWP2ZYZ5TRTJX",
+     "name": "Default",
+     "price": 60.0
+    }
+   ],
+   "image": "/assets/rentals/Q3K2OQNCMY667LXZGEUY6RYS.jpg"
+  },
+  {
+   "id": "PDNX67FZ74OY4MKVUXZVEG2M",
+   "name": "40\" C-Stand",
+   "categoryId": "GJGUSKAD4K7SOKYGYHJCYEBP",
+   "category": "Grip",
+   "description": "",
+   "variations": [
+    {
+     "id": "A3PMITEOTKYD4ZOVGTLHP55J",
+     "name": "40\" Inch Stand",
+     "price": 8.0
+    },
+    {
+     "id": "LZEKIVP7XC6LTU7LZMZX7Z5Z",
+     "name": "Gobo Arm",
+     "price": 5.0
+    },
+    {
+     "id": "SUPNOSHRG2TTQB3ZTHQJMVBR",
+     "name": "Gobo Head",
+     "price": 2.0
+    }
+   ],
+   "image": "/assets/rentals/PDNX67FZ74OY4MKVUXZVEG2M.jpg"
+  },
+  {
+   "id": "4K7XSBIFSEE6QBRBJ2Q7PKBF",
+   "name": "4x4 Buildable Frame Kit with Modifiers",
+   "categoryId": "GJGUSKAD4K7SOKYGYHJCYEBP",
+   "category": "Grip",
+   "description": "",
+   "variations": [
+    {
+     "id": "EMIP6ON54OP5JZBB5BNF63QB",
+     "name": "Regular",
+     "price": 10.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "Y7LDGVCCECNLH7PSROUHX722",
+   "name": "4x4 Light Mat - FalconEyes",
+   "categoryId": "TW5GW7JYC6AAT3AJWPBXDAL7",
+   "category": "Lighting",
+   "description": "",
+   "variations": [
+    {
+     "id": "SQ57AP7NX6JV2OV23HFRYRQW",
+     "name": "Regular",
+     "price": 15.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "K64FLDFRADJRJAOCE2SRQQ6C",
+   "name": "5 - 1 Foldable Reflector",
+   "categoryId": "GJGUSKAD4K7SOKYGYHJCYEBP",
+   "category": "Grip",
+   "description": "",
+   "variations": [
+    {
+     "id": "3HHOTW2AUS2S6DPOJBIVWBO5",
+     "name": "Default",
+     "price": 5.0
+    }
+   ],
+   "image": "/assets/rentals/K64FLDFRADJRJAOCE2SRQQ6C.jpg"
+  },
+  {
+   "id": "NB7KL5OA7DVHM3H7ZOQ4KLVA",
+   "name": "6-ft Folding Table",
+   "categoryId": "GSS4WGXI5PWDKXFOW5UYQXPO",
+   "category": "Locations",
+   "description": "",
+   "variations": [
+    {
+     "id": "5AUPXCGLJRABDT56DUJIFQEX",
+     "name": "Regular",
+     "price": 5.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "JAYENLZJU7EYSPKUZXZLWU6M",
+   "name": "67mm Diopter Kit",
+   "categoryId": "QI3JRKQMFVGU43UQKO7MENBA",
+   "category": "Lens",
+   "description": "+2, +4, +8, +10",
+   "variations": [
+    {
+     "id": "HRV3DGZSGIN3ZCKQUPCWNNHJ",
+     "name": "Regular",
+     "price": 2.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "NKD2XMJ3RO2YX2H6MZOWHCID",
+   "name": "6x6 Fabrics",
+   "categoryId": "GJGUSKAD4K7SOKYGYHJCYEBP",
+   "category": "Grip",
+   "description": "",
+   "variations": [
+    {
+     "id": "PWFNV34ZDBFHHFH2HZCIYA4L",
+     "name": "6x6 B&W Griff",
+     "price": 5.0
+    },
+    {
+     "id": "OSUNE5BOGQ6NNN3Y4F3TBELQ",
+     "name": "6x6 Clear Griff",
+     "price": 5.0
+    },
+    {
+     "id": "UFKAS32CX7XAFF3VF2IANSIT",
+     "name": "6x6 Clear Rain Cover",
+     "price": 5.0
+    },
+    {
+     "id": "ZK3X3BH2XSXOGWEQOYN6K3SK",
+     "name": "6x6 Double Net",
+     "price": 5.0
+    },
+    {
+     "id": "MZL5FKD4O6LEFHBQEECYFXW3",
+     "name": "6x6 Heavy Grid",
+     "price": 5.0
+    },
+    {
+     "id": "SNN6FWFZIHMKJMFGLUMZQ4QY",
+     "name": "6X6 Silent LT Grid",
+     "price": 5.0
+    },
+    {
+     "id": "OXSHAVNJNSI7M5W4RRPCEPH6",
+     "name": "6x6 Silk",
+     "price": 5.0
+    },
+    {
+     "id": "7BVYANEZSYOQB6VPCXOE72DE",
+     "name": "6x6 Silver Lame",
+     "price": 3.0
+    },
+    {
+     "id": "CHKHH32OGSD2AWG73CTZ5BLU",
+     "name": "6x6 Single Net",
+     "price": 5.0
+    },
+    {
+     "id": "PVWTODCH547GABLPH4BHWBSP",
+     "name": "6x6 Solid",
+     "price": 5.0
+    }
+   ],
+   "image": "/assets/rentals/NKD2XMJ3RO2YX2H6MZOWHCID.jpg"
+  },
+  {
+   "id": "5FLFQ3TVDED7QUZA43BMGQWC",
+   "name": "750 Leko",
+   "categoryId": "TW5GW7JYC6AAT3AJWPBXDAL7",
+   "category": "Lighting",
+   "description": "",
+   "variations": [
+    {
+     "id": "PKYF2K7KPC556SYFOQNGC7LP",
+     "name": "Regular",
+     "price": 30.0
+    }
+   ],
+   "image": "/assets/rentals/5FLFQ3TVDED7QUZA43BMGQWC.jpg"
+  },
+  {
+   "id": "ZXM5AVEYBH4MGSR6U5SX7UGB",
+   "name": "75L Black Trash Can",
+   "categoryId": "GSS4WGXI5PWDKXFOW5UYQXPO",
+   "category": "Locations",
+   "description": "",
+   "variations": [
+    {
+     "id": "KPGD7W2QNNISRJGSGJL4EBIE",
+     "name": "Regular",
+     "price": 1.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "ANDL3M6QU4DTQALXRSEJHMEG",
+   "name": "7Artisans 75mm F1.25 Lens",
+   "categoryId": "QI3JRKQMFVGU43UQKO7MENBA",
+   "category": "Lens",
+   "description": "",
+   "variations": [
+    {
+     "id": "MIQA3CE5LEH6XTGQWLL4UZVD",
+     "name": "Regular",
+     "price": 12.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "23YNFJYCL2CL257DTCWUKVOH",
+   "name": "8x8 Fabric",
+   "categoryId": "GJGUSKAD4K7SOKYGYHJCYEBP",
+   "category": "Grip",
+   "description": "",
+   "variations": [
+    {
+     "id": "6EDA3ENKVZPEWKY2KORVWHTR",
+     "name": "Solid",
+     "price": 5.0
+    },
+    {
+     "id": "Q7B5DDRXMN5AMUOEUKZ2CSKV",
+     "name": "Ultrabounce",
+     "price": 10.0
+    },
+    {
+     "id": "QZVXOIAX24PZ4GYD5ZSHQRKN",
+     "name": "8x8 Bleached Mus",
+     "price": 10.0
+    },
+    {
+     "id": "RLYJBY5JS44BAHJUPMSRWUPL",
+     "name": "8x8 Light Grid",
+     "price": 10.0
+    },
+    {
+     "id": "WL6K52HK2OZ6EMBBPE3HW5FQ",
+     "name": "8x8 Full Grid",
+     "price": 10.0
+    }
+   ],
+   "image": "/assets/rentals/23YNFJYCL2CL257DTCWUKVOH.jpg"
+  },
+  {
+   "id": "O2ROT4JZF6ZCO5MND4Y4YT2O",
+   "name": "AC Cable (Extension Cord)",
+   "categoryId": "MMPF7KLTGSOBIERZGIZTWCWC",
+   "category": "Power",
+   "description": "",
+   "variations": [
+    {
+     "id": "4NY4JX4CASSEPX23OAO7V7JH",
+     "name": "25ft",
+     "price": 2.0
+    },
+    {
+     "id": "J3J2BUCWRU3FIFD2NFATG2AY",
+     "name": "50ft",
+     "price": 3.0
+    },
+    {
+     "id": "4336XJGQ3UYV4QLBCK37FFUI",
+     "name": "Power Bar",
+     "price": 1.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "QOYN4LARMVOFZOGFTV72DSWH",
+   "name": "Amaran 60x",
+   "categoryId": "TW5GW7JYC6AAT3AJWPBXDAL7",
+   "category": "Lighting",
+   "description": "",
+   "variations": [
+    {
+     "id": "2HNG3H2JET52YXUWAP4PIDMV",
+     "name": "Default",
+     "price": 40.0
+    }
+   ],
+   "image": "/assets/rentals/QOYN4LARMVOFZOGFTV72DSWH.jpg"
+  },
+  {
+   "id": "Z5MBXLACU3DZX2Z47QUO5CJZ",
+   "name": "Amaran F21C",
+   "categoryId": "TW5GW7JYC6AAT3AJWPBXDAL7",
+   "category": "Lighting",
+   "description": "",
+   "variations": [
+    {
+     "id": "WVB7LOATJV7MI3VYIKF2AVGE",
+     "name": "Regular",
+     "price": 60.0
+    }
+   ],
+   "image": "/assets/rentals/Z5MBXLACU3DZX2Z47QUO5CJZ.jpg"
+  },
+  {
+   "id": "Q2BFT5MYMNSGPN6LOHPKPKJA",
+   "name": "Amaran F21X",
+   "categoryId": "TW5GW7JYC6AAT3AJWPBXDAL7",
+   "category": "Lighting",
+   "description": "",
+   "variations": [
+    {
+     "id": "AKTYLZFEEMFDMJEZWONTYQQG",
+     "name": "Regular",
+     "price": 55.0
+    }
+   ],
+   "image": "/assets/rentals/Q2BFT5MYMNSGPN6LOHPKPKJA.jpg"
+  },
+  {
+   "id": "LNDZFA6GGH3DJ43USR4TADUW",
+   "name": "Amaran F22C",
+   "categoryId": "TW5GW7JYC6AAT3AJWPBXDAL7",
+   "category": "Lighting",
+   "description": "",
+   "variations": [
+    {
+     "id": "C6FEKMTTMUSY772CD3ESICI4",
+     "name": "Regular",
+     "price": 80.0
+    }
+   ],
+   "image": "/assets/rentals/LNDZFA6GGH3DJ43USR4TADUW.jpg"
+  },
+  {
+   "id": "JLDWPC74HFNQ4YMD3SGLRIOX",
+   "name": "Amaran PT1c 1'",
+   "categoryId": "TW5GW7JYC6AAT3AJWPBXDAL7",
+   "category": "Lighting",
+   "description": "",
+   "variations": [
+    {
+     "id": "Y3CYBVAXARIGUSSV5Q3WCWB6",
+     "name": "Default",
+     "price": 10.0
+    }
+   ],
+   "image": "/assets/rentals/JLDWPC74HFNQ4YMD3SGLRIOX.jpg"
+  },
+  {
+   "id": "X7PDMPX3QJEF2T44VN6NPERF",
+   "name": "Amaran PT4C 4' (2 Tubes)",
+   "categoryId": "TW5GW7JYC6AAT3AJWPBXDAL7",
+   "category": "Lighting",
+   "description": "",
+   "variations": [
+    {
+     "id": "T2TY4VAFHQCIT7B4WSLPJ2ZA",
+     "name": "Default",
+     "price": 70.0
+    }
+   ],
+   "image": "/assets/rentals/X7PDMPX3QJEF2T44VN6NPERF.jpg"
+  },
+  {
+   "id": "LP7HWKZZBJDIYSRXNRTZDLL7",
+   "name": "Angelbird CFast 2.0 Card Reader with USB C to USB C Cable",
+   "categoryId": "DHGTAWAWZ4WBRBXUAITZKXYI",
+   "category": "Batteries And AKS",
+   "description": "",
+   "variations": [
+    {
+     "id": "256U2CPYJ2KOSXPFH3T65KWF",
+     "name": "Regular",
+     "price": 8.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "QQA5OXG5H3GLTPBDB7IUCTGV",
+   "name": "Antari Z-350 Professional Haze/Fog",
+   "categoryId": "TW5GW7JYC6AAT3AJWPBXDAL7",
+   "category": "Lighting",
+   "description": "",
+   "variations": [
+    {
+     "id": "4F52QRWT23YTWUOHHQ7LGPH4",
+     "name": "Regular",
+     "price": 30.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "4OXTMKKJZXG5PXUTOHUDKGJK",
+   "name": "Aputure 2x Fresnel + Barn Doors",
+   "categoryId": "HSJS7RNXZBPWDPVYCGRDMRSP",
+   "category": "Lighting - Modifiers",
+   "description": "",
+   "variations": [
+    {
+     "id": "GCBZLGKM7M26VCVEZL7B5QAW",
+     "name": "Default",
+     "price": 5.0
+    }
+   ],
+   "image": "/assets/rentals/4OXTMKKJZXG5PXUTOHUDKGJK.jpg"
+  },
+  {
+   "id": "MA4BMESAB4GMDMKPX35E5JNX",
+   "name": "Aputure 300d II",
+   "categoryId": "TW5GW7JYC6AAT3AJWPBXDAL7",
+   "category": "Lighting",
+   "description": "",
+   "variations": [
+    {
+     "id": "QC55RLWIZ3XOLY7LWM36L652",
+     "name": "Default",
+     "price": 60.0
+    }
+   ],
+   "image": "/assets/rentals/MA4BMESAB4GMDMKPX35E5JNX.jpg"
+  },
+  {
+   "id": "SD2IAPA2PGQXKHEQV2YD5YDM",
+   "name": "Aputure 300x",
+   "categoryId": "TW5GW7JYC6AAT3AJWPBXDAL7",
+   "category": "Lighting",
+   "description": "",
+   "variations": [
+    {
+     "id": "2HIQBCZQDVVSCIFPU57A7KAU",
+     "name": "Default",
+     "price": 75.0
+    }
+   ],
+   "image": "/assets/rentals/SD2IAPA2PGQXKHEQV2YD5YDM.jpg"
+  },
+  {
+   "id": "ZP3NSHDWTVDHKMPSKU6RBCFA",
+   "name": "Aputure Amaram 100D",
+   "categoryId": "TW5GW7JYC6AAT3AJWPBXDAL7",
+   "category": "Lighting",
+   "description": "",
+   "variations": [
+    {
+     "id": "2YHOSKIH2SI3UHFF2YTBJZ77",
+     "name": "Default",
+     "price": 40.0
+    }
+   ],
+   "image": "/assets/rentals/ZP3NSHDWTVDHKMPSKU6RBCFA.jpg"
+  },
+  {
+   "id": "65XZIAEFRAMNPQ526XEYP2UX",
+   "name": "Aputure amaran 300c",
+   "categoryId": "TW5GW7JYC6AAT3AJWPBXDAL7",
+   "category": "Lighting",
+   "description": "",
+   "variations": [
+    {
+     "id": "3SQFF3H7F5PSZF3ELBRGOSPC",
+     "name": "Default",
+     "price": 60.0
+    }
+   ],
+   "image": "/assets/rentals/65XZIAEFRAMNPQ526XEYP2UX.jpg"
+  },
+  {
+   "id": "C4FJ7J54WNGO2Z3TPFALQH7W",
+   "name": "Aputure B7c (8 Bulbs)",
+   "categoryId": "TW5GW7JYC6AAT3AJWPBXDAL7",
+   "category": "Lighting",
+   "description": "",
+   "variations": [
+    {
+     "id": "ALNSTOQBVYHG5EENF466N455",
+     "name": "Default",
+     "price": 50.0
+    }
+   ],
+   "image": "/assets/rentals/C4FJ7J54WNGO2Z3TPFALQH7W.jpg"
+  },
+  {
+   "id": "A5DOX7NIDGGFNDNEE4HXC7AY",
+   "name": "Aputure CF4 Fresnel + Barn Doors",
+   "categoryId": "HSJS7RNXZBPWDPVYCGRDMRSP",
+   "category": "Lighting - Modifiers",
+   "description": "",
+   "variations": [
+    {
+     "id": "2MZSXXGENI7KUKS3EQKDVGAR",
+     "name": "Regular",
+     "price": 15.0
+    }
+   ],
+   "image": "/assets/rentals/A5DOX7NIDGGFNDNEE4HXC7AY.jpg"
+  },
+  {
+   "id": "CICBVDH76JSYR5N23K643NWF",
+   "name": "Aputure F10 Fresnel + Barn Doors",
+   "categoryId": "HSJS7RNXZBPWDPVYCGRDMRSP",
+   "category": "Lighting - Modifiers",
+   "description": "",
+   "variations": [
+    {
+     "id": "6FOPAVZY3M6NGJLQGKUT4F3G",
+     "name": "Regular",
+     "price": 25.0
+    }
+   ],
+   "image": "/assets/rentals/CICBVDH76JSYR5N23K643NWF.jpg"
+  },
+  {
+   "id": "673BOON6UGMVLNNLSF75NX5O",
+   "name": "Aputure Light Box 4545",
+   "categoryId": "HSJS7RNXZBPWDPVYCGRDMRSP",
+   "category": "Lighting - Modifiers",
+   "description": "",
+   "variations": [
+    {
+     "id": "54YKLVZW3QWH6MFLJ35A2BOG",
+     "name": "Default",
+     "price": 5.0
+    }
+   ],
+   "image": "/assets/rentals/673BOON6UGMVLNNLSF75NX5O.jpg"
+  },
+  {
+   "id": "AE5EF6SPSBABEUB3NLUKBFKB",
+   "name": "Aputure Light Dome II",
+   "categoryId": "HSJS7RNXZBPWDPVYCGRDMRSP",
+   "category": "Lighting - Modifiers",
+   "description": "",
+   "variations": [
+    {
+     "id": "LH24WPWREKRZHJGH6S5BZSS6",
+     "name": "Default",
+     "price": 10.0
+    }
+   ],
+   "image": "/assets/rentals/AE5EF6SPSBABEUB3NLUKBFKB.jpg"
+  },
+  {
+   "id": "3XB3J64EN5CPSQ5KJNA4WJK2",
+   "name": "Aputure Light Storm 600C",
+   "categoryId": "TW5GW7JYC6AAT3AJWPBXDAL7",
+   "category": "Lighting",
+   "description": "",
+   "variations": [
+    {
+     "id": "QLCEHW75LYX6QSUSI42EM4L5",
+     "name": "Regular",
+     "price": 165.0
+    }
+   ],
+   "image": "/assets/rentals/3XB3J64EN5CPSQ5KJNA4WJK2.jpg"
+  },
+  {
+   "id": "M42NTVE3ZJMTCOEHQVMJU67L",
+   "name": "Aputure Light Storm 600d Pro",
+   "categoryId": "TW5GW7JYC6AAT3AJWPBXDAL7",
+   "category": "Lighting",
+   "description": "",
+   "variations": [
+    {
+     "id": "SJPJCQE6XZYBNGLYFN4OGYPL",
+     "name": "Regular",
+     "price": 120.0
+    }
+   ],
+   "image": "/assets/rentals/M42NTVE3ZJMTCOEHQVMJU67L.jpg"
+  },
+  {
+   "id": "ODYCX6JN3S5MYSKYCZ54YCPZ",
+   "name": "Aputure Light Storm 600x Pro",
+   "categoryId": "TW5GW7JYC6AAT3AJWPBXDAL7",
+   "category": "Lighting",
+   "description": "",
+   "variations": [
+    {
+     "id": "HSCFGQV2AYQ3XTJ4GXLZ7A2S",
+     "name": "Regular",
+     "price": 140.0
+    }
+   ],
+   "image": "/assets/rentals/ODYCX6JN3S5MYSKYCZ54YCPZ.jpg"
+  },
+  {
+   "id": "PAWMF3YTY4GV3IWRJW4QNJEL",
+   "name": "Aputure Light Storm 80c",
+   "categoryId": "TW5GW7JYC6AAT3AJWPBXDAL7",
+   "category": "Lighting",
+   "description": "",
+   "variations": [
+    {
+     "id": "JE5IYPCNUIV7GGQBCCBYXCRN",
+     "name": "Regular",
+     "price": 70.0
+    }
+   ],
+   "image": "/assets/rentals/PAWMF3YTY4GV3IWRJW4QNJEL.jpg"
+  },
+  {
+   "id": "PCZMJ7N55QI4TLBUO6M7FAQ2",
+   "name": "Aputure LS 1200d Pro",
+   "categoryId": "TW5GW7JYC6AAT3AJWPBXDAL7",
+   "category": "Lighting",
+   "description": "",
+   "variations": [
+    {
+     "id": "WKRV75LQ3XPZYIGCTIM4PFOC",
+     "name": "Regular",
+     "price": 220.0
+    }
+   ],
+   "image": "/assets/rentals/PCZMJ7N55QI4TLBUO6M7FAQ2.jpg"
+  },
+  {
+   "id": "3G267MOE524SODPXM7SOSK4C",
+   "name": "Aputure LS 60x",
+   "categoryId": "TW5GW7JYC6AAT3AJWPBXDAL7",
+   "category": "Lighting",
+   "description": "",
+   "variations": [
+    {
+     "id": "3S5E5BSE2MWSMLZ222E3AI56",
+     "name": "Regular",
+     "price": 50.0
+    }
+   ],
+   "image": "/assets/rentals/3G267MOE524SODPXM7SOSK4C.jpg"
+  },
+  {
+   "id": "FENJI6WKB3NUPS26POGEYAI7",
+   "name": "Aputure MC 4 Light Kit",
+   "categoryId": "TW5GW7JYC6AAT3AJWPBXDAL7",
+   "category": "Lighting",
+   "description": "",
+   "variations": [
+    {
+     "id": "HLJ6FFT7XRAYHR36AJ5GE7A2",
+     "name": "Regular",
+     "price": 35.0
+    }
+   ],
+   "image": "/assets/rentals/FENJI6WKB3NUPS26POGEYAI7.jpg"
+  },
+  {
+   "id": "ZEMGEAHAOBLKCIHELLJD5R3O",
+   "name": "Aputure Reflector Kit",
+   "categoryId": "HSJS7RNXZBPWDPVYCGRDMRSP",
+   "category": "Lighting - Modifiers",
+   "description": "",
+   "variations": [
+    {
+     "id": "QUE6LKVGPGTSC7H6VBUXWWJM",
+     "name": "Default",
+     "price": 10.0
+    }
+   ],
+   "image": "/assets/rentals/ZEMGEAHAOBLKCIHELLJD5R3O.jpg"
+  },
+  {
+   "id": "D63OJ2OB5Q6RMTIBDFFTDWSG",
+   "name": "Aputure Sidus One Transceiver",
+   "categoryId": "TW5GW7JYC6AAT3AJWPBXDAL7",
+   "category": "Lighting",
+   "description": "",
+   "variations": [
+    {
+     "id": "D5X2XMYC6BYLJPVG5CF2YZ2Z",
+     "name": "Regular",
+     "price": 60.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "7VXVGFQUSZYRQWXFK4E4DMC4",
+   "name": "Aputure Spotlight Mini 36-Degree Lens Kit",
+   "categoryId": "HSJS7RNXZBPWDPVYCGRDMRSP",
+   "category": "Lighting - Modifiers",
+   "description": "36-Degree Spotlight Lens with Mini ProLock Mount, designed for the Aputure Storm 80c.",
+   "variations": [
+    {
+     "id": "FLD7AIHLNCWF4JY2FYVYQYSF",
+     "name": "Regular",
+     "price": 10.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "PNR6FMDG6HFBWXXKMGDURZHG",
+   "name": "Aputure spotlight mount with 36-degree lens",
+   "categoryId": "HSJS7RNXZBPWDPVYCGRDMRSP",
+   "category": "Lighting - Modifiers",
+   "description": "",
+   "variations": [
+    {
+     "id": "D34N3TME3TKDNXOPP67NH4NN",
+     "name": "Regular",
+     "price": 40.0
+    }
+   ],
+   "image": "/assets/rentals/PNR6FMDG6HFBWXXKMGDURZHG.jpg"
+  },
+  {
+   "id": "DSW7PE3J33KLTFTSW3A4JNSQ",
+   "name": "Aputure STORM 400x",
+   "categoryId": "TW5GW7JYC6AAT3AJWPBXDAL7",
+   "category": "Lighting",
+   "description": "",
+   "variations": [
+    {
+     "id": "4BT345OHSNZZCB55QMWVZL2Q",
+     "name": "Regular",
+     "price": 100.0
+    }
+   ],
+   "image": "/assets/rentals/DSW7PE3J33KLTFTSW3A4JNSQ.jpg"
+  },
+  {
+   "id": "F2UBOBGTBDN6B7UR7IHPWWU3",
+   "name": "Atomos Shinobi Ninja",
+   "categoryId": "L5TS77YNOP2MWXHNOMPOTYYF",
+   "category": "Monitors",
+   "description": "",
+   "variations": [
+    {
+     "id": "BDAPOWJA6JEUHJPRMOQEY5QI",
+     "name": "Default",
+     "price": 50.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "VDOCILPXDB333XKKCA3FNNLI",
+   "name": "Auto-Pole",
+   "categoryId": "GJGUSKAD4K7SOKYGYHJCYEBP",
+   "category": "Grip",
+   "description": "",
+   "variations": [
+    {
+     "id": "QAECKBYBJM26QZRMJ5NYPXXW",
+     "name": "Regular",
+     "price": 8.0
+    }
+   ],
+   "image": "/assets/rentals/VDOCILPXDB333XKKCA3FNNLI.jpg"
+  },
+  {
+   "id": "NBF66L2YMBT4CFGFUI5Y3NJG",
+   "name": "Baby Boom Arm",
+   "categoryId": "GJGUSKAD4K7SOKYGYHJCYEBP",
+   "category": "Grip",
+   "description": "",
+   "variations": [
+    {
+     "id": "2LTOVNQTY3IZTZQDJSMCQXOQ",
+     "name": "Regular",
+     "price": 6.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "3FG5GJD22QFU5SMNII7IHN6Z",
+   "name": "Baby Plate",
+   "categoryId": "GJGUSKAD4K7SOKYGYHJCYEBP",
+   "category": "Grip",
+   "description": "",
+   "variations": [
+    {
+     "id": "363WWZGDTHB7Y33DVCY2TGSA",
+     "name": "Default",
+     "price": 7.0
+    }
+   ],
+   "image": "/assets/rentals/3FG5GJD22QFU5SMNII7IHN6Z.jpg"
+  },
+  {
+   "id": "CGYTKO3HGUIBGFU6NVLACPFT",
+   "name": "Beaver Board (w/ baby plate)",
+   "categoryId": "TW5GW7JYC6AAT3AJWPBXDAL7",
+   "category": "Lighting",
+   "description": "",
+   "variations": [
+    {
+     "id": "2IVG2ED4IATR33Z5ZM42RSQF",
+     "name": "Regular",
+     "price": 7.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "PSDN5QTFOVSO5TQRR6GMSUMZ",
+   "name": "Blackmagic 6k Pro",
+   "categoryId": "FXXUX62KTKHNQFB7F4XYFY57",
+   "category": "Camera",
+   "description": "",
+   "variations": [
+    {
+     "id": "6LGWC3COTWKNAZSMMPQE7DPP",
+     "name": "Body Only",
+     "price": 200.0
+    },
+    {
+     "id": "Z56BUL7MG5WUY7Y2AA5IMA32",
+     "name": "Cine",
+     "price": 600.0
+    },
+    {
+     "id": "EWOGHGS6H52NA6IPHB5Q3QMY",
+     "name": "Basic",
+     "price": 325.0
+    }
+   ],
+   "image": "/assets/rentals/PSDN5QTFOVSO5TQRR6GMSUMZ.jpg"
+  },
+  {
+   "id": "ELYUIE37JQZTZ62BLFBMKDS4",
+   "name": "Blackmagic Design Micro Converter BiDirectional SDI/HDMI 3G",
+   "categoryId": "DHGTAWAWZ4WBRBXUAITZKXYI",
+   "category": "Batteries And AKS",
+   "description": "",
+   "variations": [
+    {
+     "id": "EMEBE33RSCNY6IVGGZH4JQIO",
+     "name": "Regular",
+     "price": 15.0
+    }
+   ],
+   "image": "/assets/rentals/ELYUIE37JQZTZ62BLFBMKDS4.jpg"
+  },
+  {
+   "id": "BHIUJUTOZWHHR3Y2EVE55W43",
+   "name": "Boom arm",
+   "categoryId": "GJGUSKAD4K7SOKYGYHJCYEBP",
+   "category": "Grip",
+   "description": "",
+   "variations": [
+    {
+     "id": "STTE7Z7YGDRIZYH6VWGTDNNT",
+     "name": "Regular",
+     "price": 10.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "7QS7AKHG2SBENCB6MEOEYFD2",
+   "name": "Boom Microphone Kit",
+   "categoryId": "QSDYZOU3PCDGBSWRUZVOYFWQ",
+   "category": "Audio",
+   "description": "",
+   "variations": [
+    {
+     "id": "RFDO2GAYUHH27ERSIZ2625HB",
+     "name": "Regular",
+     "price": 50.0
+    }
+   ],
+   "image": "/assets/rentals/7QS7AKHG2SBENCB6MEOEYFD2.jpg"
+  },
+  {
+   "id": "4NV6OIOJVG6OFN4CJNOPIRS6",
+   "name": "Camera Media",
+   "categoryId": "DHGTAWAWZ4WBRBXUAITZKXYI",
+   "category": "Batteries And AKS",
+   "description": "",
+   "variations": [
+    {
+     "id": "DVG64B24MW3S4EF4PIZVMF6G",
+     "name": "128GB SanDisk CFast",
+     "price": 35.0
+    },
+    {
+     "id": "RYZPVNTGC5SWAVINM265OJTW",
+     "name": "512GB Red Pro CFast",
+     "price": 60.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "RSQY2LA53M2JORGDJUXJZJOO",
+   "name": "Camera V-Mount Battery Plate",
+   "categoryId": "DHGTAWAWZ4WBRBXUAITZKXYI",
+   "category": "Batteries And AKS",
+   "description": "",
+   "variations": [
+    {
+     "id": "U3Y2Q5EMTYL3AAEP2H7V2TNF",
+     "name": "Regular",
+     "price": 3.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "76EM7SYAREIOLTULJV4JWYAU",
+   "name": "Camtree Car Rig Kit",
+   "categoryId": "EUKM5ZGWW3GEMYRDW2VJFHXI",
+   "category": "Camera Support",
+   "description": "",
+   "variations": [
+    {
+     "id": "MJOV23ZVR5FN6PJL2K6CYPTU",
+     "name": "Default",
+     "price": 33.33
+    }
+   ],
+   "image": "/assets/rentals/76EM7SYAREIOLTULJV4JWYAU.jpg"
+  },
+  {
+   "id": "FCRJZKZNB34EFZKOKV5HYKOJ",
+   "name": "Canon 24-70mm F2.4",
+   "categoryId": "QI3JRKQMFVGU43UQKO7MENBA",
+   "category": "Lens",
+   "description": "",
+   "variations": [
+    {
+     "id": "HXTEDQ7FM5W6G5DCRXDPDO45",
+     "name": "Default",
+     "price": 35.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "3AJ52D2YGIIK7NUI3UJECVYV",
+   "name": "Canon 50mm F1.8",
+   "categoryId": "QI3JRKQMFVGU43UQKO7MENBA",
+   "category": "Lens",
+   "description": "",
+   "variations": [
+    {
+     "id": "UNGMIM5Y6N2YY2XPACNEG327",
+     "name": "Regular",
+     "price": 15.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "OFEEC2AF5XBS7QNJ5L3OAOSG",
+   "name": "Canon 70-200mm F2.8",
+   "categoryId": "QI3JRKQMFVGU43UQKO7MENBA",
+   "category": "Lens",
+   "description": "",
+   "variations": [
+    {
+     "id": "RKL4MV5QQB47QDKY2TGLMDUS",
+     "name": "Regular",
+     "price": 30.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "YF4BM24MH4C64B6LDPLGJEMS",
+   "name": "Canon 75-300mm F4-5.6 EF - Geared",
+   "categoryId": "QI3JRKQMFVGU43UQKO7MENBA",
+   "category": "Lens",
+   "description": "",
+   "variations": [
+    {
+     "id": "FUI6G6MGGMGUYSH4VWNVHC6B",
+     "name": "Default",
+     "price": 15.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "NW2ECZXRLQH2NLHZX7T7K55D",
+   "name": "Canon 85mm F1.8 EF - Geared",
+   "categoryId": "QI3JRKQMFVGU43UQKO7MENBA",
+   "category": "Lens",
+   "description": "",
+   "variations": [
+    {
+     "id": "SO6HUPCLHZ2QAIXIKLS3CHBZ",
+     "name": "Default",
+     "price": 15.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "KZTTZJAI6S6LQX4AJXRB5UIH",
+   "name": "Canon EF - EOS R Lens Mount Adapter",
+   "categoryId": "QI3JRKQMFVGU43UQKO7MENBA",
+   "category": "Lens",
+   "description": "",
+   "variations": [
+    {
+     "id": "22BWOIJ6CWGMV4UUTUBASJ4H",
+     "name": "Regular",
+     "price": 5.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "JL2KFN7FHMOBK4TS4K5RSNUF",
+   "name": "Canon EF - RF Speedbooster 0.71x Booster",
+   "categoryId": "QI3JRKQMFVGU43UQKO7MENBA",
+   "category": "Lens",
+   "description": "",
+   "variations": [
+    {
+     "id": "DFWIW63VS3F2ENT37TFL7JZB",
+     "name": "Default",
+     "price": 35.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "CI5QW3X7KXOTJCII6NNVV4AM",
+   "name": "Cardellini",
+   "categoryId": "GJGUSKAD4K7SOKYGYHJCYEBP",
+   "category": "Grip",
+   "description": "",
+   "variations": [
+    {
+     "id": "POATIROA5VPTERCXQHKQMWQU",
+     "name": "2 Inch",
+     "price": 4.0
+    },
+    {
+     "id": "OUGOBSUH6ZIHNRMIHMLAGVUI",
+     "name": "6 Inch",
+     "price": 4.0
+    },
+    {
+     "id": "L77UBIBWXANCXKNRJ5EKXOGP",
+     "name": "Mid Jaw",
+     "price": 4.0
+    }
+   ],
+   "image": "/assets/rentals/CI5QW3X7KXOTJCII6NNVV4AM.jpg"
+  },
+  {
+   "id": "Q6KU34ZCXPVFEG7TIV43D6LZ",
+   "name": "Cinetics Slider",
+   "categoryId": "EUKM5ZGWW3GEMYRDW2VJFHXI",
+   "category": "Camera Support",
+   "description": "",
+   "variations": [
+    {
+     "id": "WQTO7N4DG7XBLEI673CU5FP7",
+     "name": "Manual",
+     "price": 50.0
+    },
+    {
+     "id": "HVYHVOSZ5OYBKZTV7L5WAP47",
+     "name": "Motorized",
+     "price": 100.0
+    }
+   ],
+   "image": "/assets/rentals/Q6KU34ZCXPVFEG7TIV43D6LZ.jpg"
+  },
+  {
+   "id": "TOHX6AM7RJEIU6SSLVWRGDAL",
+   "name": "Comica 2 Channel Wireless Audio",
+   "categoryId": "QSDYZOU3PCDGBSWRUZVOYFWQ",
+   "category": "Audio",
+   "description": "",
+   "variations": [
+    {
+     "id": "KWUGKUXXK5NCD6E7BTQMLTFP",
+     "name": "Default",
+     "price": 40.0
+    }
+   ],
+   "image": "/assets/rentals/TOHX6AM7RJEIU6SSLVWRGDAL.jpg"
+  },
+  {
+   "id": "Q6XDA4MBZBMOAWXGQ3B5OZEE",
+   "name": "Commercial Broom & Dustpan",
+   "categoryId": "GSS4WGXI5PWDKXFOW5UYQXPO",
+   "category": "Locations",
+   "description": "",
+   "variations": [
+    {
+     "id": "N4XVTSJUHHJ64ZTPMBJYX32O",
+     "name": "Regular",
+     "price": 1.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "MQ23YQRXO7F7JRR6HDAQKOC5",
+   "name": "Commercial Coffee Urn (60 cups)",
+   "categoryId": "GSS4WGXI5PWDKXFOW5UYQXPO",
+   "category": "Locations",
+   "description": "",
+   "variations": [
+    {
+     "id": "344B6RKKHMVICESVBYND367Y",
+     "name": "Regular",
+     "price": 5.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "T7RO2OTAFJAH67UANVHB3LYD",
+   "name": "D-Tap to NP-FZ100 Dummy Battery",
+   "categoryId": "DHGTAWAWZ4WBRBXUAITZKXYI",
+   "category": "Batteries And AKS",
+   "description": "Kondor Blue D-Tap to NP-FZ100 Dummy Battery for certain Sony cameras.",
+   "variations": [
+    {
+     "id": "VAY7OTBCWOH6R7OWWCISGDGF",
+     "name": "Regular",
+     "price": 5.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "2M6WFSYNEIAUYVCI7A2FIC5V",
+   "name": "Dana Dolly",
+   "categoryId": "EUKM5ZGWW3GEMYRDW2VJFHXI",
+   "category": "Camera Support",
+   "description": "",
+   "variations": [
+    {
+     "id": "Y5UGBFOM4BX2FNQKVCWB64PF",
+     "name": "Regular",
+     "price": 95.0
+    }
+   ],
+   "image": "/assets/rentals/2M6WFSYNEIAUYVCI7A2FIC5V.jpg"
+  },
+  {
+   "id": "CFT2ZLIOAEZR75IBSHFUEBJI",
+   "name": "Deity S-mic 2",
+   "categoryId": "QSDYZOU3PCDGBSWRUZVOYFWQ",
+   "category": "Audio",
+   "description": "",
+   "variations": [
+    {
+     "id": "IKKLCG3LML77ZUMZZZGAGSY6",
+     "name": "Default",
+     "price": 50.0
+    }
+   ],
+   "image": "/assets/rentals/CFT2ZLIOAEZR75IBSHFUEBJI.jpg"
+  },
+  {
+   "id": "B5I7QRXE3ZJ5EAC4B6HTNVEG",
+   "name": "Deity V-Mic D3 Pro",
+   "categoryId": "QSDYZOU3PCDGBSWRUZVOYFWQ",
+   "category": "Audio",
+   "description": "",
+   "variations": [
+    {
+     "id": "EMP5CN6XU6JP4DNRVGLGO66J",
+     "name": "Default",
+     "price": 20.0
+    }
+   ],
+   "image": "/assets/rentals/B5I7QRXE3ZJ5EAC4B6HTNVEG.jpg"
+  },
+  {
+   "id": "TPRUH3T6SSBIQ4L5CUDGQMYX",
+   "name": "DEWALT DXH12B Heater",
+   "categoryId": "GSS4WGXI5PWDKXFOW5UYQXPO",
+   "category": "Locations",
+   "description": "",
+   "variations": [
+    {
+     "id": "54BNF7IMEOWFVAF3BXZJBWSW",
+     "name": "Regular",
+     "price": 7.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "E7VORFKCGVVTV66DQ4XXLWXE",
+   "name": "Dji Mavic Mini 3 pro Fly More combo",
+   "categoryId": "FXXUX62KTKHNQFB7F4XYFY57",
+   "category": "Camera",
+   "description": "",
+   "variations": [
+    {
+     "id": "5YTVO73YYKFGWFAAHEKFS2ZB",
+     "name": "Default",
+     "price": 130.0
+    }
+   ],
+   "image": "/assets/rentals/E7VORFKCGVVTV66DQ4XXLWXE.jpg"
+  },
+  {
+   "id": "NZG5ORBXCUEYSHSQS2BIUPEQ",
+   "name": "DJI Ronin RS2 PRO",
+   "categoryId": "EUKM5ZGWW3GEMYRDW2VJFHXI",
+   "category": "Camera Support",
+   "description": "",
+   "variations": [
+    {
+     "id": "LWKK6CP4NWN4GYRCCGOR2D4Q",
+     "name": "Default",
+     "price": 60.0
+    }
+   ],
+   "image": "/assets/rentals/NZG5ORBXCUEYSHSQS2BIUPEQ.jpg"
+  },
+  {
+   "id": "ILILCTFHCQ3TPVM4VAFDZX7T",
+   "name": "Dummy Slate",
+   "categoryId": "QSDYZOU3PCDGBSWRUZVOYFWQ",
+   "category": "Audio",
+   "description": "",
+   "variations": [
+    {
+     "id": "TYRQZR4BGETIOBNJ4ZEEH54S",
+     "name": "Regular",
+     "price": 2.0
+    }
+   ],
+   "image": "/assets/rentals/ILILCTFHCQ3TPVM4VAFDZX7T.jpg"
+  },
+  {
+   "id": "Y7PZDZJJFS6VZ7JFFKQ7UYZU",
+   "name": "DZO Film 20-55mm T2.8",
+   "categoryId": "QI3JRKQMFVGU43UQKO7MENBA",
+   "category": "Lens",
+   "description": "",
+   "variations": [
+    {
+     "id": "BU7XP4G64XQR6SUPXGYKV23Y",
+     "name": "Default",
+     "price": 150.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "7R4XY77PSLUDCLFST6EAIGLI",
+   "name": "DZO Film 50-125mm T2.8",
+   "categoryId": "QI3JRKQMFVGU43UQKO7MENBA",
+   "category": "Lens",
+   "description": "",
+   "variations": [
+    {
+     "id": "G7ONQE5S42I7GZ43DYWXDXS7",
+     "name": "Default",
+     "price": 150.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "AJA6DQ7NXQNZSOE3TDXZTEK7",
+   "name": "DZO Pictor Zoom Full Kit 20-55mm And 50 - 125mm",
+   "categoryId": "QI3JRKQMFVGU43UQKO7MENBA",
+   "category": "Lens",
+   "description": "",
+   "variations": [
+    {
+     "id": "HJGJQHA7U32H77JLXFF56IKL",
+     "name": "Default",
+     "price": 300.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "EMBZMBPVMEDKSPZBTVM3XLLX",
+   "name": "Elgato Stream Deck - 5x3 Button",
+   "categoryId": "5VRTLHGS6DJM5OJIP7KXI6UI",
+   "category": "Video",
+   "description": "",
+   "variations": [
+    {
+     "id": "MHK55MLZBSOOXA2TYTNFJIRS",
+     "name": "Regular",
+     "price": 5.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "46NTGKXYZPX4JGBM4CNZTHIV",
+   "name": "Feelworld HDMI + SDI 7Inch Monitor",
+   "categoryId": "L5TS77YNOP2MWXHNOMPOTYYF",
+   "category": "Monitors",
+   "description": "",
+   "variations": [
+    {
+     "id": "LSEZM6LLXFZARLGPTFF36Y3K",
+     "name": "Default",
+     "price": 55.0
+    }
+   ],
+   "image": "/assets/rentals/46NTGKXYZPX4JGBM4CNZTHIV.jpg"
+  },
+  {
+   "id": "R4F3YURJ4PMJQI7G2WB7CFBM",
+   "name": "Feelworld HDMI 5inch Monitor",
+   "categoryId": "L5TS77YNOP2MWXHNOMPOTYYF",
+   "category": "Monitors",
+   "description": "",
+   "variations": [
+    {
+     "id": "6VLI4XKHA2XHL5W7MVTSONJ6",
+     "name": "Default",
+     "price": 35.0
+    }
+   ],
+   "image": "/assets/rentals/R4F3YURJ4PMJQI7G2WB7CFBM.jpg"
+  },
+  {
+   "id": "P2NBHYN343AB2PS2227SJYO2",
+   "name": "Feelworld LUT 11S Director Monitor",
+   "categoryId": "L5TS77YNOP2MWXHNOMPOTYYF",
+   "category": "Monitors",
+   "description": "",
+   "variations": [
+    {
+     "id": "256THYB6C3HFVMUT423EW24D",
+     "name": "Regular",
+     "price": 60.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "PP3S3O5QG3MEW2KGIK2ENXQN",
+   "name": "Fisheye Adapter",
+   "categoryId": "QI3JRKQMFVGU43UQKO7MENBA",
+   "category": "Lens",
+   "description": "",
+   "variations": [
+    {
+     "id": "O3774EZUBMQML4NVX7GGDK4R",
+     "name": "Regular",
+     "price": 5.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "YI4ZNHXBJMGYA5MAR5MO5C27",
+   "name": "Fog Machine (Must Provide own Fluid)",
+   "categoryId": "TW5GW7JYC6AAT3AJWPBXDAL7",
+   "category": "Lighting",
+   "description": "",
+   "variations": [
+    {
+     "id": "ETRNN5UGKFQWIAYLY7HAVWA2",
+     "name": "Default",
+     "price": 10.0
+    }
+   ],
+   "image": "/assets/rentals/YI4ZNHXBJMGYA5MAR5MO5C27.jpg"
+  },
+  {
+   "id": "Y4EKY5YNYZYDTIHTRBN3CPI4",
+   "name": "FPS Cine Lantern Softbox 90cm",
+   "categoryId": "TW5GW7JYC6AAT3AJWPBXDAL7",
+   "category": "Lighting",
+   "description": "90cm/35\" Lantern Soft Box - FPS Cine L90",
+   "variations": [
+    {
+     "id": "74JLGCQGKD4MY54GZI2KEXWF",
+     "name": "Regular",
+     "price": 5.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "OJ6OI2YTX6EV7XVQMJ6QT7JN",
+   "name": "FPS parabolic soft box 120cm",
+   "categoryId": "HSJS7RNXZBPWDPVYCGRDMRSP",
+   "category": "Lighting - Modifiers",
+   "description": "",
+   "variations": [
+    {
+     "id": "RDSCNGCXSDTM534ANS3IAAYN",
+     "name": "Regular",
+     "price": 10.0
+    }
+   ],
+   "image": "/assets/rentals/OJ6OI2YTX6EV7XVQMJ6QT7JN.jpg"
+  },
+  {
+   "id": "JMJOBUWEEDFGNRUA2KAAQP3P",
+   "name": "Frame Kit",
+   "categoryId": "GJGUSKAD4K7SOKYGYHJCYEBP",
+   "category": "Grip",
+   "description": "",
+   "variations": [
+    {
+     "id": "Y32CCRAL4DEL7ZFHOW5YPKXE",
+     "name": "6x6 (Ears, Corners, Frame)",
+     "price": 10.0
+    },
+    {
+     "id": "7OHH4B3UYWMNPDISVP4TBRLR",
+     "name": "8x8 (Ears, Corners, Frame)",
+     "price": 10.0
+    }
+   ],
+   "image": "/assets/rentals/JMJOBUWEEDFGNRUA2KAAQP3P.jpg"
+  },
+  {
+   "id": "5XLFTX5KXCRBGC46XGHO24C3",
+   "name": "Godox AD200 Flash",
+   "categoryId": "A7RREVXZKPRMHYJWMOFSBYIV",
+   "category": "Photography",
+   "description": "",
+   "variations": [
+    {
+     "id": "OLIQDTJ2YGKL5F3QU6LAKGRD",
+     "name": "Default",
+     "price": 40.0
+    }
+   ],
+   "image": "/assets/rentals/5XLFTX5KXCRBGC46XGHO24C3.jpg"
+  },
+  {
+   "id": "HOFCZMECDP56HH3TS6QEDIEQ",
+   "name": "Godox Flash Holder",
+   "categoryId": "A7RREVXZKPRMHYJWMOFSBYIV",
+   "category": "Photography",
+   "description": "",
+   "variations": [
+    {
+     "id": "GOZT43VOQR6II2LV3QQBL3OI",
+     "name": "Default",
+     "price": 2.5
+    }
+   ],
+   "image": "/assets/rentals/HOFCZMECDP56HH3TS6QEDIEQ.jpg"
+  },
+  {
+   "id": "T7KFJHWPNESAW7DA6R5E7ED6",
+   "name": "Godox ML60",
+   "categoryId": "TW5GW7JYC6AAT3AJWPBXDAL7",
+   "category": "Lighting",
+   "description": "",
+   "variations": [
+    {
+     "id": "N4PNTB5SJU3E6P5O6T7HMDQC",
+     "name": "Default",
+     "price": 20.0
+    }
+   ],
+   "image": "/assets/rentals/T7KFJHWPNESAW7DA6R5E7ED6.jpg"
+  },
+  {
+   "id": "JGFPWAAPMWDJYW3BIXY4NVIP",
+   "name": "Godox ML60Bi",
+   "categoryId": "TW5GW7JYC6AAT3AJWPBXDAL7",
+   "category": "Lighting",
+   "description": "",
+   "variations": [
+    {
+     "id": "2OGUAVXSIN2WNYAANKYBBW4Q",
+     "name": "Regular",
+     "price": 25.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "7QXB2KCG4TWWWOJG5G4OHIFV",
+   "name": "Godox V1s Flash",
+   "categoryId": "A7RREVXZKPRMHYJWMOFSBYIV",
+   "category": "Photography",
+   "description": "",
+   "variations": [
+    {
+     "id": "6SICQ55KYXFHWLJBRNAOJIQJ",
+     "name": "Default",
+     "price": 30.0
+    }
+   ],
+   "image": "/assets/rentals/7QXB2KCG4TWWWOJG5G4OHIFV.jpg"
+  },
+  {
+   "id": "X7Z2CMRKIUOHQCEE5CVGGSHE",
+   "name": "Godox Xpro-S Flash Trigger",
+   "categoryId": "A7RREVXZKPRMHYJWMOFSBYIV",
+   "category": "Photography",
+   "description": "",
+   "variations": [
+    {
+     "id": "AVLLFJOXEOJNB5BZ74XHYPHL",
+     "name": "Default",
+     "price": 10.0
+    }
+   ],
+   "image": "/assets/rentals/X7Z2CMRKIUOHQCEE5CVGGSHE.jpg"
+  },
+  {
+   "id": "T6MNJVP6YR7EFQC2UNTQ4M2E",
+   "name": "Gopro Hero 12",
+   "categoryId": "FXXUX62KTKHNQFB7F4XYFY57",
+   "category": "Camera",
+   "description": "",
+   "variations": [
+    {
+     "id": "XFM5H66VKCNDCM6ZLIANG3ZB",
+     "name": "Default",
+     "price": 50.0
+    }
+   ],
+   "image": "/assets/rentals/T6MNJVP6YR7EFQC2UNTQ4M2E.jpg"
+  },
+  {
+   "id": "3ZX4OIFUAO4UUI7CAPLXG2RQ",
+   "name": "GoPro Hero 7",
+   "categoryId": "FXXUX62KTKHNQFB7F4XYFY57",
+   "category": "Camera",
+   "description": "",
+   "variations": [
+    {
+     "id": "UINAS4MNHKARSKBABGSKBJCD",
+     "name": "Regular",
+     "price": 30.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "JYDJ7KDXEWLILBZXGC4EP2XS",
+   "name": "Grip Flags",
+   "categoryId": "GJGUSKAD4K7SOKYGYHJCYEBP",
+   "category": "Grip",
+   "description": "",
+   "variations": [
+    {
+     "id": "JSZ75FTCJ2M2TLOCQ4TVOXGH",
+     "name": "18x24 Black Slik Closed Frame",
+     "price": 4.0
+    },
+    {
+     "id": "ECN2346ZWAUIKGO5NRERJJNB",
+     "name": "18x24 Single Net Open Frame",
+     "price": 4.0
+    },
+    {
+     "id": "AKC5Y5SYSLGXQCFP6KDGHFM4",
+     "name": "18x24 Solid Closed Frame",
+     "price": 4.0
+    },
+    {
+     "id": "AWRDD5FIBQGLX35SWNNZL6IH",
+     "name": "24x24 Flat Frame",
+     "price": 5.0
+    },
+    {
+     "id": "5N7RJXO4AXU44ZY3KAG6Z5NM",
+     "name": "24x36 Cookie Open Frame",
+     "price": 5.0
+    }
+   ],
+   "image": "/assets/rentals/JYDJ7KDXEWLILBZXGC4EP2XS.jpg"
+  },
+  {
+   "id": "OHCTK4YYQLP4GJSNABBHP2PS",
+   "name": "Griphead/Lollipops",
+   "categoryId": "GJGUSKAD4K7SOKYGYHJCYEBP",
+   "category": "Grip",
+   "description": "",
+   "variations": [
+    {
+     "id": "CMRQ7RI5QYSA5ZT23PBWV73O",
+     "name": "Regular",
+     "price": 2.0
+    }
+   ],
+   "image": "/assets/rentals/OHCTK4YYQLP4GJSNABBHP2PS.jpg"
+  },
+  {
+   "id": "AYPMKBLAGNPONZXDV43QEIYO",
+   "name": "HDMI to Composite AV Converter",
+   "categoryId": "DHGTAWAWZ4WBRBXUAITZKXYI",
+   "category": "Batteries And AKS",
+   "description": "USB-Powered HDMI to Composite AV digital to analog audio/video converter.",
+   "variations": [
+    {
+     "id": "IMVITBSKOPIGG54QPLBUQH26",
+     "name": "Regular",
+     "price": 3.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "5Y2PUGBLGOTLQHVA3OKUXXDG",
+   "name": "Helios 44-2 58mm F2 EF - Geared",
+   "categoryId": "QI3JRKQMFVGU43UQKO7MENBA",
+   "category": "Lens",
+   "description": "",
+   "variations": [
+    {
+     "id": "IEZFNRU72ACG6JK7CVB3HJOD",
+     "name": "Default",
+     "price": 30.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "J7ZZEYNCDHMWHILMO2LSRPXO",
+   "name": "Hercules Head 2.0",
+   "categoryId": "EUKM5ZGWW3GEMYRDW2VJFHXI",
+   "category": "Camera Support",
+   "description": "",
+   "variations": [
+    {
+     "id": "VUV7RIXDI7KSQ72ZWP7MCQ3U",
+     "name": "Regular",
+     "price": 20.0
+    }
+   ],
+   "image": "/assets/rentals/J7ZZEYNCDHMWHILMO2LSRPXO.jpg"
+  },
+  {
+   "id": "BUAI4NYA7XCKW3YMN676ZVPN",
+   "name": "Holly Land Mars X + I Pad mini (Director Monitor Kit)",
+   "categoryId": "DHGTAWAWZ4WBRBXUAITZKXYI",
+   "category": "Batteries And AKS",
+   "description": "",
+   "variations": [
+    {
+     "id": "ZXLSDB2Y4UKLWANAXFCI5HII",
+     "name": "Default",
+     "price": 15.0
+    }
+   ],
+   "image": "/assets/rentals/BUAI4NYA7XCKW3YMN676ZVPN.jpg"
+  },
+  {
+   "id": "E5XQ5PD2C6Z7O3CL35KGLEGD",
+   "name": "Hollyland Cosmo 600 1:1",
+   "categoryId": "DHGTAWAWZ4WBRBXUAITZKXYI",
+   "category": "Batteries And AKS",
+   "description": "",
+   "variations": [
+    {
+     "id": "HP4AVPJ5ML3IQGSXZ5X4BHJQ",
+     "name": "Regular",
+     "price": 70.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "HFYXCMIS76GWTTCCTOYFANOO",
+   "name": "Hollyland Cosmo 600 1:2",
+   "categoryId": "DHGTAWAWZ4WBRBXUAITZKXYI",
+   "category": "Batteries And AKS",
+   "description": "",
+   "variations": [
+    {
+     "id": "BI5ZTQFWDDSVIDUOC66WPQVJ",
+     "name": "Regular",
+     "price": 95.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "EC4GS7EUGVKNWNP56EN6QLXR",
+   "name": "Hollyland Mars 4k TX RX 1:1",
+   "categoryId": "DHGTAWAWZ4WBRBXUAITZKXYI",
+   "category": "Batteries And AKS",
+   "description": "",
+   "variations": [
+    {
+     "id": "LYAMAFHXI2ZDVI5XF4U24P4T",
+     "name": "Regular",
+     "price": 50.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "ZZLKS722YPELRFL4CNAQZROG",
+   "name": "Hollyland Mars M1 Enhanced 5\" Monitor and Transceiver",
+   "categoryId": "L5TS77YNOP2MWXHNOMPOTYYF",
+   "category": "Monitors",
+   "description": "",
+   "variations": [
+    {
+     "id": "B24ZOX364MIDELHH4D2KCBED",
+     "name": "Regular",
+     "price": 50.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "56ZQA4TDFTSQQPWNWXVKYSBR",
+   "name": "Hollyland Solidcom C1 (Set)",
+   "categoryId": "QGYY5BFD546H2RJ2WDMKO3LK",
+   "category": "Comms",
+   "description": "",
+   "variations": [
+    {
+     "id": "P6X26EN4IBPDLF27JA2ZQCT5",
+     "name": "Regular",
+     "price": 140.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "LFJYKMZFI724LQLXNR3JAHUU",
+   "name": "Hollyland Wireless Audio Kit - 2 Lavalier Microphones",
+   "categoryId": "QSDYZOU3PCDGBSWRUZVOYFWQ",
+   "category": "Audio",
+   "description": "Hollyland Lark M2S Duo. 2 wireless lavalier microphones in a portable case with 3.5mm and USB-C smartphone-friendly receivers.",
+   "variations": [
+    {
+     "id": "BB3OXRWMIUDSFNOFKFBXVSDA",
+     "name": "Regular",
+     "price": 30.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "3HFVISJE6OYPYBHISPLKTVTJ",
+   "name": "Junior to Baby Pin",
+   "categoryId": "GJGUSKAD4K7SOKYGYHJCYEBP",
+   "category": "Grip",
+   "description": "",
+   "variations": [
+    {
+     "id": "EJAORWVFJDWQ3TUEWG3EIZAL",
+     "name": "Regular",
+     "price": 2.0
+    }
+   ],
+   "image": "/assets/rentals/3HFVISJE6OYPYBHISPLKTVTJ.jpg"
+  },
+  {
+   "id": "WL2FJRGE4J634SPUMC4VAGBW",
+   "name": "Jupiter 200mm F4 EF - Geared",
+   "categoryId": "QI3JRKQMFVGU43UQKO7MENBA",
+   "category": "Lens",
+   "description": "",
+   "variations": [
+    {
+     "id": "XJ6WFG6AYPYT2PGRD7CJEAQ2",
+     "name": "Default",
+     "price": 20.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "52QY4FXGQEC3UAWKZMXBCD5R",
+   "name": "K&F Concept NP-FZ100",
+   "categoryId": "DHGTAWAWZ4WBRBXUAITZKXYI",
+   "category": "Batteries And AKS",
+   "description": "",
+   "variations": [
+    {
+     "id": "XYJQIS5JFSN3V7I2TAHUIK6D",
+     "name": "Regular",
+     "price": 2.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "JVYQY2ABTJO4MFPNI5CTDS7H",
+   "name": "K&F Concept NP-FZ100 3-Bank Charger",
+   "categoryId": "DHGTAWAWZ4WBRBXUAITZKXYI",
+   "category": "Batteries And AKS",
+   "description": "",
+   "variations": [
+    {
+     "id": "5X6PED5O7AGGE7OJG3JEDW3R",
+     "name": "Regular",
+     "price": 4.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "RVO2I6P5PTZVY2M3QVJ5PLHJ",
+   "name": "Kessler Crane",
+   "categoryId": "EUKM5ZGWW3GEMYRDW2VJFHXI",
+   "category": "Camera Support",
+   "description": "",
+   "variations": [
+    {
+     "id": "T4QUMIYVRQWI5UCVPWUAEHMQ",
+     "name": "9 Ft (50lbs/22kg)",
+     "price": 200.0
+    },
+    {
+     "id": "SGTSONV4PHDFAGJPJWVFKHUC",
+     "name": "12ft (20lbs/9.1kg)",
+     "price": 300.0
+    }
+   ],
+   "image": "/assets/rentals/RVO2I6P5PTZVY2M3QVJ5PLHJ.jpg"
+  },
+  {
+   "id": "IOOM5WHX73LTZVZNHLUSVN5O",
+   "name": "Kessler K Pod Heavy Duty Tripod",
+   "categoryId": "EUKM5ZGWW3GEMYRDW2VJFHXI",
+   "category": "Camera Support",
+   "description": "",
+   "variations": [
+    {
+     "id": "TNJGO3FJC5MIGD36EVB7RTIV",
+     "name": "Default",
+     "price": 100.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "GIO3AI2X54CYNDB5R2VMUGK4",
+   "name": "Kino Flo 4Bank ( Tungsten And Daylight)",
+   "categoryId": "TW5GW7JYC6AAT3AJWPBXDAL7",
+   "category": "Lighting",
+   "description": "",
+   "variations": [
+    {
+     "id": "5NHCRYGCFIVLQVWAV6QEMFGW",
+     "name": "Default",
+     "price": 50.0
+    }
+   ],
+   "image": "/assets/rentals/GIO3AI2X54CYNDB5R2VMUGK4.jpg"
+  },
+  {
+   "id": "QYUXL7MEMXMGOCNE3KDDD5SL",
+   "name": "Ladder",
+   "categoryId": "GJGUSKAD4K7SOKYGYHJCYEBP",
+   "category": "Grip",
+   "description": "",
+   "variations": [
+    {
+     "id": "KF6N35UCEY7CQ3D2XHS2V2SO",
+     "name": "Regular",
+     "price": 10.0
+    }
+   ],
+   "image": "/assets/rentals/QYUXL7MEMXMGOCNE3KDDD5SL.jpg"
+  },
+  {
+   "id": "YYOYMT3QC7SXVBW7QKUNEVF5",
+   "name": "Lantern Soft Box",
+   "categoryId": "HSJS7RNXZBPWDPVYCGRDMRSP",
+   "category": "Lighting - Modifiers",
+   "description": "",
+   "variations": [
+    {
+     "id": "GHLM7S7JRMG4ZCC5QMGMOHYC",
+     "name": "Regular",
+     "price": 10.0
+    }
+   ],
+   "image": "/assets/rentals/YYOYMT3QC7SXVBW7QKUNEVF5.jpg"
+  },
+  {
+   "id": "6OHYS3OPXHXDTMAMMLLBQVAW",
+   "name": "Laowa 12mm f/2.8 Zero-D E-Mount",
+   "categoryId": "QI3JRKQMFVGU43UQKO7MENBA",
+   "category": "Lens",
+   "description": "",
+   "variations": [
+    {
+     "id": "OQCSGU3QZQDK7FUHQZSIY543",
+     "name": "Regular",
+     "price": 40.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "HILTABZ4L3Z4FEHTSIH2BB53",
+   "name": "Laowa 7.5mm T2.9 Zero D RF",
+   "categoryId": "QI3JRKQMFVGU43UQKO7MENBA",
+   "category": "Lens",
+   "description": "",
+   "variations": [
+    {
+     "id": "UWMWQH7YNHXKGFOQBW63VES4",
+     "name": "Default",
+     "price": 50.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "HHAWU5BXMHCFBIQ3VVJ6FSH6",
+   "name": "Laowa Nanomorphs - Kit - 27mm, 35mm, 50mm and 65mm",
+   "categoryId": "QI3JRKQMFVGU43UQKO7MENBA",
+   "category": "Lens",
+   "description": "",
+   "variations": [
+    {
+     "id": "IBYSIHTHDLXNDAAHUTE45OKW",
+     "name": "Regular",
+     "price": 240.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "VLMGGQZ2FFXVEIZ5O3SDWYP2",
+   "name": "Libec LXS",
+   "categoryId": "EUKM5ZGWW3GEMYRDW2VJFHXI",
+   "category": "Camera Support",
+   "description": "",
+   "variations": [
+    {
+     "id": "PW4QDCTXVEUFJKIENMMR3LF3",
+     "name": "Default",
+     "price": 25.0
+    }
+   ],
+   "image": "/assets/rentals/VLMGGQZ2FFXVEIZ5O3SDWYP2.jpg"
+  },
+  {
+   "id": "MSLWHTKLXESNZZKWXC6WSENS",
+   "name": "Losmandy Spider dolly Includes 16ft FlexTrak",
+   "categoryId": "EUKM5ZGWW3GEMYRDW2VJFHXI",
+   "category": "Camera Support",
+   "description": "",
+   "variations": [
+    {
+     "id": "KSDDCTFDGHGDNIFAPIEAUU5W",
+     "name": "Default",
+     "price": 115.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "YZYU6VRXXEZ7ONQXP4LX4TGX",
+   "name": "Mac Studio",
+   "categoryId": "5VRTLHGS6DJM5OJIP7KXI6UI",
+   "category": "Video",
+   "description": "",
+   "variations": [
+    {
+     "id": "WLCQF4VJ2XNVQ2277KGP7EHZ",
+     "name": "Regular",
+     "price": 200.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "MGYU2WWSQRXHSSRKMHKL6SKH",
+   "name": "Mafer Clamps",
+   "categoryId": "GJGUSKAD4K7SOKYGYHJCYEBP",
+   "category": "Grip",
+   "description": "",
+   "variations": [
+    {
+     "id": "BAZAY4YDJDOPSBZBJQ5U463M",
+     "name": "Regular",
+     "price": 4.0
+    }
+   ],
+   "image": "/assets/rentals/MGYU2WWSQRXHSSRKMHKL6SKH.jpg"
+  },
+  {
+   "id": "LDVJYHJGSJH2RUC3CVKSC6JX",
+   "name": "Manfrotto 504HD Tripod",
+   "categoryId": "EUKM5ZGWW3GEMYRDW2VJFHXI",
+   "category": "Camera Support",
+   "description": "",
+   "variations": [
+    {
+     "id": "R2TGAFD73CRRNV77BVKPEDUO",
+     "name": "Default",
+     "price": 25.0
+    }
+   ],
+   "image": "/assets/rentals/LDVJYHJGSJH2RUC3CVKSC6JX.jpg"
+  },
+  {
+   "id": "Y6RCQWRIDE6F7IMMHNZSARBS",
+   "name": "Manfrotto Light Photo Tripod",
+   "categoryId": "EUKM5ZGWW3GEMYRDW2VJFHXI",
+   "category": "Camera Support",
+   "description": "",
+   "variations": [
+    {
+     "id": "SJGC4YZTKZDI7CFMV7YZX4EV",
+     "name": "Default",
+     "price": 10.0
+    }
+   ],
+   "image": "/assets/rentals/Y6RCQWRIDE6F7IMMHNZSARBS.jpg"
+  },
+  {
+   "id": "3XC5DWZJBH63PIU6NKGC4SIF",
+   "name": "Manfrotto Light Video Tripod",
+   "categoryId": "EUKM5ZGWW3GEMYRDW2VJFHXI",
+   "category": "Camera Support",
+   "description": "",
+   "variations": [
+    {
+     "id": "TDC4BUTGX7UF47E7XN5IL2RW",
+     "name": "Default",
+     "price": 15.0
+    }
+   ],
+   "image": "/assets/rentals/3XC5DWZJBH63PIU6NKGC4SIF.jpg"
+  },
+  {
+   "id": "SLA7AOM6IQUCVHT363LY2QK2",
+   "name": "Maxpeedingrods 3800W Generator",
+   "categoryId": "MMPF7KLTGSOBIERZGIZTWCWC",
+   "category": "Power",
+   "description": "",
+   "variations": [
+    {
+     "id": "U7LY3OORGWG5G7IHMEQJP5Q6",
+     "name": "Regular",
+     "price": 50.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "CUFQBCEQV6XYTDABUJK4ZUO2",
+   "name": "Meike 25mm T2.2",
+   "categoryId": "QI3JRKQMFVGU43UQKO7MENBA",
+   "category": "Lens",
+   "description": "",
+   "variations": [
+    {
+     "id": "OK6HYS2XUFDSR6JMSD7O3PJZ",
+     "name": "Default",
+     "price": 15.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "UNYLYXNBH7ANXAWJJTORCJAD",
+   "name": "Meike Drop-In EF to RF + VND",
+   "categoryId": "QI3JRKQMFVGU43UQKO7MENBA",
+   "category": "Lens",
+   "description": "",
+   "variations": [
+    {
+     "id": "CZRY4KAZTVUHDIZOPS4IFUVJ",
+     "name": "Default",
+     "price": 25.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "5A4IEEJXVRX25UGDB747SKSL",
+   "name": "Metabones Speedbooster EF-E 0.71x",
+   "categoryId": "QI3JRKQMFVGU43UQKO7MENBA",
+   "category": "Lens",
+   "description": "",
+   "variations": [
+    {
+     "id": "SZZ4FWYKRHKQ6VVGVN6CFTQ3",
+     "name": "Regular",
+     "price": 35.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "Y5T6OYF6CO6MXYMAVEY7J7YD",
+   "name": "Motorola CP200 Walkies",
+   "categoryId": "QGYY5BFD546H2RJ2WDMKO3LK",
+   "category": "Comms",
+   "description": "",
+   "variations": [
+    {
+     "id": "NIUHZQWDASGZ26QVPPYSA3RK",
+     "name": "Regular",
+     "price": 15.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "RAG5QGTQ6I45NC6TTTDXCJLN",
+   "name": "Moving Blanket",
+   "categoryId": "GSS4WGXI5PWDKXFOW5UYQXPO",
+   "category": "Locations",
+   "description": "",
+   "variations": [
+    {
+     "id": "MUTAJCYKEDHGQMSRWLIQ3EIF",
+     "name": "Regular",
+     "price": 1.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "5VGLM3RRF26RAXTSIQXPSRHC",
+   "name": "Mr. Heater 18000 BTU Big Buddy -  Propane",
+   "categoryId": "GSS4WGXI5PWDKXFOW5UYQXPO",
+   "category": "Locations",
+   "description": "",
+   "variations": [
+    {
+     "id": "YSF4XHJVYU5LR4CXCSEGEPHG",
+     "name": "Regular",
+     "price": 7.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "T23OPH4BRECAQYXYSKSTNINN",
+   "name": "Mr. Heater 9000 - Propane",
+   "categoryId": "GSS4WGXI5PWDKXFOW5UYQXPO",
+   "category": "Locations",
+   "description": "",
+   "variations": [
+    {
+     "id": "WEDTWBAZXI65PDEHFLPT2REX",
+     "name": "Regular",
+     "price": 5.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "SPFZGNCTNTGGYXKAGWMNY2RU",
+   "name": "Nanlite FL-20G Fresnel + Barndoors",
+   "categoryId": "HSJS7RNXZBPWDPVYCGRDMRSP",
+   "category": "Lighting - Modifiers",
+   "description": "",
+   "variations": [
+    {
+     "id": "BHCCILRHWHNEMP5257WYBRVA",
+     "name": "Default",
+     "price": 20.0
+    }
+   ],
+   "image": "/assets/rentals/SPFZGNCTNTGGYXKAGWMNY2RU.jpg"
+  },
+  {
+   "id": "2GBXHNM4LERY5ONH6DQG2ANP",
+   "name": "Nanlite Forza 500",
+   "categoryId": "TW5GW7JYC6AAT3AJWPBXDAL7",
+   "category": "Lighting",
+   "description": "",
+   "variations": [
+    {
+     "id": "DQCRUNDBR72S7Y6HVKHLNCAO",
+     "name": "Default",
+     "price": 100.0
+    }
+   ],
+   "image": "/assets/rentals/2GBXHNM4LERY5ONH6DQG2ANP.jpg"
+  },
+  {
+   "id": "IYKZ7LBOTQOKRCMDA7CALS73",
+   "name": "Nanlite Forza 60 + Projector 36° Mount",
+   "categoryId": "TW5GW7JYC6AAT3AJWPBXDAL7",
+   "category": "Lighting",
+   "description": "",
+   "variations": [
+    {
+     "id": "GWH2UBOZBJSNPZZFCVZODZ3T",
+     "name": "Regular",
+     "price": 50.0
+    }
+   ],
+   "image": "/assets/rentals/IYKZ7LBOTQOKRCMDA7CALS73.jpg"
+  },
+  {
+   "id": "OAIIADF3WDYWST6WOQFOFF64",
+   "name": "Nanlite PavoTube 2'",
+   "categoryId": "TW5GW7JYC6AAT3AJWPBXDAL7",
+   "category": "Lighting",
+   "description": "",
+   "variations": [
+    {
+     "id": "A2S4RYILPVWBWXXTSXQTDS2M",
+     "name": "Default",
+     "price": 80.0
+    }
+   ],
+   "image": "/assets/rentals/OAIIADF3WDYWST6WOQFOFF64.jpg"
+  },
+  {
+   "id": "2YKVLK72Q67XS3Z7ZLQU4HB4",
+   "name": "Neewer Telepromtper + Ipad",
+   "categoryId": null,
+   "category": "",
+   "description": "",
+   "variations": [
+    {
+     "id": "A2KSN3WIBBMNOV6W6HSHYBCZ",
+     "name": "Regular",
+     "price": 25.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "WMIDWE42PEHSNVMBXGDOWXXC",
+   "name": "Nesting Apple Box Set",
+   "categoryId": "GJGUSKAD4K7SOKYGYHJCYEBP",
+   "category": "Grip",
+   "description": "",
+   "variations": [
+    {
+     "id": "RAIMUEGNYEKTWWPRPPHXZOGN",
+     "name": "Regular",
+     "price": 10.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "B57JI6NWMWVMKNNHNWJIENBZ",
+   "name": "NiceFoto 600B",
+   "categoryId": "TW5GW7JYC6AAT3AJWPBXDAL7",
+   "category": "Lighting",
+   "description": "",
+   "variations": [
+    {
+     "id": "PWFADT6TWGCGHDZSYO7RELHX",
+     "name": "Default",
+     "price": 70.0
+    }
+   ],
+   "image": "/assets/rentals/B57JI6NWMWVMKNNHNWJIENBZ.jpg"
+  },
+  {
+   "id": "HY27BDSGTI6L77UPXBN75G7U",
+   "name": "Nikkor Vintage Lens Kit",
+   "categoryId": "QI3JRKQMFVGU43UQKO7MENBA",
+   "category": "Lens",
+   "description": "",
+   "variations": [
+    {
+     "id": "LAOC2K5RWIAJDSGFM7ABG63E",
+     "name": "Regular",
+     "price": 150.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "XXQ35LIEOUSZWXU53RR45LNQ",
+   "name": "NPF Battery",
+   "categoryId": "DHGTAWAWZ4WBRBXUAITZKXYI",
+   "category": "Batteries And AKS",
+   "description": "",
+   "variations": [
+    {
+     "id": "5RME7RW64AZPSLYRM4X5TIL2",
+     "name": "550 x2",
+     "price": 4.0
+    },
+    {
+     "id": "EU27M4ABLHPAFSLNY3NXMBVC",
+     "name": "970 x2",
+     "price": 6.0
+    }
+   ],
+   "image": "/assets/rentals/XXQ35LIEOUSZWXU53RR45LNQ.jpg"
+  },
+  {
+   "id": "74W6Q7W2DI5KX3RISKFGOEFL",
+   "name": "NPF Double Charger",
+   "categoryId": "DHGTAWAWZ4WBRBXUAITZKXYI",
+   "category": "Batteries And AKS",
+   "description": "",
+   "variations": [
+    {
+     "id": "QI5VVM3K6HWTMMD6R4JLVHTF",
+     "name": "Default",
+     "price": 5.0
+    }
+   ],
+   "image": "/assets/rentals/74W6Q7W2DI5KX3RISKFGOEFL.jpg"
+  },
+  {
+   "id": "KESOAOWGK3PXPZN65Z44F43A",
+   "name": "Osee GOSTREAM DUET SDI/HDMI Switcher",
+   "categoryId": "L5TS77YNOP2MWXHNOMPOTYYF",
+   "category": "Monitors",
+   "description": "",
+   "variations": [
+    {
+     "id": "EAEF4TNXLEGZASUCWVPENM62",
+     "name": "Default",
+     "price": 100.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "OBJOREGDJXO25B4VMWFSHOP7",
+   "name": "Panasonic 25mm F4",
+   "categoryId": "QI3JRKQMFVGU43UQKO7MENBA",
+   "category": "Lens",
+   "description": "",
+   "variations": [
+    {
+     "id": "NLCUH6SQC2T26IVX3N4UOQ63",
+     "name": "Default",
+     "price": 15.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "2YSSERURVORM232OLJUAOC2L",
+   "name": "Panasonic 45-150mm F4",
+   "categoryId": "QI3JRKQMFVGU43UQKO7MENBA",
+   "category": "Lens",
+   "description": "",
+   "variations": [
+    {
+     "id": "SLIQK3VRXIYYQUT4NNG2OGQ2",
+     "name": "Default",
+     "price": 15.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "GVNMVFWZLNNRTEFL4CV4TNDM",
+   "name": "Panasonic Lumix GH5",
+   "categoryId": "FXXUX62KTKHNQFB7F4XYFY57",
+   "category": "Camera",
+   "description": "",
+   "variations": [
+    {
+     "id": "L6IJB7VXQZ4DI2HRUPUOIHBH",
+     "name": "Default",
+     "price": 130.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "MOS6CASL6DJTR73A5VM5ILDN",
+   "name": "Pansonic 3CCD (DAD CAM)",
+   "categoryId": "FXXUX62KTKHNQFB7F4XYFY57",
+   "category": "Camera",
+   "description": "",
+   "variations": [
+    {
+     "id": "5HQUERVLNS3B5VV7QMGRHT2F",
+     "name": "Default",
+     "price": 150.0
+    }
+   ],
+   "image": "/assets/rentals/MOS6CASL6DJTR73A5VM5ILDN.jpg"
+  },
+  {
+   "id": "IZRL4NQVJPQY4DPFBXOCAO44",
+   "name": "Pelican 1010 Micro Case",
+   "categoryId": "DHGTAWAWZ4WBRBXUAITZKXYI",
+   "category": "Batteries And AKS",
+   "description": "",
+   "variations": [
+    {
+     "id": "EXHI63ZCSDUZZ3GA4PMVKSKN",
+     "name": "Regular",
+     "price": 2.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "5A4CLYJQCEUZAKOSZBMHPNPV",
+   "name": "Pepper Stand",
+   "categoryId": "GJGUSKAD4K7SOKYGYHJCYEBP",
+   "category": "Grip",
+   "description": "",
+   "variations": [
+    {
+     "id": "K2DAAUNQE3XSI4R7COFMIOXD",
+     "name": "Light",
+     "price": 5.0
+    },
+    {
+     "id": "776DC3GL2GN6RFAPMRSYMJVJ",
+     "name": "Heavy",
+     "price": 5.0
+    }
+   ],
+   "image": "/assets/rentals/5A4CLYJQCEUZAKOSZBMHPNPV.jpg"
+  },
+  {
+   "id": "TMTP3NN3WGZHTSM5P75GY2SE",
+   "name": "Pepper Stand with Counter-Weighted Boom Arm",
+   "categoryId": "GJGUSKAD4K7SOKYGYHJCYEBP",
+   "category": "Grip",
+   "description": "",
+   "variations": [
+    {
+     "id": "3ENWETVT4Z4YE4AHDJM52SSZ",
+     "name": "Regular",
+     "price": 6.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "KTFIGHHQS57SYYAJCEAG4S5N",
+   "name": "Pony Clamp",
+   "categoryId": "GJGUSKAD4K7SOKYGYHJCYEBP",
+   "category": "Grip",
+   "description": "",
+   "variations": [
+    {
+     "id": "Y64I2PRSRDECED52YLJJWZXH",
+     "name": "#1 Pony",
+     "price": 1.0
+    },
+    {
+     "id": "LNFAYOP66R7QAKG5EBHGWIEJ",
+     "name": "#2 Pony",
+     "price": 1.0
+    }
+   ],
+   "image": "/assets/rentals/KTFIGHHQS57SYYAJCEAG4S5N.jpg"
+  },
+  {
+   "id": "SYYNRQ6PACHNHKA62LSRH5U7",
+   "name": "Portable Brute Flag Kit 24x36",
+   "categoryId": "GJGUSKAD4K7SOKYGYHJCYEBP",
+   "category": "Grip",
+   "description": "",
+   "variations": [
+    {
+     "id": "OJLZXXDGMYHZZDZ3R2CKWAAU",
+     "name": "Regular",
+     "price": 20.0
+    }
+   ],
+   "image": "/assets/rentals/SYYNRQ6PACHNHKA62LSRH5U7.jpg"
+  },
+  {
+   "id": "6HJMLELLN4FQOHV24ABYFE7W",
+   "name": "Portkeys 5” monitor",
+   "categoryId": "L5TS77YNOP2MWXHNOMPOTYYF",
+   "category": "Monitors",
+   "description": "",
+   "variations": [
+    {
+     "id": "VSQ6IAZM4JNMM63N4RW5RSBT",
+     "name": "Default",
+     "price": 30.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "U7SAXEK3QFQF7L22VS52U25C",
+   "name": "Presenter Timer Kit",
+   "categoryId": "5VRTLHGS6DJM5OJIP7KXI6UI",
+   "category": "Video",
+   "description": "",
+   "variations": [
+    {
+     "id": "QUKSFDXGL7Q66KUBSPK7FTIZ",
+     "name": "Regular",
+     "price": 60.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "FT5JVB2OKI5WAT62UBMLBHQL",
+   "name": "Proaim Flycam Flowline",
+   "categoryId": "EUKM5ZGWW3GEMYRDW2VJFHXI",
+   "category": "Camera Support",
+   "description": "",
+   "variations": [
+    {
+     "id": "74WJHM3MLHJQXJ5MRQMQ63TI",
+     "name": "Default",
+     "price": 80.0
+    }
+   ],
+   "image": "/assets/rentals/FT5JVB2OKI5WAT62UBMLBHQL.jpg"
+  },
+  {
+   "id": "MWDFRVZVGPADAPLCBXSI4LAX",
+   "name": "Push & Pull Floor Squeegee",
+   "categoryId": "GSS4WGXI5PWDKXFOW5UYQXPO",
+   "category": "Locations",
+   "description": "",
+   "variations": [
+    {
+     "id": "2E64EAGGD7YG2T4M3QLV4BKX",
+     "name": "Regular",
+     "price": 1.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "P2VTJ4OULSG5DENN4SJILMJC",
+   "name": "RawRay 600w",
+   "categoryId": "TW5GW7JYC6AAT3AJWPBXDAL7",
+   "category": "Lighting",
+   "description": "",
+   "variations": [
+    {
+     "id": "YRHA7EVHYLIQ4MZPRMUNAA7X",
+     "name": "Default",
+     "price": 25.0
+    }
+   ],
+   "image": "/assets/rentals/P2VTJ4OULSG5DENN4SJILMJC.jpg"
+  },
+  {
+   "id": "U2F64Y2NGH75UEWVXDNVILLC",
+   "name": "RCA Video Recorder",
+   "categoryId": "DHGTAWAWZ4WBRBXUAITZKXYI",
+   "category": "Batteries And AKS",
+   "description": "",
+   "variations": [
+    {
+     "id": "KO3T4VHRICFKVSJMGSD7FUKB",
+     "name": "Regular",
+     "price": 40.0
+    }
+   ],
+   "image": "/assets/rentals/U2F64Y2NGH75UEWVXDNVILLC.jpg"
+  },
+  {
+   "id": "6ZWDPBKVHLOY3JQ4GBTNTV5W",
+   "name": "Ready Rig GS",
+   "categoryId": "EUKM5ZGWW3GEMYRDW2VJFHXI",
+   "category": "Camera Support",
+   "description": "",
+   "variations": [
+    {
+     "id": "VAYRSAEJYG4JCUVF7UU2GYEX",
+     "name": "Default",
+     "price": 150.0
+    }
+   ],
+   "image": "/assets/rentals/6ZWDPBKVHLOY3JQ4GBTNTV5W.jpg"
+  },
+  {
+   "id": "7GL7KUNUVX42M5BGQGRX72GQ",
+   "name": "Red Komodo 6k",
+   "categoryId": "FXXUX62KTKHNQFB7F4XYFY57",
+   "category": "Camera",
+   "description": "",
+   "variations": [
+    {
+     "id": "C4B4XFGMMUGNANKZQVKMQXGC",
+     "name": "Body Only",
+     "price": 275.0
+    },
+    {
+     "id": "SWNWCLJ63TY4TGPYI5JARXAF",
+     "name": "Cine Package",
+     "price": 600.0
+    }
+   ],
+   "image": "/assets/rentals/7GL7KUNUVX42M5BGQGRX72GQ.jpg"
+  },
+  {
+   "id": "L3UGDPUCC3TLZ4O6SDQOUZJ6",
+   "name": "Rode VIDEO MIC NTG",
+   "categoryId": "QSDYZOU3PCDGBSWRUZVOYFWQ",
+   "category": "Audio",
+   "description": "",
+   "variations": [
+    {
+     "id": "MSD33HVJBITMRWCX5ZAZNTRS",
+     "name": "Default",
+     "price": 80.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "Q6JDK4IHYRBAH35PHTR6CYSK",
+   "name": "Rode VideoMic Pro",
+   "categoryId": "QSDYZOU3PCDGBSWRUZVOYFWQ",
+   "category": "Audio",
+   "description": "Small hot shoe-mounted microphone with 3.5mm audio output.",
+   "variations": [
+    {
+     "id": "P2UJCQ5YD7GSB3IQVG622FRL",
+     "name": "Regular",
+     "price": 15.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "U35IV3RTPMZBVWSXWKU5SHUJ",
+   "name": "Samsung T5 + T7 1TB",
+   "categoryId": "DHGTAWAWZ4WBRBXUAITZKXYI",
+   "category": "Batteries And AKS",
+   "description": "",
+   "variations": [
+    {
+     "id": "N4HUD2DCA72RFRT6EI7OBNGC",
+     "name": "Default",
+     "price": 15.0
+    }
+   ],
+   "image": "/assets/rentals/U35IV3RTPMZBVWSXWKU5SHUJ.jpg"
+  },
+  {
+   "id": "3Y5VZ5KL4WXESXEXMSOKOI2S",
+   "name": "Sand Bag 25lbs",
+   "categoryId": "GJGUSKAD4K7SOKYGYHJCYEBP",
+   "category": "Grip",
+   "description": "",
+   "variations": [
+    {
+     "id": "NSF3A2CAFWAKMYNSL6ORFM73",
+     "name": "Regular",
+     "price": 2.0
+    }
+   ],
+   "image": "/assets/rentals/3Y5VZ5KL4WXESXEXMSOKOI2S.jpg"
+  },
+  {
+   "id": "ZPIPU3M6EW7KDBPRVAVD27CA",
+   "name": "SDI Cable",
+   "categoryId": "OTIA2TW2NPCBM2LB3ZBVRVYV",
+   "category": "Cables",
+   "description": "",
+   "variations": [
+    {
+     "id": "TF6T4KSM5MKCIV64ZBSEWILI",
+     "name": "Regular",
+     "price": 3.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "Q664IMKBDBXDMNM5BSFUFOVN",
+   "name": "Sekonic Light Meter",
+   "categoryId": "DHGTAWAWZ4WBRBXUAITZKXYI",
+   "category": "Batteries And AKS",
+   "description": "",
+   "variations": [
+    {
+     "id": "EENJNCLQNKGKUDZBGGXQHLPP",
+     "name": "Default",
+     "price": 20.0
+    }
+   ],
+   "image": "/assets/rentals/Q664IMKBDBXDMNM5BSFUFOVN.jpg"
+  },
+  {
+   "id": "IW3YDTVTFNSI2HOFE4CMKWQE",
+   "name": "Sennheiser 4 Lav Kit",
+   "categoryId": "QSDYZOU3PCDGBSWRUZVOYFWQ",
+   "category": "Audio",
+   "description": "",
+   "variations": [
+    {
+     "id": "XJDR3C7VFEL27AV4N5CEZ5TU",
+     "name": "Regular",
+     "price": 100.0
+    }
+   ],
+   "image": "/assets/rentals/IW3YDTVTFNSI2HOFE4CMKWQE.jpg"
+  },
+  {
+   "id": "RNVP4TIULP54TUM3GM6HIUL6",
+   "name": "Sigma 18-35mm F 1.8 EF Mount",
+   "categoryId": "QI3JRKQMFVGU43UQKO7MENBA",
+   "category": "Lens",
+   "description": "",
+   "variations": [
+    {
+     "id": "55A7DYREEI2NLD4OAFPIOCN3",
+     "name": "Default",
+     "price": 25.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "VDAYW2QZZY4RYQPIEXXVBK57",
+   "name": "Sigma MC11 EF-E Converter",
+   "categoryId": "QI3JRKQMFVGU43UQKO7MENBA",
+   "category": "Lens",
+   "description": "",
+   "variations": [
+    {
+     "id": "RFEKAYBOOX7ZJTXGBQRQRYVW",
+     "name": "Default",
+     "price": 10.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "ULGPNLISSFBYFQVKZWJQ74R6",
+   "name": "Slider Stand/Lowboy",
+   "categoryId": "GJGUSKAD4K7SOKYGYHJCYEBP",
+   "category": "Grip",
+   "description": "",
+   "variations": [
+    {
+     "id": "6GLG6D32Z6ORALYUGUZK5BP4",
+     "name": "Regular",
+     "price": 5.0
+    }
+   ],
+   "image": "/assets/rentals/ULGPNLISSFBYFQVKZWJQ74R6.jpg"
+  },
+  {
+   "id": "IEDVYLIT6JJU3LZ2B27RNAQR",
+   "name": "Small HD 502 Bright",
+   "categoryId": "L5TS77YNOP2MWXHNOMPOTYYF",
+   "category": "Monitors",
+   "description": "",
+   "variations": [
+    {
+     "id": "NVHP3QC3UUA2RQOHJNHZZBTA",
+     "name": "Regular",
+     "price": 30.0
+    }
+   ],
+   "image": "/assets/rentals/IEDVYLIT6JJU3LZ2B27RNAQR.jpg"
+  },
+  {
+   "id": "R7SGBU5GYYH3KZG5HRNZ4GUZ",
+   "name": "Small HD Cine 7",
+   "categoryId": "L5TS77YNOP2MWXHNOMPOTYYF",
+   "category": "Monitors",
+   "description": "",
+   "variations": [
+    {
+     "id": "LLU6PNOY47I6XJQHBATB6ZO2",
+     "name": "Regular",
+     "price": 100.0
+    }
+   ],
+   "image": "/assets/rentals/R7SGBU5GYYH3KZG5HRNZ4GUZ.jpg"
+  },
+  {
+   "id": "VCDHUTY7P2RRE5TV42KXI2DA",
+   "name": "Small rig parabolic soft box 55cm",
+   "categoryId": "HSJS7RNXZBPWDPVYCGRDMRSP",
+   "category": "Lighting - Modifiers",
+   "description": "",
+   "variations": [
+    {
+     "id": "ZSGI4D7YX5H6YI5FIEYYIXDY",
+     "name": "Regular",
+     "price": 10.0
+    }
+   ],
+   "image": "/assets/rentals/VCDHUTY7P2RRE5TV42KXI2DA.jpg"
+  },
+  {
+   "id": "RXCSDPI7TCYV24JWERQQLMZB",
+   "name": "Small rig parabolic soft box 85cm",
+   "categoryId": "HSJS7RNXZBPWDPVYCGRDMRSP",
+   "category": "Lighting - Modifiers",
+   "description": "",
+   "variations": [
+    {
+     "id": "W6RDNAQPKULSFVY6M4ERDZLG",
+     "name": "Regular",
+     "price": 10.0
+    }
+   ],
+   "image": "/assets/rentals/RXCSDPI7TCYV24JWERQQLMZB.jpg"
+  },
+  {
+   "id": "K7YXDHQTQZSEFREGBMNHAQ54",
+   "name": "SmallHD 1703 Director Monitor",
+   "categoryId": "L5TS77YNOP2MWXHNOMPOTYYF",
+   "category": "Monitors",
+   "description": "",
+   "variations": [
+    {
+     "id": "2KZ7OUJ77HOLLKBKMN3DDTGF",
+     "name": "Regular",
+     "price": 95.0
+    }
+   ],
+   "image": "/assets/rentals/K7YXDHQTQZSEFREGBMNHAQ54.jpg"
+  },
+  {
+   "id": "6G7VXGNL5US5IP66SUAZ5IC2",
+   "name": "SmallHD 702 Bright Monitor",
+   "categoryId": "L5TS77YNOP2MWXHNOMPOTYYF",
+   "category": "Monitors",
+   "description": "",
+   "variations": [
+    {
+     "id": "UWSA7N3R7ODRHQBIHXPEBFJS",
+     "name": "Default",
+     "price": 70.0
+    }
+   ],
+   "image": "/assets/rentals/6G7VXGNL5US5IP66SUAZ5IC2.jpg"
+  },
+  {
+   "id": "74RZR7KGOVOTTLTVBAHQ76MS",
+   "name": "SmallRig MagicFiz - Two Motor Kit",
+   "categoryId": "DHGTAWAWZ4WBRBXUAITZKXYI",
+   "category": "Batteries And AKS",
+   "description": "",
+   "variations": [
+    {
+     "id": "XJMTCF5AP36TZJX4UEK3HVHW",
+     "name": "Regular",
+     "price": 50.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "4G24DGVRD4UKBK7K7YUDQRCP",
+   "name": "Sony 17\" OLED Monitor - PVM-A170",
+   "categoryId": "L5TS77YNOP2MWXHNOMPOTYYF",
+   "category": "Monitors",
+   "description": "Sony PVM-A170 OLED Full-HD Monitor with HDMI and SDI.",
+   "variations": [
+    {
+     "id": "NTVSMNFBOOGM6VXDEDEEW7GV",
+     "name": "Regular",
+     "price": 80.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "64PSXBSMJROTKJK6L6DCKIRM",
+   "name": "Sony A6500 + 35mm F1.1 Lens",
+   "categoryId": "A7RREVXZKPRMHYJWMOFSBYIV",
+   "category": "Photography",
+   "description": "",
+   "variations": [
+    {
+     "id": "QPVAUJYIMJQ6SPZBSGYF4FVK",
+     "name": "Default",
+     "price": 60.0
+    }
+   ],
+   "image": "/assets/rentals/64PSXBSMJROTKJK6L6DCKIRM.jpg"
+  },
+  {
+   "id": "L45EPJ2XRGQ4DHGUH7EQT7EI",
+   "name": "Sony A7 III",
+   "categoryId": "FXXUX62KTKHNQFB7F4XYFY57",
+   "category": "Camera",
+   "description": "",
+   "variations": [
+    {
+     "id": "EL2H7OODHY6KNUNKA4SC2KZA",
+     "name": "Default",
+     "price": 100.0
+    }
+   ],
+   "image": "/assets/rentals/L45EPJ2XRGQ4DHGUH7EQT7EI.jpg"
+  },
+  {
+   "id": "KWPZBUR5RYP7QDBIIKANKP2P",
+   "name": "Sony A7 IV",
+   "categoryId": "FXXUX62KTKHNQFB7F4XYFY57",
+   "category": "Camera",
+   "description": "",
+   "variations": [
+    {
+     "id": "BZ2F6MGWXJQUFSNSN4AULATY",
+     "name": "Default",
+     "price": 145.0
+    }
+   ],
+   "image": "/assets/rentals/KWPZBUR5RYP7QDBIIKANKP2P.jpg"
+  },
+  {
+   "id": "OUU24GPJQIQGWRDUVDGNK4F6",
+   "name": "Sony A7Siii",
+   "categoryId": "FXXUX62KTKHNQFB7F4XYFY57",
+   "category": "Camera",
+   "description": "",
+   "variations": [
+    {
+     "id": "2MZVE63F5ZL7DPRRDCMNPKID",
+     "name": "Regular",
+     "price": 195.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "ZP4WELIKK3755HGPZZESRF4K",
+   "name": "Sony FX30",
+   "categoryId": "FXXUX62KTKHNQFB7F4XYFY57",
+   "category": "Camera",
+   "description": "",
+   "variations": [
+    {
+     "id": "XFPYGYMZJHSBGBV4KJH463TO",
+     "name": "Regular",
+     "price": 125.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "TGB3U36QFT64OCZYEVPX7ITD",
+   "name": "Speed Rail 7f x2",
+   "categoryId": null,
+   "category": "",
+   "description": "",
+   "variations": [
+    {
+     "id": "FC7PBJZWI7WEVQKSDAOXP4PA",
+     "name": "Regular",
+     "price": 10.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "TRZ7OC2HO2TNUA4UNIERWCIJ",
+   "name": "Styro Bounce",
+   "categoryId": "GJGUSKAD4K7SOKYGYHJCYEBP",
+   "category": "Grip",
+   "description": "",
+   "variations": [
+    {
+     "id": "FWITMZ7ESKYHA6MCYF3DQ2HG",
+     "name": "4x3",
+     "price": 4.0
+    },
+    {
+     "id": "QV2SHJ5CZJZ2OUKRPZD2SLIG",
+     "name": "4x2",
+     "price": 2.0
+    }
+   ],
+   "image": "/assets/rentals/TRZ7OC2HO2TNUA4UNIERWCIJ.jpg"
+  },
+  {
+   "id": "P4MKHCYXRZ3H3LJAY32D7PD4",
+   "name": "Super Clamp",
+   "categoryId": "DHGTAWAWZ4WBRBXUAITZKXYI",
+   "category": "Batteries And AKS",
+   "description": "",
+   "variations": [
+    {
+     "id": "TAPKKOAMFHX32JM6PHNEH33O",
+     "name": "Regular",
+     "price": 5.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "H55YURVEPOCLKCBBBI7Q63R4",
+   "name": "Synco X-Talk X5 (Set)",
+   "categoryId": "QGYY5BFD546H2RJ2WDMKO3LK",
+   "category": "Comms",
+   "description": "",
+   "variations": [
+    {
+     "id": "HAACDYFA5EHTXFE5PARQUXVD",
+     "name": "Regular",
+     "price": 50.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "TR64AOLYZ26DH7IFWRZNM74X",
+   "name": "Tamron 17-28 F 2.8 E Mount",
+   "categoryId": "QI3JRKQMFVGU43UQKO7MENBA",
+   "category": "Lens",
+   "description": "",
+   "variations": [
+    {
+     "id": "AQDTDE525V252D6GOOSO7BO6",
+     "name": "Default",
+     "price": 25.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "6TTUD3CU7FU74GT5PH3HAT6T",
+   "name": "Tamron 28-75 F 2.8 E Mount",
+   "categoryId": "QI3JRKQMFVGU43UQKO7MENBA",
+   "category": "Lens",
+   "description": "",
+   "variations": [
+    {
+     "id": "DJDUNBQ3PARKWM7GHYJKD3ZP",
+     "name": "Default",
+     "price": 25.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "7WCS32T4I3BDQBFV6KTHSXF2",
+   "name": "Teradek Bolt 300 1:1 kit",
+   "categoryId": "DHGTAWAWZ4WBRBXUAITZKXYI",
+   "category": "Batteries And AKS",
+   "description": "",
+   "variations": [
+    {
+     "id": "ODNOIF36QQ563CMXWCAYVFKE",
+     "name": "Regular",
+     "price": 75.0
+    }
+   ],
+   "image": "/assets/rentals/7WCS32T4I3BDQBFV6KTHSXF2.jpg"
+  },
+  {
+   "id": "WRKYMI6GYYMPLJPLF2DZRG4Y",
+   "name": "Teradek Bolt 300 1:2 Kit",
+   "categoryId": "DHGTAWAWZ4WBRBXUAITZKXYI",
+   "category": "Batteries And AKS",
+   "description": "",
+   "variations": [
+    {
+     "id": "MFDZE32QUZ764NLI5GZNFG6H",
+     "name": "Regular",
+     "price": 95.0
+    }
+   ],
+   "image": "/assets/rentals/WRKYMI6GYYMPLJPLF2DZRG4Y.jpg"
+  },
+  {
+   "id": "FMREA7Y43UHNKYBMN626UCDE",
+   "name": "Teradek Bolt 500 1:1 (HDMI Only)",
+   "categoryId": "DHGTAWAWZ4WBRBXUAITZKXYI",
+   "category": "Batteries And AKS",
+   "description": "",
+   "variations": [
+    {
+     "id": "FUJJCECK4HM2MU3BGRATBMB3",
+     "name": "Regular",
+     "price": 75.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "WCEDOP43GLX4EX7PTJAEQVUV",
+   "name": "Teradek Bolt 500 1:1 (HDMI/SDI)",
+   "categoryId": "DHGTAWAWZ4WBRBXUAITZKXYI",
+   "category": "Batteries And AKS",
+   "description": "",
+   "variations": [
+    {
+     "id": "5NL2KLJW6FMGSQIPEBACDZ65",
+     "name": "Regular",
+     "price": 75.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "BMLMICSTL76XVGYGI3HNAIWV",
+   "name": "Teradek Bolt 500 1:2 (HDMI/SDI)",
+   "categoryId": "DHGTAWAWZ4WBRBXUAITZKXYI",
+   "category": "Batteries And AKS",
+   "description": "",
+   "variations": [
+    {
+     "id": "NZCXXZEHSXOWFDEJ2R4MT4RE",
+     "name": "Regular",
+     "price": 95.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "JTPP33MKSHCOSJEUNQHKHF2U",
+   "name": "Teradek RT Kit",
+   "categoryId": "DHGTAWAWZ4WBRBXUAITZKXYI",
+   "category": "Batteries And AKS",
+   "description": "",
+   "variations": [
+    {
+     "id": "VWHYYDVEQ7SSQW6STGMMBXZA",
+     "name": "Regular",
+     "price": 200.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "TYDIQO5C6IRLJWBXRIVNZWU5",
+   "name": "Tiffen 4x4 Filters",
+   "categoryId": "QI3JRKQMFVGU43UQKO7MENBA",
+   "category": "Lens",
+   "description": "",
+   "variations": [
+    {
+     "id": "ENYISWMWDSV23TJX2KUR3F3A",
+     "name": "ND 0.6",
+     "price": 10.0
+    },
+    {
+     "id": "FNHV7PFCNLEVBFWHPFCS3E7Z",
+     "name": "ND 0.9",
+     "price": 10.0
+    },
+    {
+     "id": "LAOMY6UWYUDBZJNA2IYMYWOK",
+     "name": "ND 1.2",
+     "price": 10.0
+    },
+    {
+     "id": "EIF3ZOYOMQXOROXLOB3OEQUD",
+     "name": "Soft FX",
+     "price": 10.0
+    },
+    {
+     "id": "LX6GM4HVNSZO2HMMULBXWH2G",
+     "name": "Tru-Pola",
+     "price": 10.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "HYVRON32GLDUIO5625VSLZQL",
+   "name": "Tilta NP-F to DC Battery Plate (NPF)",
+   "categoryId": "DHGTAWAWZ4WBRBXUAITZKXYI",
+   "category": "Batteries And AKS",
+   "description": "",
+   "variations": [
+    {
+     "id": "UM2ILMDLT5FMA5XRIGQRYK6N",
+     "name": "Regular",
+     "price": 3.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "IVMML5PFGZBQE7D7WEVP4NS7",
+   "name": "Tilta Nucleus M",
+   "categoryId": "DHGTAWAWZ4WBRBXUAITZKXYI",
+   "category": "Batteries And AKS",
+   "description": "",
+   "variations": [
+    {
+     "id": "4KEZFT6H5QCFOXVN3NXNPADX",
+     "name": "Single Motor",
+     "price": 65.0
+    },
+    {
+     "id": "4XW5JFTN6Y6DCMO6UFT64S4U",
+     "name": "Full Kit",
+     "price": 85.0
+    }
+   ],
+   "image": "/assets/rentals/IVMML5PFGZBQE7D7WEVP4NS7.jpg"
+  },
+  {
+   "id": "WRS4AUK333U2F2U7MZ7KJ3XE",
+   "name": "Traffic Cones",
+   "categoryId": "GSS4WGXI5PWDKXFOW5UYQXPO",
+   "category": "Locations",
+   "description": "",
+   "variations": [
+    {
+     "id": "YCECR4AKYQAVHYF3NIIMOUIH",
+     "name": "Regular",
+     "price": 0.5
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "64PXK5JAPL26R76ZT4VCG6AO",
+   "name": "Ulanzi 40w Light RGB",
+   "categoryId": "TW5GW7JYC6AAT3AJWPBXDAL7",
+   "category": "Lighting",
+   "description": "",
+   "variations": [
+    {
+     "id": "DLLHEN3ZR3XHLU4YJIPCXICR",
+     "name": "Default",
+     "price": 10.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "X2I7PRPQE3CTZG66E4QIZ5X4",
+   "name": "Ulanzi Cooling Fan for Sony Camera",
+   "categoryId": "FXXUX62KTKHNQFB7F4XYFY57",
+   "category": "Camera",
+   "description": "",
+   "variations": [
+    {
+     "id": "7CUDHCX54PHOVATU76Y3B2Y3",
+     "name": "Regular",
+     "price": 2.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "AJ4ALZYZDWLVBLBPATGOLPEN",
+   "name": "V-Mount Battery",
+   "categoryId": "DHGTAWAWZ4WBRBXUAITZKXYI",
+   "category": "Batteries And AKS",
+   "description": "",
+   "variations": [
+    {
+     "id": "OORMUWPNYSGTM3JJ43KA3Z4G",
+     "name": "98Wh",
+     "price": 15.0
+    },
+    {
+     "id": "Y5BOXVVUSWSUODI3ZGYB56ID",
+     "name": "150Wh",
+     "price": 20.0
+    }
+   ],
+   "image": "/assets/rentals/AJ4ALZYZDWLVBLBPATGOLPEN.jpg"
+  },
+  {
+   "id": "POY2N7QTT27EMKPAU5JDEBOP",
+   "name": "V-Mount Battery Charger",
+   "categoryId": "DHGTAWAWZ4WBRBXUAITZKXYI",
+   "category": "Batteries And AKS",
+   "description": "",
+   "variations": [
+    {
+     "id": "YIFHO3RICPSRRZDEL2DOBQMC",
+     "name": "2-Bank Charger",
+     "price": 10.0
+    },
+    {
+     "id": "6MCRXSCE242DUET4MHL733TV",
+     "name": "4-Bank Charger",
+     "price": 10.0
+    }
+   ],
+   "image": "/assets/rentals/POY2N7QTT27EMKPAU5JDEBOP.jpg"
+  },
+  {
+   "id": "HNPZSZ2UWLMU5VVUQAAWIWUD",
+   "name": "Variable ND 67mm",
+   "categoryId": "DHGTAWAWZ4WBRBXUAITZKXYI",
+   "category": "Batteries And AKS",
+   "description": "",
+   "variations": [
+    {
+     "id": "UJMWI47NLMKPB67JEVAXWU2U",
+     "name": "Regular",
+     "price": 5.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "SSJUVWCB6SELOD42GP27SRDI",
+   "name": "Zenit 16mm F2.8 EF - Geared",
+   "categoryId": "QI3JRKQMFVGU43UQKO7MENBA",
+   "category": "Lens",
+   "description": "",
+   "variations": [
+    {
+     "id": "QZXCYTKL3Q77MY62MR7KJYFJ",
+     "name": "Default",
+     "price": 30.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "3AEUKMMOX4QC22KEZNOGRVWZ",
+   "name": "Zenit 50mm F 1.2 EF - Geared",
+   "categoryId": "QI3JRKQMFVGU43UQKO7MENBA",
+   "category": "Lens",
+   "description": "",
+   "variations": [
+    {
+     "id": "BVSLCE6PFFTV5QEUKO6SNY4Q",
+     "name": "Default",
+     "price": 30.0
+    }
+   ],
+   "image": ""
+  },
+  {
+   "id": "FPESJQCMORFJ2IJHLDCPLQ4S",
+   "name": "Zhiyun Crane 3",
+   "categoryId": "EUKM5ZGWW3GEMYRDW2VJFHXI",
+   "category": "Camera Support",
+   "description": "",
+   "variations": [
+    {
+     "id": "JXRMVCTPRQLXUBBBUGSJSLMH",
+     "name": "Default",
+     "price": 30.0
+    }
+   ],
+   "image": "/assets/rentals/FPESJQCMORFJ2IJHLDCPLQ4S.jpg"
+  },
+  {
+   "id": "TWSTFK34NDOHEQ7Y3XJSPQFA",
+   "name": "Zoom F8 Audio Mixer Kit",
+   "categoryId": "QSDYZOU3PCDGBSWRUZVOYFWQ",
+   "category": "Audio",
+   "description": "64 GB SD Card 64 GB SD Card 1/4 inch Headphone Adapter NPF to Hirose Power NPF F970 Orca Harness Orca Harness OR-40 Petrol PEGZ-2 Eargonizer Sound Bag + shoulder strap",
+   "variations": [
+    {
+     "id": "UVB2IXMMGWA4YHTIFRVUSCR5",
+     "name": "Regular",
+     "price": 50.0
+    }
+   ],
+   "image": "/assets/rentals/TWSTFK34NDOHEQ7Y3XJSPQFA.jpg"
+  },
+  {
+   "id": "4ZTMSQPG6Q5S3BLCAAC47ROZ",
+   "name": "Zoom H4 N",
+   "categoryId": "QSDYZOU3PCDGBSWRUZVOYFWQ",
+   "category": "Audio",
+   "description": "",
+   "variations": [
+    {
+     "id": "W4FY3QUZEUS23WOTIGD5AC6L",
+     "name": "Regular",
+     "price": 15.0
+    }
+   ],
+   "image": "/assets/rentals/4ZTMSQPG6Q5S3BLCAAC47ROZ.jpg"
+  }
+ ]
+}
