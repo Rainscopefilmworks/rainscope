@@ -5,7 +5,7 @@ export async function onRequestGet({ request, env, params, waitUntil }) {
   if (!enabled(env)) return new Response("Not found", { status: 404 });
   const url = new URL(request.url);
   try {
-    const item = await getGear({ env, range: parseRange(url.searchParams), slug: params.slug });
+    const item = await getGear({ env, range: parseRange(url.searchParams), slug: params.slug, ip: request.headers.get("CF-Connecting-IP") });
     if (!item) return Response.json({ error: "not_found" }, { status: 404 });
     return Response.json(item, { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
