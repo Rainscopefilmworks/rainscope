@@ -1,5 +1,5 @@
 import { enabled, getGear } from "../../../lib/rentals-data.js";
-import { clip, gearMetaDescription } from "../../../lib/rentals-pages.js";
+import { gearMetaDescription, gearTitle } from "../../../lib/rentals-pages.js";
 
 // /rentals/<department>/<item>/ : serves the item page template with the item's own
 // title, description and product data filled in for search engines and link previews.
@@ -33,10 +33,8 @@ export async function onRequestGet({ request, env, params, waitUntil }) {
   }
   const desc = (item.description || "").replace(/\s+/g, " ").trim();
   const metaDesc = gearMetaDescription(item);
-  // Search titles hold about 60 characters: long gear names drop the brand first, then get cut at a whole word.
-  const tail = " rental, Vancouver";
-  const fits = (item.name + tail + " · Rainscope").length <= 60;
-  const title = fits ? item.name + tail + " · Rainscope" : clip(item.name, 60 - tail.length) + tail;
+  const title = gearTitle(item.name);
+  const h1 = '<h1 class="rs-visually-hidden">' + item.name.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") + "</h1>";
   const ld = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -59,6 +57,7 @@ export async function onRequestGet({ request, env, params, waitUntil }) {
     .on('meta[property="og:description"]', setAttr("content", metaDesc))
     .on('meta[property="og:url"]', setAttr("content", canonical))
     .on('meta[property="og:image"]', { element: (el) => item.imageUrl && el.setAttribute("content", new URL(item.imageUrl, url).toString()) })
+    .on("#rs-item", { element: (el) => el.prepend(h1, { html: true }) })
     .on("script#item-data", { element: (el) => el.setInnerContent(JSON.stringify(item).replace(/</g, "\\u003c"), { html: true }) })
     .on("script#item-ld", { element: (el) => el.setInnerContent(JSON.stringify(ld).replace(/</g, "\\u003c"), { html: true }) })
     .transform(new Response(tpl.body, { status: 200, headers: tpl.headers }));
