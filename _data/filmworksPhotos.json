@@ -1,0 +1,5 @@
+{
+  "corporate-video": {"lanePos": "70% 50%"},
+  "commercial-video": {"heroPos": "50% 45%", "heroPosPhone": "62% 50%", "lanePos": "58% 55%"},
+  "brand-story-video": {"heroPos": "50% 30%", "heroPosPhone": "52% 20%", "lanePos": "74% 25%"}
+}
