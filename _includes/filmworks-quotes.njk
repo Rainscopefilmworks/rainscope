@@ -1,0 +1,19 @@
+    {% set shownTestimonials = testimonials | withTag("filmworks") %}
+    {% if shownTestimonials.length > 0 %}
+    <section class="rd-section rd-glow" id="testimonials" aria-label="Client testimonials">
+      <div class="rd-wrap">
+        <div class="rd-head">
+          <h2 class="rd-h2">What clients say</h2>
+          <p><span class="rd-stars" aria-hidden="true">★★★★★</span> {{ siteSettings.googleRating | default(5) }} on Google. <a class="rd-link" href="{{ siteSettings.googleMapsUrl | default('https://maps.app.goo.gl/UfKXqDaY4pjSpGc16') }}" target="_blank" rel="noopener noreferrer">Read all reviews</a></p>
+        </div>
+        <div class="rd-quotes">
+          {% for testimonial in shownTestimonials %}
+          <figure class="rd-quote">
+            <blockquote>{{ testimonial.quote }}</blockquote>
+            <figcaption>{{ testimonial.name }}</figcaption>
+          </figure>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+    {% endif %}

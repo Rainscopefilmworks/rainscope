@@ -6,6 +6,7 @@ import teamMember from "./teamMember";
 import liveService from "./liveService";
 import liveProject from "./liveProject";
 import filmworksService from "./filmworksService";
+import filmworksPage from "./filmworksPage";
 import faqItem from "./faqItem";
 import formCopy from "./formCopy";
 import testimonial from "./testimonial";
@@ -19,6 +20,7 @@ export const schemaTypes = [
   liveService,
   liveProject,
   filmworksService,
+  filmworksPage,
   faqItem,
   formCopy,
   testimonial

@@ -3,6 +3,8 @@
     narrative: "Narrative Film / Cinematic Collaboration",
     commercial: "High-End Commercial Campaign",
     corporate: "Corporate Production (Monthly Retainer)",
+    corporate_video: "Corporate Video Project",
+    brand_story: "Brand Story Video",
     music: "Music Video Production",
     other: "Specialized Cinematography / Other",
   };

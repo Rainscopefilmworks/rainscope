@@ -89,6 +89,9 @@ export const structure: StructureResolver = (S) =>
               S.documentTypeListItem("filmworksService")
                 .id("filmworksServices")
                 .title("Services"),
+              S.documentTypeListItem("filmworksPage")
+                .id("filmworksPages")
+                .title("Video service pages"),
               S.documentTypeListItem("testimonial")
                 .id("testimonials")
                 .title("Testimonials")
