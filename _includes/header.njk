@@ -1,4 +1,4 @@
-{% set base = page.url | basePath %}
+{% set base = "/" if absoluteBase else (page.url | basePath) %}
 {% set headerContactHref = contactHref | default(base ~ "about/#contact") %}
 <header class="site-header">
   <div class="header-container">
