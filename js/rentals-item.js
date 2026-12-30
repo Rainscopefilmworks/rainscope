@@ -98,7 +98,10 @@
 
     var kit = item.kit && item.kit.length
       ? '<ul class="rs-kit">' + item.kit.map(function (k) { return "<li>" + RS.esc(k) + "</li>"; }).join("") + "</ul>"
-      : '<p class="rs-muted" style="margin:0">Ask us what comes in the kit.</p>';
+      : "";
+    // No kit contents: the whole kit section (heading included) is left out.
+    var kitSection = kit ? "<h2>" + (item.isPackage ? "What's in the package" : "What's in the kit") + "</h2>" + kit : "";
+    var leftCol = (item.description ? '<p class="rs-desc">' + RS.esc(item.description) + "</p>" : "") + kitSection;
     var specs = item.specs && item.specs.length
       ? '<dl class="rs-specs">' + item.specs.map(function (s) { return "<dt>" + RS.esc(s.label) + "</dt><dd>" + RS.esc(s.value) + "</dd>"; }).join("") + "</dl>"
       : '<p class="rs-muted" style="margin:0">Specs are coming. Questions? Call <a href="tel:+16045668855">604-566-8855</a>.</p>';
@@ -127,9 +130,7 @@
     $root.innerHTML = ($crumbs ? "" : crumbs) +
       '<div class="rs-item__top"><div class="rs-item__left">' +
       '<div class="rs-item__photo">' + RS.photo(item) + "</div>" +
-      '<div class="rs-item__cols"><div class="rs-item__col">' +
-      (item.description ? '<p class="rs-desc">' + RS.esc(item.description) + "</p>" : "") +
-      "<h2>" + (item.isPackage ? "What's in the package" : "What's in the kit") + "</h2>" + kit + "</div>" +
+      '<div class="rs-item__cols">' + (leftCol ? '<div class="rs-item__col">' + leftCol + "</div>" : "") +
       '<div class="rs-item__col"><h2>Specs</h2>' + specs + "</div></div>" +
       '<div class="rs-know"><h2>Good to know</h2><div class="rs-know__grid">' +
       '<div class="rs-know__card"><b>Pickup and return</b><span>Pick up after 1 pm, return before 11 am, at Unit 245, 1868 Glen Drive.</span></div>' +
