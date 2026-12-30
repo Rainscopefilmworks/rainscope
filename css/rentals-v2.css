@@ -26,8 +26,9 @@ body.rs {
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
 }
-.rs a:not(:is(.site-header, .site-footer) a) { color: var(--rs-blue); text-decoration: none; }
-.rs a:not(:is(.site-header, .site-footer) a):hover { color: var(--rs-blue-hi); }
+/* :where() keeps this at the strength of the plain `.rs a` rule, so buttons and menu links can override it. */
+.rs a:where(:not(:is(.site-header, .site-footer) a)) { color: var(--rs-blue); text-decoration: none; }
+.rs a:where(:not(:is(.site-header, .site-footer) a)):hover { color: var(--rs-blue-hi); }
 .rs .site-header, .rs .site-footer { font-family: var(--font-sans); }
 /* See-through header with a soft tint of the rentals blue; a little firmer once the page has scrolled under it. */
 body.rs header.site-header { background-color: rgba(0, 148, 198, .08); border-bottom-color: rgba(92, 196, 234, .14); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
