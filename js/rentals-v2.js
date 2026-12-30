@@ -279,7 +279,7 @@
           all = all.filter(function (x) { return !inGroup[x.slug]; });
           var f = opts[0].item;
           all.push({
-            isGroup: true, slug: "group-" + g.slug, name: g.name, optionLabel: g.optionLabel, options: opts,
+            isGroup: true, slug: "group-" + g.slug, name: g.name, optionLabel: g.optionLabel, options: opts, imageUrl: g.imageUrl || null,
             department: f.department, departmentSlug: f.departmentSlug, subcategorySlug: f.subcategorySlug,
             dayCents: f.dayCents, timesRented: opts.reduce(function (n, o) { return n + (o.item.timesRented || 0); }, 0), _i: f._i,
             freeForDates: opts.some(function (o) { return o.item.freeForDates == null || o.item.freeForDates > 0; }) ? 1 : 0,
