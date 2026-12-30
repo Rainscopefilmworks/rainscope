@@ -158,7 +158,7 @@
       card.options.map(function (x) { return '<option value="' + esc(x.item.slug) + '">' + esc(x.label) + " · " + money(x.item.dayCents) + "</option>"; }).join("") + "</select>";
     return (
       '<article class="rs-card rs-card--group' + (first ? " rs-in" : "") + '" data-group="' + esc(card.slug) + '">' +
-      '<a class="rs-card__media" href="' + url + '" tabindex="-1" aria-hidden="true">' + photo(o) + "</a>" +
+      '<a class="rs-card__media" href="' + url + '" tabindex="-1" aria-hidden="true">' + photo(card.imageUrl ? { imageUrl: card.imageUrl, name: card.name } : o) + "</a>" +
       '<div class="rs-card__body">' +
       '<div class="rs-card__row">' +
       '<h2 class="rs-card__name"><a href="' + url + '">' + esc(card.name) + "</a></h2>" +
@@ -184,7 +184,8 @@
     b.innerHTML = addInner(added);
     art.querySelector("[data-gprice]").innerHTML = money(o.dayCents) + "<small> / day</small>";
     var m = art.querySelector(".rs-card__media");
-    if (m) m.innerHTML = photo(o);
+    // A group's own photo stays when the picker changes; without one the chosen option's photo shows.
+    if (m && !card.imageUrl) m.innerHTML = photo(o);
   }
 
   function cardHTML(card, opts) {
