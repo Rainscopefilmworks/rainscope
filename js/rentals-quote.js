@@ -155,7 +155,7 @@
     var a = itemAnswer(l.slug);
     var amount = a && a.ok ? a.amount.display : loading ? "…" : "";
     var warn = a && !a.ok ? '<div class="rs-q__warn">' + RS.esc(a.message || "Not available for these dates.") + "</div>" : "";
-    var img = l.imageUrl ? '<img src="' + RS.esc(l.imageUrl) + '" alt="">' : '<span class="rs-q__ph"></span>';
+    var img = l.imageUrl ? '<img src="' + RS.esc(RS.thumb(l.imageUrl)) + '" alt="">' : '<span class="rs-q__ph"></span>';
     if (compact) {
       return '<div class="rs-q__mini">' + img + '<span class="rs-q__mininame">' + (l.qty > 1 ? l.qty + " × " : "") + RS.esc(l.name) + "</span><span>" + amount + "</span></div>";
     }

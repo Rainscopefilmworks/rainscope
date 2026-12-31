@@ -118,9 +118,16 @@
   var ICON_PLUS = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>';
   var ICON_CHECK = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg>';
 
-  function photo(card) {
+  // List cards and other small pictures use the app's 800-wide copy (about a tenth of the size);
+  // only the main photo on a gear page uses the full file. Only our own photo route gets ?w=800.
+  function thumb(url) {
+    if (typeof url !== "string" || url.indexOf("/api/app/website/photo/") !== 0 || url.indexOf("?") !== -1) return url;
+    return url + "?w=800";
+  }
+
+  function photo(card, full) {
     if (card.imageUrl) {
-      return '<img src="' + esc(card.imageUrl) + '" alt="' + esc(card.name) + '" loading="lazy" decoding="async">';
+      return '<img src="' + esc(full ? card.imageUrl : thumb(card.imageUrl)) + '" alt="' + esc(card.name) + '" loading="lazy" decoding="async">';
     }
     return '<span class="rs-ph">' + ICON_CAMERA + "<span>Photo coming soon</span></span>";
   }
@@ -389,7 +396,7 @@
       ? ls.map(function (l) {
           return (
             '<div class="rs-line">' +
-            (l.imageUrl ? '<img src="' + esc(l.imageUrl) + '" alt="">' : '<span class="rs-line__ph"></span>') +
+            (l.imageUrl ? '<img src="' + esc(thumb(l.imageUrl)) + '" alt="">' : '<span class="rs-line__ph"></span>') +
             '<div class="rs-line__txt"><div><a href="' + esc(l.url) + '" style="color:#fff">' + esc(l.name) + "</a></div><div>" + money(l.dayCents) + " / day</div></div>" +
             '<button type="button" class="rs-x" data-remove="' + esc(l.slug) + '" aria-label="Remove ' + esc(l.name) + '">' +
             '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>'
@@ -438,6 +445,6 @@
     inQuote: inQuote, toggle: toggle, syncAddButtons: syncAddButtons, calendar: calendar, earliest: earliest, loadClosed: loadClosed, lines: lines, on: on, itemUrl: itemUrl,
     setQty: setQty, clearQuote: clearQuote,
     query: query, getJSON: getJSON, cardHTML: cardHTML, groupChange: groupChange, fmtDate: fmtDate, shortDate: shortDate,
-    setBilledDays: setBilledDays, renderBar: renderBar, photo: photo,
+    setBilledDays: setBilledDays, renderBar: renderBar, photo: photo, thumb: thumb,
   };
 })();
