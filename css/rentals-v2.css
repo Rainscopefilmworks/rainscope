@@ -551,7 +551,8 @@ a.rs-btn, a.rs-quote-btn { display: inline-flex; align-items: center; text-decor
   .rs-subchips:not([hidden]) { display: flex; flex-wrap: wrap; gap: 6px; }
   .rs-depts.is-open ~ .rs-subchips { display: none; }
   .rs-dept { min-height: 44px; padding: 0 12px; gap: 6px; border: 1px solid var(--rs-line-2); background: var(--rs-card); color: var(--rs-text-2); border-radius: 6px; }
-  .rs-depts .rs-dept > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rs-depts .rs-dept { padding-top: 6px; padding-bottom: 6px; }
+  .rs-depts .rs-dept > span:first-child { min-width: 0; line-height: 1.25; overflow-wrap: anywhere; } /* long names wrap, never cut */
   .rs-dept[aria-current="page"] { background: var(--rs-blue); border-color: var(--rs-blue); color: #fff; }
   .rs-dept[aria-current="page"] .rs-dept__n { color: rgba(255,255,255,.85); }
   .rs-subchips .rs-dept { width: auto; flex: none; white-space: nowrap; min-height: 38px; font-size: 13px; }
