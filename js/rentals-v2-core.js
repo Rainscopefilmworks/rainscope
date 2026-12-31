@@ -243,18 +243,29 @@
   // Missing (the live app doesn't send it yet): nothing is held back.
   var earliestPickup = "";
   function earliest() { return earliestPickup; }
-  function loadClosed() {
-    if (!closedLoad) {
-      closedLoad = fetch("/api/rentals/calendar", { headers: { Accept: "application/json" } })
-        .then(function (r) { return r.json(); })
+  var closedAt = 0;
+  // maxAge (ms): fetch the feed again when the last answer is older than this. The date moves forward at 3 pm,
+  // so it is read again when a calendar opens and when the visitor comes back to the tab.
+  function loadClosed(maxAge) {
+    if (!closedLoad || (maxAge != null && Date.now() - closedAt > maxAge)) {
+      closedAt = Date.now();
+      closedLoad = fetch("/api/rentals/calendar", { headers: { Accept: "application/json" }, cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (d) {
-          if (d && typeof d.earliestPickup === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d.earliestPickup)) earliestPickup = d.earliestPickup;
+          if (!d) return; // the feed is down: keep what we had
+          var was = earliestPickup;
+          earliestPickup = typeof d.earliestPickup === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d.earliestPickup) ? d.earliestPickup : "";
+          closedDays = {};
           (d.closed || []).forEach(function (c) { closedDays[c.date] = c.reason; });
+          if (earliestPickup !== was) document.dispatchEvent(new CustomEvent("rs:earliest"));
         })
         .catch(function () {});
     }
     return closedLoad;
   }
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible" && closedLoad) loadClosed(60000);
+  });
   function closedReason(v) {
     var dow = new Date(v + "T12:00:00").getDay();
     if (dow === 0 || dow === 6) return "Closed weekends";
@@ -264,7 +275,16 @@
   }
   function calendar(el, opts) {
     var st = opts.state || {};
-    loadClosed().then(function () { if (el.isConnected) draw(); });
+    loadClosed(60000).then(function () { if (el.isConnected) draw(); });
+    // The earliest pickup moved (it does at 3 pm): redraw, and drop a half-picked range that is now too soon.
+    if (el._rsEarlyOff) el._rsEarlyOff();
+    function onEarly() {
+      if (!el.isConnected) return;
+      if (st.start && earliestPickup && st.start < earliestPickup) st.start = null;
+      draw();
+    }
+    document.addEventListener("rs:earliest", onEarly);
+    el._rsEarlyOff = function () { document.removeEventListener("rs:earliest", onEarly); };
     function draw() {
       var d = dates();
       var from = st.start || (d && d.from);

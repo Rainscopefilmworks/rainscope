@@ -141,6 +141,7 @@
   }
 
   document.addEventListener("click", function (e) {
+    if (e.target.closest && e.target.closest(".rs-q__change--pop > summary")) RS.loadClosed(60000); // opening the calendar: read the earliest pickup again
     var pop = document.querySelector(".rs-q__change--pop[open]");
     // The calendar redraws on the first tap, so a detached target was inside it.
     if (pop && e.target.isConnected && !pop.contains(e.target)) pop.removeAttribute("open");
@@ -540,6 +541,9 @@
     .then(function (j) {
       if (j && j.signedIn && j.email && !form.email) { form.email = j.email; write("rs_form_v2", form); if (step === 2) render(); }
     }).catch(function () { /* not signed in */ });
+  // The earliest online pickup moved (at 3 pm) or arrived late: ask the app again, so a date that is now too soon gets the notice.
+  document.addEventListener("rs:earliest", function () { requote(); });
+  RS.loadClosed(60000);
   RS.renderBar();
   render();
   requote();
