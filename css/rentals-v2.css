@@ -31,6 +31,8 @@ body.rs {
 .rs a:where(:not(:is(.site-header, .site-footer) a)):hover { color: var(--rs-blue-hi); }
 .rs .site-header, .rs .site-footer { font-family: var(--font-sans); }
 /* See-through header with a soft tint of the rentals blue; a little firmer once the page has scrolled under it. */
+/* The shared header takes its colour from these variables: rentals blue, so the button and underlines match the page. */
+body.rs { --color-accent: #0094c6; --color-accent-rgb: 0, 148, 198; --color-accent-glow: rgba(0, 148, 198, .15); --color-focus-ring: #0094c6; }
 body.rs header.site-header { background-color: rgba(0, 148, 198, .08); border-bottom-color: rgba(92, 196, 234, .14); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
 body.rs header.site-header.is-scrolled { background-color: rgba(9, 24, 34, .62); border-bottom-color: rgba(92, 196, 234, .22); }
 .rs button { font: inherit; }
