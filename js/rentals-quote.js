@@ -19,6 +19,7 @@
   var lastIns = null; // the insurance notice that went with the quote that was booked
   var quoteErr = null; // { message } when the quote call failed
   var dateErrors = []; // app errors about pickup / return
+  var shortNotice = null; // { message, contact } when the app refuses a same-day or next-day pickup
   var code = read("rs_code_v2", ""); // the discount code the client typed (the app checks it and says what it does)
   var codeDraft = ""; // what is typed in the box but not applied yet
   var codeErr = "";
@@ -43,6 +44,34 @@
     };
   }
 
+  // The app refuses same-day and next-day pickups (and orders after 3 pm count as the next day) with
+  // HTTP 200, ok:false and an error { field: "pickup", code: "short_notice" }. Nothing is reserved.
+  // Apps that don't send this yet simply never set shortNotice, so everything works as before.
+  var CONTACT_FALLBACK = { phone: "(604) 566-8855", email: "rentals@rainscope.ca" };
+  function findShortNotice(data) {
+    var errs = data && data.errors;
+    if (!errs || !errs.length) return null;
+    for (var i = 0; i < errs.length; i++) {
+      if (errs[i] && errs[i].code === "short_notice") {
+        var c = data.contact || {};
+        return {
+          message: errs[i].message || "Same-day and next-day pickups can\u2019t be booked online. Please call or email us and we\u2019ll do our best to fit you in.",
+          phone: typeof c.phone === "string" && c.phone ? c.phone : CONTACT_FALLBACK.phone,
+          email: typeof c.email === "string" && /^[^\s@<>"]+@[^\s@<>"]+$/.test(c.email) ? c.email : CONTACT_FALLBACK.email,
+        };
+      }
+    }
+    return null;
+  }
+  function shortNoticeHTML() {
+    if (!shortNotice) return "";
+    var tel = shortNotice.phone.replace(/[^\d+]/g, "");
+    return '<div class="rs-q__short" role="alert" data-testid="short-notice"><b>This pickup can\u2019t be booked online</b>' +
+      "<p>" + RS.esc(shortNotice.message) + "</p>" +
+      '<p class="rs-q__shortlinks"><a href="tel:' + RS.esc(tel) + '">Call ' + RS.esc(shortNotice.phone) + '</a>' +
+      '<a href="mailto:' + RS.esc(shortNotice.email) + '">Email ' + RS.esc(shortNotice.email) + "</a></p></div>";
+  }
+
   function post(path, body) {
     return fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
       .then(function (r) {
@@ -54,7 +83,7 @@
   var seq = 0;
   function requote() {
     var p = payload();
-    answer = null; quoteErr = null; dateErrors = [];
+    answer = null; quoteErr = null; dateErrors = []; shortNotice = null;
     if (!p.items.length || !p.pickup) { render(); return; }
     loading = true; render();
     var mine = ++seq;
@@ -67,6 +96,8 @@
         RS.setBilledDays(data.days);
       } else {
         var errs = (data && data.errors) || [{ field: "form", message: "Couldn't price this quote." }];
+        shortNotice = findShortNotice(data);
+        if (shortNotice) errs = errs.filter(function (e) { return e.code !== "short_notice"; });
         var bad = errs.filter(function (e) { return e.field === "code"; })[0];
         if (bad && code) {
           // The app doesn't accept the code: say why, drop it, and price the booking without it.
@@ -103,6 +134,7 @@
           '<div class="rs-q__pop" role="dialog" aria-label="Change dates"><div class="rs-q__dateform" id="rs-q-cal"></div></div></details></div>'
         : '<div class="rs-q__datepair"><div class="rs-q__v">Pick your dates to see the price and what\'s free.</div></div>' +
           '<div class="rs-q__dateform" id="rs-q-cal"></div>') +
+      shortNoticeHTML() +
       (dateErrors.length ? '<div class="rs-q__err" role="alert">' + dateErrors.map(function (e) { return RS.esc(e.message); }).join("<br>") + "</div>" : "") +
       "</section>"
     );
@@ -187,6 +219,7 @@
     if (!RS.dates()) return '<p class="rs-q__muted">Pick dates to see your total.</p>';
     if (loading && !answer) return '<div class="rs-sk" style="height:56px;border-radius:3px"></div>';
     if (quoteErr) return '<div class="rs-q__err" role="alert">' + RS.esc(quoteErr.message) + "</div>";
+    if (shortNotice) return '<p class="rs-q__muted">Pick a later pickup date to see your total, or call or email us.</p>';
     if (!answer) return '<p class="rs-q__muted">Add gear to see your total.</p>';
     var rows = "";
     if (answer.discount) rows += '<div class="rs-q__brk"><span>Code discount (' + answer.discount.percent + "% off)</span><span>−" + answer.discount.amount.display + "</span></div>";
@@ -200,7 +233,7 @@
 
   // Right-hand panel. Step 1: total and Continue. Step 2: the booking summary beside the button.
   function estimate() {
-    var canGo = answer && answer.available && !loading;
+    var canGo = answer && answer.available && !loading && !shortNotice;
     var blocked = answer && !answer.available && !loading
       ? '<div class="rs-q__warn" style="text-align:center">Some items can\'t be booked for these dates.</div>' : "";
     var d1 = RS.dates();
@@ -242,6 +275,7 @@
       field("company", "Company (optional)", "text", ' autocomplete="organization"') +
       "</div>" +
       '<label class="rs-q__field">Notes for the shop<textarea name="notes" rows="2" placeholder="Project name, PO number, who is picking up">' + RS.esc(form.notes) + "</textarea></label>" +
+      shortNoticeHTML() +
       (formErrors.form ? '<div class="rs-q__err" role="alert">' + RS.esc(formErrors.form) + "</div>" : "") +
       "</form>"
     );
@@ -419,6 +453,11 @@
       if (data && data.ok && data.booked === false) {
         formErrors = { form: data.message || "Some of this gear isn't available any more." };
         if (data.quote) answer = data.quote;
+      } else if (findShortNotice(data)) {
+        // Refused at the last step (for example the date was fine before 3 pm and it is later now). Nothing was reserved.
+        shortNotice = findShortNotice(data);
+        answer = null; formErrors = {};
+        write("rs_order_key_v2", null);
       } else {
         formErrors = {};
         ((data && data.errors) || [{ field: "form", message: "Something went wrong. Please try again." }]).forEach(function (er) {

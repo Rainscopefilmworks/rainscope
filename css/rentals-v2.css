@@ -629,3 +629,12 @@ a.rs-btn, a.rs-quote-btn { display: inline-flex; align-items: center; text-decor
 .rs-opt[aria-current="true"] { border-color: var(--rs-blue); background: rgba(0,148,198,.18); color: var(--rs-text) !important; font-weight: 600; }
 .rs-opt:focus-visible { outline: 2px solid var(--rs-blue-hi); outline-offset: 2px; }
 @media (max-width: 640px) { .rs-opt { min-height: 40px; display: inline-flex; align-items: center; } }
+
+/* Short notice: the app won't book a same-day or next-day pickup online. */
+.rs-q__short { margin-top: 10px; padding: 12px 14px; border: 1px solid rgba(0,148,198,.55); background: rgba(0,148,198,.1); border-radius: var(--rs-radius); font-size: 14px; line-height: 1.45; }
+.rs-q__short b { display: block; margin-bottom: 4px; }
+.rs-q__short p { margin: 0 0 8px; }
+.rs-q__shortlinks { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 !important; }
+.rs-q__shortlinks a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid currentColor; border-radius: var(--rs-radius); color: #5cc4ea; text-decoration: none; font-weight: 600; overflow-wrap: anywhere; }
+.rs-q__shortlinks a:hover { background: rgba(92,196,234,.12); }
+.rs-q__form .rs-q__short { margin: 0 0 12px; }
