@@ -17,6 +17,9 @@
 /js/*
   Cache-Control: public, max-age=31536000, immutable
 
+/api-check/*
+  X-Robots-Tag: noindex, nofollow
+
 # Resized photos: the file name carries a hash of the content, so a changed photo gets a new name.
 /assets/media-opt/*
   Cache-Control: public, max-age=31536000, immutable

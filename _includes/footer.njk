@@ -1,4 +1,4 @@
-{% set base = page.url | basePath %}
+{% set base = "/" if absoluteBase else (page.url | basePath) %}
 {% set googleMapsUrl = siteSettings.googleMapsUrl | default("https://maps.app.goo.gl/UfKXqDaY4pjSpGc16") %}
 {% set googleReviewUrl = siteSettings.googleReviewUrl | default("https://g.page/r/CXqkiemEnThYEAI/review") %}
 {% set googleRating = siteSettings.googleRating | default(5) %}

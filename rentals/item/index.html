@@ -1,0 +1,39 @@
+---
+permalink: /rentals/item/index.html
+eleventyExcludeFromCollections: true
+nav: rentals
+absoluteBase: true
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  {% if closure.enabled %}<meta http-equiv="refresh" content="0;url=/rentals/"><meta name="robots" content="noindex">{% endif %}
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  {% set pageTitle = "Gear rental · Rainscope Rentals" %}
+  {% set pageDescription = "Camera, lighting and grip gear for rent in Vancouver from Rainscope." %}
+  {% include "seo-head.njk" %}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css?v={{ buildVersion }}">
+  <link rel="stylesheet" href="/css/cinematic.css?v={{ buildVersion }}">
+  <link rel="stylesheet" href="/css/redesign.css?v={{ buildVersion }}">
+  <link rel="stylesheet" href="/css/rentals-v2.css?v={{ buildVersion }}">
+  <script type="application/json" id="item-data">null</script>
+  <script type="application/ld+json" id="item-ld">{}</script>
+</head>
+<body class="rs rd-page">
+{% include "rs-top.njk" %}
+<div class="rs-pagebar rs-pagebar--item">
+  <div class="rs-pagebar__title" id="rs-crumbs"></div>
+  {% include "rs-actions.njk" %}
+</div>
+<main class="rs-item" id="rs-item">
+  <div class="rs-item__top"><div class="rs-item__photo rs-sk"></div><div class="rs-box rs-sk" style="min-height:420px"></div></div>
+</main>
+{% include "rs-bottom.njk" %}
+<script src="/js/rentals-v2-core.js?v={{ buildVersion }}"></script>
+<script src="/js/rentals-item.js?v={{ buildVersion }}"></script>
+</body>
+</html>

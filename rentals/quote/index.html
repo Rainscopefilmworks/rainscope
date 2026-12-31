@@ -1,0 +1,42 @@
+---
+permalink: /rentals/quote/index.html
+eleventyExcludeFromCollections: true
+nav: rentals
+absoluteBase: true
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  {% if closure.enabled %}<meta http-equiv="refresh" content="0;url=/rentals/"><meta name="robots" content="noindex">{% endif %}
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  {% set pageTitle = "Your quote · Rainscope Rentals" %}
+  {% set pageDescription = "Review your gear, dates and price, then request your booking." %}
+  {% include "seo-head.njk" %}
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css?v={{ buildVersion }}">
+  <link rel="stylesheet" href="/css/cinematic.css?v={{ buildVersion }}">
+  <link rel="stylesheet" href="/css/redesign.css?v={{ buildVersion }}">
+  <link rel="stylesheet" href="/css/rentals-v2.css?v={{ buildVersion }}">
+</head>
+<body class="rs rd-page rs-quotepage">
+{% include "rs-top.njk" %}
+<div class="rs-pagebar rs-pagebar--quote">
+  <div class="rs-q__steps" aria-label="Steps"><span class="is-on" data-stepdot="1"><i>1</i>Your gear</span><span class="rs-q__stepline"></span><span data-stepdot="2"><i>2</i>Your details</span></div>
+  {% include "rs-actions.njk" %}
+</div>
+<main class="rs-q" id="rs-content">
+  <div class="rs-q__grid">
+    <div class="rs-q__left" id="rs-q-left"></div>
+    <aside class="rs-q__est" id="rs-q-est" aria-label="Estimate"></aside>
+  </div>
+</main>
+<div id="rs-ok-root"></div>
+{% include "rs-bottom.njk" %}
+<script src="/js/rentals-v2-core.js?v={{ buildVersion }}"></script>
+<script src="/js/rentals-quote.js?v={{ buildVersion }}"></script>
+</body>
+</html>
