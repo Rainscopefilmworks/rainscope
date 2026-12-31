@@ -166,6 +166,7 @@ button.rs-login { font: inherit; font-size: 14px; font-weight: 500; background: 
 .rs-dept[aria-current="page"] { background: rgba(0,148,198,.16); color: var(--rs-text); font-weight: 600; }
 .rs-subs { display: flex; flex-direction: column; gap: 2px; margin: 2px 0 6px 12px; padding-left: 8px; border-left: 1px solid rgba(255,255,255,.12); }
 .rs-dept--sub { font-size: 13px; min-height: 28px; }
+.rs-deptbtn, .rs-subchips { display: none; } /* phones only, see below */
 .rs-dept__n { font-size: 12px; color: var(--rs-muted); font-variant-numeric: tabular-nums; }
 .rs-sidenote { border-top: 1px solid var(--rs-rule); margin-top: 8px; padding: 12px 10px 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.5; color: var(--rs-muted); }
 
@@ -527,19 +528,37 @@ a.rs-btn, a.rs-quote-btn { display: inline-flex; align-items: center; text-decor
 /* ---------- Phones (mock-ups "Website rentals, phone" and "Website item page, phone") ---------- */
 .rs-add__t { display: none; }
 @media (max-width: 860px) {
-  /* Departments slide sideways as chips, so the gear starts on the first screen. */
+  /* Departments: one button that names the open department and opens the whole list, two to a row.
+     The open department's subcategories sit in a row of their own under it, and wrap instead of sliding off the side. */
   .rs-side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; overflow: visible; padding-bottom: 0; }
   .rs-side > .rs-field { grid-column: 1 / -1; }
   .rs-side > .rs-side__dates { grid-column: auto; }
   .rs-side__dates:has(.rs-datebtn[aria-expanded="true"]) { grid-column: 1 / -1; }
-  .rs-side > div:has(> .rs-depts) { grid-column: 1 / -1; order: -1; }
+  .rs-side > .rs-deptnav { grid-column: 1 / -1; order: -1; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
   .rs-side .rs-label { display: none; }
-  .rs-depts { flex-direction: row; gap: 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 2px 0; }
-  .rs-depts::-webkit-scrollbar { display: none; }
-  .rs-dept { width: auto; flex: none; white-space: nowrap; min-height: 38px; padding: 0 12px; gap: 6px; border: 1px solid var(--rs-line-2); background: var(--rs-card); color: var(--rs-text-2); border-radius: 6px; }
+  .rs-deptbtn { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; padding: 0 14px; cursor: pointer; text-align: left;
+    background: var(--rs-card); color: var(--rs-text); border: 1px solid var(--rs-line-2); border-radius: 6px; }
+  .rs-deptbtn:focus-visible { outline: 2px solid var(--rs-blue); outline-offset: 1px; }
+  .rs-deptbtn__k { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--rs-muted); }
+  .rs-deptbtn__v { flex: 1; min-width: 0; text-align: right; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rs-deptbtn__v .rs-dept__n { font-weight: 400; margin-left: 2px; }
+  .rs-deptbtn svg { flex: none; color: var(--rs-blue-soft); transition: transform .15s; }
+  .rs-deptbtn[aria-expanded="true"] { border-color: var(--rs-blue); }
+  .rs-deptbtn[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .rs-depts { display: none; }
+  .rs-depts.is-open { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+  .rs-depts .rs-subs { display: none; }
+  .rs-subchips:not([hidden]) { display: flex; flex-wrap: wrap; gap: 6px; }
+  .rs-depts.is-open ~ .rs-subchips { display: none; }
+  .rs-dept { min-height: 44px; padding: 0 12px; gap: 6px; border: 1px solid var(--rs-line-2); background: var(--rs-card); color: var(--rs-text-2); border-radius: 6px; }
+  .rs-depts .rs-dept > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .rs-dept[aria-current="page"] { background: var(--rs-blue); border-color: var(--rs-blue); color: #fff; }
   .rs-dept[aria-current="page"] .rs-dept__n { color: rgba(255,255,255,.85); }
-  .rs-dept--sub { min-height: 34px; font-size: 13px; }
+  .rs-subchips .rs-dept { width: auto; flex: none; white-space: nowrap; min-height: 38px; font-size: 13px; }
+  /* iPhones zoom the whole page in when a tapped box has text under 16px, and stay zoomed: that pushed
+     the Quote button, search and dates off the side. */
+  body.rs :is(input, select, textarea) { font-size: 16px; }
+  .rs-select { text-overflow: ellipsis; padding-right: 30px; }
   .rs-sidenote { display: none; }
 }
 @media (max-width: 600px) {
@@ -547,7 +566,6 @@ a.rs-btn, a.rs-quote-btn { display: inline-flex; align-items: center; text-decor
   .rs-card__row:not(.rs-card__row--base) { display: contents; }
   .rs-card__name { order: 1; white-space: normal; }
   .rs-card__row--base { order: 2; margin-top: 2px; }
-  .rs-card__media { aspect-ratio: 4 / 3; }
   .rs-add { order: 3; width: 100%; height: auto; min-height: 44px; margin-top: 8px; gap: 6px; font-family: inherit; }
   .rs-add__t { display: inline; font-size: 14px; font-weight: 600; }
   .rs-add svg { width: 14px; height: 14px; }
@@ -555,7 +573,7 @@ a.rs-btn, a.rs-quote-btn { display: inline-flex; align-items: center; text-decor
   /* Item page: photo, then price and dates, then the details; price and Add stay fixed at the bottom. */
   .rs-item__top { display: flex; flex-direction: column; gap: 20px; }
   .rs-item__left { display: contents; }
-  .rs-item__photo { order: 1; width: 100%; aspect-ratio: 16 / 10; }
+  .rs-item__photo { order: 1; width: 100%; }
   .rs-box { order: 2; width: 100%; box-sizing: border-box; padding: 16px; gap: 14px; }
   .rs-item__cols { order: 3; }
   .rs-know { order: 4; }

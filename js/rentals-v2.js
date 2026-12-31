@@ -11,6 +11,9 @@
 
   var $grid = document.getElementById("rs-grid");
   var $depts = document.getElementById("rs-depts");
+  var $deptBtn = document.getElementById("rs-deptbtn");
+  var $deptBtnV = document.getElementById("rs-deptbtn-v");
+  var $subChips = document.getElementById("rs-subchips");
   var $status = document.getElementById("rs-status");
   var $q = document.getElementById("rs-q");
   var $sort = document.getElementById("rs-sort");
@@ -84,6 +87,21 @@
       return html;
     }).join("");
     $q.placeholder = "Search " + total + " items";
+    // Phones: a button names the open department and opens the list; its subcategories sit in a row under it.
+    // Mirrors deptButtonHTML() and subChipsHTML() in lib/rentals-pages.js: change both together.
+    var cur = rows.find(function (d) { return d.slug === state.dept; }) || rows[0];
+    if ($deptBtnV) $deptBtnV.innerHTML = RS.esc(cur.name) + ' <span class="rs-dept__n">' + cur.count + "</span>";
+    if ($subChips) {
+      var subs = cur.slug !== "all" && cur.subcategories && cur.subcategories.length ? cur.subcategories : null;
+      $subChips.hidden = !subs;
+      $subChips.innerHTML = !subs ? "" :
+        '<a class="rs-dept" href="' + RS.esc(deptPath(cur.slug)) + '" data-dept="' + RS.esc(cur.slug) + '"' + (state.sub ? "" : ' aria-current="page"') +
+        '><span>All</span><span class="rs-dept__n">' + cur.count + "</span></a>" +
+        subs.map(function (s) {
+          return '<button type="button" class="rs-dept rs-dept--sub" data-dept="' + RS.esc(cur.slug) + '" data-sub="' + RS.esc(s.slug) + '"' +
+            (state.sub === s.slug ? ' aria-current="page"' : "") + "><span>" + RS.esc(s.name) + '</span><span class="rs-dept__n">' + s.count + "</span></button>";
+        }).join("");
+    }
   }
 
   function heading() {
@@ -202,18 +220,26 @@
   });
 
   // ---------- Events ----------
-  $depts.addEventListener("click", function (e) {
+  function openDepts(open) {
+    $depts.classList.toggle("is-open", open);
+    if ($deptBtn) $deptBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  if ($deptBtn) $deptBtn.addEventListener("click", function () { openDepts(!$depts.classList.contains("is-open")); });
+  function pickDept(e) {
     var b = e.target.closest("[data-dept]");
     if (!b || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // open in a new tab as usual
     if (!all.length) return; // gear not loaded yet: follow the link
     e.preventDefault();
+    openDepts(false);
     var dept = b.getAttribute("data-dept");
     if (dept !== state.dept) history.pushState(null, "", deptPath(dept) + location.search);
     state.dept = dept;
     state.sub = b.getAttribute("data-sub") || "";
     window.scrollTo(0, 0);
     reset();
-  });
+  }
+  $depts.addEventListener("click", pickDept);
+  if ($subChips) $subChips.addEventListener("click", pickDept);
   window.addEventListener("popstate", function () {
     if (!all.length) { load(); return; }
     readUrl();
