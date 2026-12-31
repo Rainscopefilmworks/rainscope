@@ -356,6 +356,7 @@ button.rs-login { font: inherit; font-size: 14px; font-weight: 500; background: 
 .rs-q__datepair { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .rs-q__k { font-size: 11px; color: var(--rs-muted); white-space: nowrap; }
 .rs-q__v { font-size: 15px; font-weight: 600; white-space: nowrap; }
+.rs-q__datepair > .rs-q__v:only-child { white-space: normal; }
 .rs-q__chip { margin-left: 8px; font-size: 12px; font-weight: 600; color: var(--rs-blue-soft); background: rgba(0,148,198,.14); border-radius: var(--rs-radius); padding: 5px 8px; white-space: nowrap; }
 .rs-q__change summary { cursor: pointer; font-size: 13px; color: var(--rs-blue); width: fit-content; }
 .rs-q__dateform { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; margin-top: 8px; }
