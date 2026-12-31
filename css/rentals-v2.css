@@ -398,7 +398,7 @@ button.rs-login { font: inherit; font-size: 14px; font-weight: 500; background: 
 .rs-q__terms { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--rs-text-2); }
 .rs-q__recs { margin-top: 24px; }
 @media (max-width: 860px) {
-  .rs-q__grid { grid-template-columns: 1fr; }
+  .rs-q__grid { grid-template-columns: minmax(0, 1fr); }
   .rs-q__est { position: static; }
   .rs-q__fields { grid-template-columns: 1fr; }
   .rs-q__row { grid-template-columns: minmax(0, 1fr) 96px 32px; }
