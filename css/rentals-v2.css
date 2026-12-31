@@ -40,6 +40,12 @@ body.rs header.site-header.is-scrolled { background-color: rgba(9, 24, 34, .62);
 
 /* The rentals pages use the same header and footer as the rest of the site. The site header is fixed, so the page starts below it. */
 body.rs { padding-top: 72px; display: block; }
+.rs-faq { border-top: 1px solid var(--rs-rule); margin-top: 24px; }
+.rs-faq__in { max-width: 860px; margin: 0 auto; padding: 40px 24px 24px; }
+.rs-faq h2 { font-family: Outfit, Inter, system-ui, sans-serif; font-size: clamp(1.5rem, 4vw, 2rem); margin: 0 0 20px; }
+.rs-faq__item { padding: 16px 0; border-top: 1px solid var(--rs-rule); }
+.rs-faq h3 { font-size: 1.05rem; font-weight: 600; margin: 0 0 6px; color: var(--rs-text); }
+.rs-faq p { margin: 0; color: var(--rs-text-2); line-height: 1.6; max-width: 64ch; }
 .rs-info { border-top: 1px solid var(--rs-rule); background: var(--rs-bg-dark); margin-top: 24px; }
 .rs-info__in { max-width: 1440px; margin: 0 auto; padding: 28px 24px; display: flex; flex-wrap: wrap; gap: 20px 48px; font-size: 13px; color: var(--rs-muted); line-height: 1.6; }
 .rs-info strong { color: var(--rs-text); font-weight: 600; }

@@ -19,7 +19,7 @@ absoluteBase: true
     {
       "@type": "FAQPage",
       "mainEntity": [
-        {% for item in faqItems | byTag("rentals") %}
+        {% for item in rentalsFaq %}
         {
           "@type": "Question",
           "name": {{ item.question | dump | safe }},
@@ -137,6 +137,17 @@ absoluteBase: true
 
 {% endif %}
 {% if not closure.enabled %}
+<section class="rs-faq" aria-labelledby="rs-faq-h">
+  <div class="rs-faq__in">
+    <h2 id="rs-faq-h">Rental questions</h2>
+    {% for item in rentalsFaq %}
+    <div class="rs-faq__item">
+      <h3>{{ item.question }}</h3>
+      <p>{{ item.answer }}</p>
+    </div>
+    {% endfor %}
+  </div>
+</section>
 {% include "rs-bottom.njk" %}
 <script type="application/json" id="rs-dept-copy">{}</script>
 <script src="/js/rentals-v2-core.js?v={{ buildVersion }}"></script>

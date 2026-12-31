@@ -1,0 +1,42 @@
+[
+  {
+    "question": "Can I edit my rental after I submit it?",
+    "answer": "Yep. If you need to adjust your gear list, dates, or contact info, just reply to your confirmation email or message us. We'll update the order on our end and send back the revised details."
+  },
+  {
+    "question": "How far in advance should I book gear?",
+    "answer": "For popular items like cameras, lighting kits, and lenses, we recommend booking at least 1 to 2 weeks ahead. We'll try to accommodate same-day and next-day bookings, but we can't guarantee them, and they cost extra."
+  },
+  {
+    "question": "Do you require a deposit?",
+    "answer": "No. We do need a credit card on file."
+  },
+  {
+    "question": "What happens after I create a rental?",
+    "answer": "Your rental is booked as soon as you press Book now. We reserve the gear and email you a booking confirmation with your invoice. You'll need to sign the rental contract before pickup. You'll also get check-in and check-out instructions before pickup."
+  },
+  {
+    "question": "How does pickup and return work?",
+    "answer": "Pick up after 1 pm and return before 11 am at Unit 245, 1868 Glen Drive, Vancouver. We'll send you entry instructions and any parking notes. If you need an early or late pickup, just ask and we'll try to accommodate."
+  },
+  {
+    "question": "What do I need to bring for pickup?",
+    "answer": "A government-issued ID and a credit card used for the payment. If someone else is picking up the order, let us know in advance so we can authorize them."
+  },
+  {
+    "question": "What if the gear breaks during my rental?",
+    "answer": "Let us know immediately. We handle repairs in-house or through our trusted techs. Damage is assessed fairly, and we don't inflate repair costs. Insurance coverage is recommended for larger packages."
+  },
+  {
+    "question": "Can I cancel my order?",
+    "answer": "Yes, and there's no cancellation charge for rentals. Please try not to cancel at the last minute. If your plans change, let us know as early as you can."
+  },
+  {
+    "question": "What if the gear I want isn't available?",
+    "answer": "We'll offer alternatives or notify you as soon as it becomes available again. We sometimes sub-rent specialty items, so just ask."
+  },
+  {
+    "question": "Do you rent to beginners or first-time filmmakers?",
+    "answer": "Absolutely. Whether you're shooting your first short film or a full commercial, we're here to help you choose the right gear and make sure you're set up for success."
+  }
+]
