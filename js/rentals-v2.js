@@ -104,7 +104,25 @@
     }
   }
 
+  // The rental questions belong to /rentals/ only. Department pages are sent without them, so they are fetched when a visitor goes back to all gear.
+  var faqLoading = false;
+  function faq() {
+    var el = document.querySelector(".rs-faq");
+    if (state.dept !== "all") { if (el) el.hidden = true; return; }
+    if (el) { el.hidden = false; return; }
+    if (faqLoading) return;
+    faqLoading = true;
+    fetch("/rentals/").then(function (r) { return r.ok ? r.text() : ""; }).then(function (html) {
+      var f = new DOMParser().parseFromString(html, "text/html").querySelector(".rs-faq");
+      var info = document.querySelector(".rs-info");
+      if (f && info && !document.querySelector(".rs-faq")) info.parentNode.insertBefore(document.importNode(f, true), info);
+      var now = document.querySelector(".rs-faq");
+      if (now) now.hidden = state.dept !== "all";
+    }).catch(function () { /* no questions this time */ }).then(function () { faqLoading = false; });
+  }
+
   function heading() {
+    faq();
     var d = departments.find(function (x) { return x.slug === state.dept; });
     var sub = d && state.sub && (d.subcategories || []).find(function (x) { return x.slug === state.sub; });
     var $title = document.getElementById("rs-title");
