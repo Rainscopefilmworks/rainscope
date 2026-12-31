@@ -129,7 +129,7 @@
     if ($crumbs) $crumbs.innerHTML = crumbs;
     $root.innerHTML = ($crumbs ? "" : crumbs) +
       '<div class="rs-item__top"><div class="rs-item__left">' +
-      '<div class="rs-item__photo">' + RS.photo(item) + "</div>" +
+      '<div class="rs-item__photo">' + RS.photo(item, true) + "</div>" +
       '<div class="rs-item__cols">' + (leftCol ? '<div class="rs-item__col">' + leftCol + "</div>" : "") +
       '<div class="rs-item__col"><h2>Specs</h2>' + specs + "</div></div>" +
       '<div class="rs-know"><h2>Good to know</h2><div class="rs-know__grid">' +

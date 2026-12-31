@@ -28,6 +28,11 @@ export async function onRequest({ request, env, params }) {
   const path = Array.isArray(params.path) ? params.path.join("/") : params.path || "";
   const incoming = new URL(request.url);
   const target = new URL("/api/" + path + incoming.search, base);
+  // Photos: the app serves the full file, or an 800-wide copy with ?w=800. Pass on only that one value,
+  // so a stray query can't break a picture or make extra cache entries.
+  if (path.startsWith("website/photo/")) {
+    target.search = incoming.searchParams.get("w") === "800" ? "?w=800" : "";
+  }
 
   const headers = new Headers(request.headers);
   for (const h of HOP_BY_HOP) headers.delete(h);
@@ -59,7 +64,8 @@ export async function onRequest({ request, env, params }) {
 
   const out = new Headers(upstream.headers);
   out.delete("set-cookie");
-  // Photos can be cached (the app sets a day); everything else is live data.
+  // Photos can be cached (the app sets a day; the full and ?w=800 copies are separate cache entries
+  // because the query is part of the address); everything else is live data.
   if (!(path.startsWith("website/photo/") && upstream.ok)) out.set("Cache-Control", "no-store");
   return new Response(upstream.body, { status: upstream.status, headers: out });
 }
