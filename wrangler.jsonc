@@ -31,5 +31,20 @@
 
   // Eleventy output (npm run build → _site/). Pages Git builds read this key only —
   // do not add "assets" here; that is for Workers static-asset deploys, not Pages.
-  "pages_build_output_dir": "_site"
+  "pages_build_output_dir": "_site",
+
+  // Settings that are not secret. With a Wrangler file in the repo, Pages rebuilds a project's
+  // settings from this file on each deploy and drops plain-text values that are only set in the
+  // dashboard, so APP_API_BASE has to live here. Secrets (APP_WEBSITE_API_KEY etc.) stay in the dashboard.
+  // Production reads the live Rainscope app; previews (staging) read the staging app.
+  "vars": {
+    "APP_API_BASE": "https://app.rainscope.ca"
+  },
+  "env": {
+    "preview": {
+      "vars": {
+        "APP_API_BASE": "https://staging-app.rainscope.ca"
+      }
+    }
+  }
 }
