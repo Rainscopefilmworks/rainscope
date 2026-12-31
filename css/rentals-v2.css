@@ -638,3 +638,6 @@ a.rs-btn, a.rs-quote-btn { display: inline-flex; align-items: center; text-decor
 .rs-q__shortlinks a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid currentColor; border-radius: var(--rs-radius); color: #5cc4ea; text-decoration: none; font-weight: 600; overflow-wrap: anywhere; }
 .rs-q__shortlinks a:hover { background: rgba(92,196,234,.12); }
 .rs-q__form .rs-q__short { margin: 0 0 12px; }
+.rs-cal__d.is-soon { color: #4a505c; cursor: not-allowed; }
+.rs-cal__short { margin: 8px 0 0; padding: 8px 10px; font-size: 12.5px; line-height: 1.45; color: #d4d8df; border: 1px solid rgba(0,148,198,.45); background: rgba(0,148,198,.08); border-radius: var(--rs-radius); }
+.rs-cal__short a { color: #5cc4ea; text-decoration: underline; }

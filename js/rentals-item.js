@@ -24,6 +24,8 @@
   function pickRange(kind) {
     var t = new Date(); t.setHours(12, 0, 0, 0);
     var start = addDays(t, 1);
+    var e = RS.earliest && RS.earliest(); // the app's earliest online pickup, when it sends one
+    if (e && parse(e) > start) start = parse(e);
     if (kind === "weekend") {
       while (start.getDay() !== 5) start = addDays(start, 1);
       return { from: iso(start), to: iso(addDays(start, 3)) };

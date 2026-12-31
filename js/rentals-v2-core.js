@@ -238,11 +238,19 @@
   // Closed days from the app (stat holidays, closure days). Weekends are closed as a rule.
   var closedDays = {};
   var closedLoad = null;
+  // The earliest pickup the app will book online (same-day and next-day pickups are refused; orders after 3 pm count
+  // as the next day). The app counts open days, so the date comes from its calendar feed and is never worked out here.
+  // Missing (the live app doesn't send it yet): nothing is held back.
+  var earliestPickup = "";
+  function earliest() { return earliestPickup; }
   function loadClosed() {
     if (!closedLoad) {
       closedLoad = fetch("/api/rentals/calendar", { headers: { Accept: "application/json" } })
         .then(function (r) { return r.json(); })
-        .then(function (d) { (d.closed || []).forEach(function (c) { closedDays[c.date] = c.reason; }); })
+        .then(function (d) {
+          if (d && typeof d.earliestPickup === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d.earliestPickup)) earliestPickup = d.earliestPickup;
+          (d.closed || []).forEach(function (c) { closedDays[c.date] = c.reason; });
+        })
         .catch(function () {});
     }
     return closedLoad;
@@ -278,10 +286,12 @@
         if (v === to) cls += " is-end";
         if (from && to && v > from && v < to) cls += " is-in";
         if (v === today) cls += " is-today";
-        var off = v < today || (shut && v !== from && v !== to);
+        var soon = earliestPickup && v >= today && v < earliestPickup;
+        if (soon) cls += " is-soon";
+        var off = v < today || soon || (shut && v !== from && v !== to);
         cells += '<button type="button" class="' + cls + '" data-day="' + v + '"' + (off ? " disabled" : "") +
-          (shut ? ' title="' + shut + '"' : "") +
-          ' aria-label="' + esc(fmtDate(v) + (shut ? ", " + shut.toLowerCase() : "")) + '"' + (v === from || v === to ? ' aria-pressed="true"' : "") + ">" + n + "</button>";
+          (shut ? ' title="' + shut + '"' : soon ? ' title="Call or email for same-day and next-day pickups"' : "") +
+          ' aria-label="' + esc(fmtDate(v) + (shut ? ", " + shut.toLowerCase() : soon ? ", call or email to book" : "")) + '"' + (v === from || v === to ? ' aria-pressed="true"' : "") + ">" + n + "</button>";
       }
       var atNow = st.ym <= today.slice(0, 7);
       el.innerHTML =
@@ -289,7 +299,9 @@
         '<div class="rs-cal__head"><button type="button" class="rs-cal__nav" data-month="-1" aria-label="Previous month"' + (atNow ? " disabled" : "") + ">‹</button>" +
         "<strong>" + esc(title) + '</strong><button type="button" class="rs-cal__nav" data-month="1" aria-label="Next month">›</button></div>' +
         '<div class="rs-cal__grid"><span class="rs-cal__wd">Su</span><span class="rs-cal__wd">Mo</span><span class="rs-cal__wd">Tu</span><span class="rs-cal__wd">We</span><span class="rs-cal__wd">Th</span><span class="rs-cal__wd">Fr</span><span class="rs-cal__wd">Sa</span>' +
-        cells + "</div></div>" +
+        cells + "</div>" +
+        (earliestPickup && earliestPickup > today ? '<p class="rs-cal__short" data-testid="cal-short-notice">Same-day and next-day pickups can\u2019t be booked online. <a href="tel:6045668855">Call (604) 566-8855</a> or <a href="mailto:rentals@rainscope.ca">email us</a> and we\u2019ll do our best to fit you in.</p>' : "") +
+        "</div>" +
         '<div class="rs-pickret">' +
         '<div class="rs-pickret__c' + (st.start ? "" : (d ? "" : " is-next")) + '"><div class="rs-pickret__k">Pickup · after 1 pm</div><div class="rs-pickret__v">' + (from ? esc(fmtDate(from)) : "Pick a day") + "</div></div>" +
         '<div class="rs-pickret__c' + (st.start ? " is-next" : "") + '"><div class="rs-pickret__k">Return · before 11 am</div><div class="rs-pickret__v">' + (to ? esc(fmtDate(to)) : st.start ? "Pick a day" : "—") + "</div></div>" +
@@ -403,7 +415,7 @@
   window.RS = {
     notify: notify,
     esc: esc, money: money, dates: dates, setDates: setDates,
-    inQuote: inQuote, toggle: toggle, syncAddButtons: syncAddButtons, calendar: calendar, lines: lines, on: on, itemUrl: itemUrl,
+    inQuote: inQuote, toggle: toggle, syncAddButtons: syncAddButtons, calendar: calendar, earliest: earliest, loadClosed: loadClosed, lines: lines, on: on, itemUrl: itemUrl,
     setQty: setQty, clearQuote: clearQuote,
     query: query, getJSON: getJSON, cardHTML: cardHTML, groupChange: groupChange, fmtDate: fmtDate, shortDate: shortDate,
     setBilledDays: setBilledDays, renderBar: renderBar, photo: photo,
