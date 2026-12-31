@@ -2062,3 +2062,38 @@ footer.site-footer::before {
 .ft-grid a[aria-current="page"] {
   color: var(--color-accent);
 }
+
+/* --- Header on pages that belong to no single division ---
+   Home, About, Privacy and the 404 page use the brand tri-colour line
+   (green, blue, lavender) for the header button and link underlines.
+   Filmworks, Rentals and Live pages keep their own division colour. */
+.landing-page,
+.theme-about {
+  --tri: linear-gradient(90deg, #31e880 0%, #0094c6 50%, #ba8fff 100%);
+}
+
+.landing-page .nav-link::after,
+.theme-about .nav-link::after {
+  background: var(--tri);
+}
+
+/* Quiet version of the button: a soft tinted fill and a thin tri-colour edge. */
+.landing-page .nav-menu .nav-cta,
+.landing-page .home-nav .btn-primary,
+.theme-about .nav-menu .nav-cta,
+.theme-about .rd-mobile-cta {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--color-bg-base), var(--color-bg-base)) padding-box,
+    var(--tri) border-box;
+  background-color: transparent;
+  color: var(--color-text-primary);
+  box-shadow: inset 0 0 0 100px rgba(255, 255, 255, 0.04);
+}
+
+.landing-page .nav-menu .nav-cta:hover,
+.landing-page .home-nav .btn-primary:hover,
+.theme-about .nav-menu .nav-cta:hover,
+.theme-about .rd-mobile-cta:hover {
+  box-shadow: inset 0 0 0 100px rgba(255, 255, 255, 0.09);
+}
