@@ -1,7 +1,7 @@
 /* Quote page (staging). Two steps on one page:
      1. Gear and dates: the items with quantities, the dates, and the estimate. "Continue".
      2. Your details: a short form, with a compact list of the gear kept on screen so people can
-        check it before they send. "Request booking" reserves the gear at once (firm hold).
+        check it before they send. "Book now" confirms the booking and reserves the gear at once.
    Prices, billed days, tax and availability come from the app (POST /api/rentals/booking/quote);
    the booking itself is POST /api/rentals/booking/order. Layout pieces are separate functions so
    the design can change without touching the data flow. */
@@ -210,7 +210,7 @@
         '<div class="rs-q__minis">' + RS.lines().map(function (l) { return itemRow(l, true); }).join("") + "</div>" +
         '<div class="rs-q__sep"></div>' + codeBox() + totalBlock() +
         '<button type="button" class="rs-cta" id="rs-q-next"' + (canGo ? "" : " disabled") + ">Continue to your details</button>" + blocked +
-        '<div class="rs-q__muted" style="text-align:center">Nothing is booked until the next step.</div>';
+        '<div class="rs-q__muted" style="text-align:center">Nothing is booked until you press Book now on the next step.</div>';
     }
     var d = RS.dates();
     return '<div class="rs-q__sumhead"><b>Your booking</b><a href="#gear" data-step="1">Edit</a></div>' +
@@ -219,8 +219,8 @@
       '<div class="rs-q__sep"></div>' + codeBox() + totalBlock() +
       '<label class="rs-q__terms"><input type="checkbox" name="terms" form="rs-q-form"' + (form.terms ? " checked" : "") + "> I agree to the rental terms and privacy policy</label>" +
       (formErrors.terms ? '<span class="rs-q__ferr">' + RS.esc(formErrors.terms) + "</span>" : "") +
-      '<button type="submit" form="rs-q-form" class="rs-cta" id="rs-q-send"' + (canGo && !sending ? "" : " disabled") + ">" + (sending ? "Sending…" : "Request booking") + "</button>" + blocked +
-      '<div class="rs-q__muted" style="text-align:center">Your gear is reserved the moment you send this.</div>';
+      '<button type="submit" form="rs-q-form" class="rs-cta" id="rs-q-send"' + (canGo && !sending ? "" : " disabled") + ">" + (sending ? "Booking…" : "Book now") + "</button>" + blocked +
+      '<div class="rs-q__muted" style="text-align:center">Your gear is booked and reserved the moment you press Book now.</div>';
   }
 
   function field(name, label, type, extra) {
@@ -345,7 +345,7 @@
     var holder = n === "terms" ? el.closest("label") : el.parentNode;
     var msg = n === "terms" ? holder && holder.nextElementSibling : holder && holder.querySelector(".rs-q__ferr");
     if (msg && msg.classList && msg.classList.contains("rs-q__ferr")) {
-      // The terms message sits above the Request booking button: hide it but keep its space, so the button stays put under the cursor.
+      // The terms message sits above the Book now button: hide it but keep its space, so the button stays put under the cursor.
       if (n === "terms") msg.style.visibility = "hidden"; else msg.remove();
     }
     el.removeAttribute("aria-invalid");
@@ -430,7 +430,7 @@
       render(); focusError();
     }).catch(function (e) {
       sending = false;
-      formErrors = { form: "We couldn't send it (" + e.message + "). Please try again." };
+      formErrors = { form: "We couldn't complete your booking (" + e.message + "). Please try again." };
       render();
     });
   }
@@ -440,7 +440,7 @@
     if (el && el.focus) { if (!el.hasAttribute("tabindex") && el.tagName === "DIV") el.setAttribute("tabindex", "-1"); el.focus(); }
   }
 
-  // ---------- Success (board 10: "Booking request sent") ----------
+  // ---------- Success (board 10: "You're booked") ----------
   function confetti() {
     var colors = ["#0094c6", "#5cc4ea", "#9fdcf2", "#0077a0", "#ffffff"];
     var out = "";
@@ -463,7 +463,7 @@
       '<div class="rs-ok__bg"></div><div class="rs-ok__cf" aria-hidden="true">' + confetti() + "</div>" +
       '<div class="rs-ok__card rs-pop">' +
       '<div class="rs-ok__head"><div class="rs-ok__ring rs-ring rs-glow"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#090a0c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="rs-tick" d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>' +
-      '<h2 id="rs-ok-title">Request sent. Your gear is reserved.</h2>' +
+      '<h2 id="rs-ok-title">You're booked. Your gear is reserved.</h2>' +
       "<p>Nobody else can book " + (count === 1 ? "this item" : "these " + count + " items") + " for " + RS.fmtDate(pickupDay) + " to " + RS.fmtDate(returnDay) + ". We've emailed a copy to " + RS.esc(r.email) + ".</p></div>" +
       '<div class="rs-ok__facts rs-up" style="animation-delay:.35s"><div><span>Booking</span><b>' + RS.esc(r.reference) + "</b></div><div><span>Pickup · after 1 pm</span><b>" + RS.fmtDate(pickupDay) + "</b></div><div><span>Total</span><b>" + RS.esc(r.total && r.total.display) + "</b></div></div>" +
       '<ol class="rs-ok__steps rs-up" style="animation-delay:.5s">' +
