@@ -15,13 +15,29 @@
     large: "Large Venue or Festival (500+ guests)",
   };
 
+  // The visit this page belongs to (js/visit.js). "unknown" if it is missing or fails.
+  function visitFields() {
+    try {
+      const v = window.RSVisit.get();
+      return {
+        landing_page: typeof v.landing_page === "string" ? v.landing_page : "unknown",
+        came_from: typeof v.came_from === "string" ? v.came_from : "unknown",
+      };
+    } catch (e) {
+      return { landing_page: "unknown", came_from: "unknown" };
+    }
+  }
+
   function buildPayload(form) {
     const get = (name) => (form.elements[name] ? String(form.elements[name].value || "").trim() : "");
+    const visit = visitFields();
     const payload = {
       name: get("name"),
       email: get("email"),
       website: get("website"), // honeypot, must stay empty
       source: window.location.pathname || "unknown",
+      landing_page: visit.landing_page,
+      came_from: visit.came_from,
     };
 
     if (form.id === "project-planner-form") {
@@ -40,12 +56,13 @@
 
   // Resolves only when the server confirms delivery; throws otherwise.
   async function submitToGoogleForm(form) {
+    const payload = buildPayload(form);
     let res;
     try {
       res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(buildPayload(form)),
+        body: JSON.stringify(payload),
       });
     } catch (e) {
       throw new Error("Network error");
@@ -53,6 +70,21 @@
     if (!res.ok) throw new Error("Send failed (" + res.status + ")");
     const body = await res.json().catch(() => ({}));
     if (!body.ok) throw new Error("Send failed");
+    // Only for a real enquiry: the honeypot gets a fake success and must not count.
+    if (!payload.website) trackSent(payload);
+  }
+
+  // One analytics event per confirmed enquiry. Never the name, email or message; a failure here never fails the form.
+  function trackSent(payload) {
+    try {
+      if (!window.posthog || typeof window.posthog.capture !== "function") return;
+      window.posthog.capture("enquiry sent", {
+        form: payload.form_name,
+        page: payload.source,
+        landing_page: payload.landing_page,
+        came_from: payload.came_from,
+      });
+    } catch (e) { /* analytics must not break the form */ }
   }
 
   window.GoogleForms = {

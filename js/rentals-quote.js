@@ -423,6 +423,20 @@
     return key;
   }
 
+  // The visit this page belongs to (js/visit.js). Sent with the booking, never part of the order key.
+  function visitFields() {
+    try {
+      var v = window.RSVisit.get();
+      return {
+        page: typeof v.page === "string" ? v.page : "unknown",
+        landing_page: typeof v.landing_page === "string" ? v.landing_page : "unknown",
+        came_from: typeof v.came_from === "string" ? v.came_from : "unknown",
+      };
+    } catch (e) {
+      return { page: "unknown", landing_page: "unknown", came_from: "unknown" };
+    }
+  }
+
   function validate() {
     var errs = {};
     if (!form.name.trim()) errs.name = "Enter your name.";
@@ -440,6 +454,7 @@
     var body = payload();
     body.customer = { name: form.name.trim(), email: form.email.trim(), phone: form.phone.trim(), company: form.company.trim(), notes: notes };
     body.key = orderKey(body);
+    body.visit = visitFields();
     sending = true; render();
     post("/api/rentals/booking/order", body).then(function (data) {
       sending = false;
