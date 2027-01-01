@@ -94,17 +94,21 @@ async function handle({ request, env, waitUntil }) {
   if (!EMAIL_RE.test(values.email)) return json({ ok: false, error: "Invalid email" }, 400);
 
   const source = typeof data.source === "string" ? data.source.slice(0, 200) : "";
+  const landing = cleanLanding(data.landing_page);
+  const came = cleanCame(data.came_from);
+  const originLabel = originText(source || "unknown", landing, came);
+  const visitLine = `First page: ${landing}. Came from: ${came}.`;
   const subject = `${form.label}: ${values.name}`;
   const rows = form.fields.map(([key, label]) => [label, values[key]]).filter(([, v]) => v);
-  const text = rows.map(([l, v]) => `${l}: ${v}`).join("\n") + (source ? `\n\nSent from ${source}` : "");
-  const html = notificationEmail({ formName: data.form_name, label: form.label, rows, source, name: values.name, email: values.email });
+  const text = rows.map(([l, v]) => `${l}: ${v}`).join("\n") + `\n${visitLine}` + (source ? `\n\nSent from ${source}` : "");
+  const html = notificationEmail({ formName: data.form_name, label: form.label, rows, source, name: values.name, email: values.email, landing, came });
 
   // Three routes, tried together: email, the leads sheet (Apps Script) and Discord.
   // The enquiry counts as received if ANY of them confirms. Only when all fail does the visitor see an error.
   const safe = (p) => p.catch((e) => { console.error("contact: route threw", String(e)); return false; });
   const [emailOk, sheetOk] = await Promise.all([
     safe(sendEmail(env, { subject, text, html, replyTo: values.email })),
-    safe(logToSheet(env, data.form_name, values, source)),
+    safe(logToSheet(env, data.form_name, values, originLabel)),
   ]);
   const serviceLabel = serviceFor(data.form_name, values);
   const lead = {
@@ -112,7 +116,7 @@ async function handle({ request, env, waitUntil }) {
     service: serviceLabel,
     email: values.email,
     phone: values.phone,
-    source,
+    source: originLabel,
     details: data.form_name === "rental_quote_request"
       ? values.gear_and_notes
       : data.form_name === "live_event_inquiry"
@@ -131,6 +135,34 @@ async function handle({ request, env, waitUntil }) {
   // Rental quote requests get a personal reply from staff, so no automatic thank-you.
   if (waitUntil && data.form_name !== "rental_quote_request") waitUntil(sendThankYou(env, request, values.email, serviceLabel, data.form_name));
   return json({ ok: true, routes: { email: emailOk, sheet: sheetOk, discord: discordOk } });
+}
+
+// Visit fields from js/visit.js. Anything missing or odd is "unknown"; they never stop an enquiry.
+const CAME_FROM_RE = /^[A-Za-z0-9.\- \/]{1,60}$/;
+function cleanLanding(v) {
+  return typeof v === "string" && v.startsWith("/") && v.length <= 150 && !/[?#]/.test(v) && !/[\x00-\x1f\x7f]/.test(v) ? v : "unknown";
+}
+function cleanCame(v) {
+  return typeof v === "string" && CAME_FROM_RE.test(v) && v.trim() !== "" ? v : "unknown";
+}
+
+// The sheet's and Discord's Source: page, first page and where they came from, at most 200 characters.
+// The first page is shortened first (ending in an ellipsis), then the page; came_from always stays whole.
+function originText(page, landing, came) {
+  const mid = " | first page ";
+  const tail = ` | from ${came}`;
+  const room = 200 - mid.length - tail.length;
+  let shownPage = page;
+  let shownLanding = landing;
+  if (shownPage.length + shownLanding.length > room) {
+    if (room - shownPage.length >= 2) {
+      shownLanding = shownLanding.slice(0, room - shownPage.length - 1) + "…";
+    } else {
+      shownLanding = "…";
+      shownPage = shownPage.slice(0, room - 2) + "…";
+    }
+  }
+  return `${shownPage}${mid}${shownLanding}${tail}`;
 }
 
 // Fixed list so visitor text never reaches the subject line of the thank-you.
