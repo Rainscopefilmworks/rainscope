@@ -7,7 +7,7 @@
   var all = [];
   var bySlug = {};
   var departments = [];
-  var state = { dept: "all", sub: "", q: "", sort: "popular", shown: PAGE, loading: false };
+  var state = { dept: "all", sub: "", q: "", sort: "popular", shown: PAGE };
 
   var $grid = document.getElementById("rs-grid");
   var $depts = document.getElementById("rs-depts");
@@ -17,7 +17,6 @@
   var $status = document.getElementById("rs-status");
   var $q = document.getElementById("rs-q");
   var $sort = document.getElementById("rs-sort");
-  var $sentinel = document.getElementById("rs-sentinel");
   var $h1 = document.getElementById("rs-h1");
   var $intro = document.getElementById("rs-intro");
 
@@ -133,40 +132,36 @@
     $h1.textContent = sub ? sub.name + " rentals in Vancouver" : d ? (copy && copy.h1) || d.name + " rentals in Vancouver" : "Lighting, grip and camera rentals in Vancouver";
   }
 
+  // All gear: the first `shown` cards are visible and the rest are rendered hidden. A department shows every card.
   function renderGrid() {
     var list = filtered();
-    var show = list.slice(0, state.shown);
-    $grid.innerHTML = show.map(function (c) { return RS.cardHTML(c); }).join("") +
-      (state.loading ? skeletons(Math.min(5, list.length - show.length)) : "");
+    var limit = state.dept === "all" ? state.shown : list.length;
+    $grid.innerHTML = list.map(function (c, i) { return RS.cardHTML(c, { hidden: i >= limit }); }).join("");
+    renderStatus(list);
+  }
+
+  function renderStatus(list) {
+    var shown = state.dept === "all" ? Math.min(state.shown, list.length) : list.length;
     if (!list.length) {
       $status.innerHTML = 'Nothing matches. Try another word, or <a href="mailto:rentals@rainscope.ca?subject=Sub-rental%20request">ask us to sub-rent it</a>.';
-    } else if (show.length < list.length) {
-      $status.innerHTML = state.loading
-        ? '<svg class="rs-spin" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#262b34" stroke-width="3"></circle><path d="M21 12a9 9 0 0 0-9-9" stroke="#0094c6" stroke-width="3" stroke-linecap="round"></path></svg><span>Loading more gear…</span>'
-        : '<button type="button" class="rs-btn rs-btn--ghost" id="rs-more">Show more</button>';
+    } else if (shown < list.length) {
+      $status.innerHTML = '<button type="button" class="rs-btn rs-btn--ghost" id="rs-more">Show more</button>';
     } else {
       $status.textContent = list.length > PAGE ? "That's all " + list.length + " items." : "";
     }
   }
 
-  function loadMore() {
-    if (state.loading) return;
-    var n = filtered().length;
-    if (state.shown >= n) return;
-    state.loading = true;
-    renderGrid();
-    // Short pause so the loading state reads as intended; the data is already here.
-    setTimeout(function () {
-      state.shown += PAGE;
-      state.loading = false;
-      renderGrid();
-      check();
-    }, 250);
-  }
-
-  function check() {
-    var r = $sentinel.getBoundingClientRect();
-    if (r.top < window.innerHeight + 600) loadMore();
+  // Reveals the next PAGE hidden cards in place (no re-render, so picker choices, the quote and the scroll position stay).
+  // Focus moves to the first new card's name, without scrolling.
+  function showMore() {
+    var hidden = $grid.querySelectorAll(".rs-card[hidden]");
+    if (!hidden.length) return;
+    var n = Math.min(PAGE, hidden.length);
+    for (var i = 0; i < n; i++) hidden[i].removeAttribute("hidden");
+    state.shown += n;
+    renderStatus(filtered());
+    var name = hidden[0].querySelector(".rs-card__name a");
+    if (name) name.focus({ preventScroll: true });
   }
 
   function syncUrl() {
@@ -178,7 +173,7 @@
     history.replaceState(null, "", deptPath(state.dept) + (s ? "?" + s : ""));
   }
 
-  var keep = 0; // cards the server sent: show at least that many first, so the page doesn't shrink
+  var keep = 0; // cards the server showed (visible ones only): show at least that many first, so the page doesn't shrink
   function reset() {
     var wasSent = keep > 0;
     state.shown = keep || PAGE;
@@ -188,7 +183,6 @@
     renderDepts();
     renderGrid();
     if (wasSent) $grid.querySelectorAll(".rs-in").forEach(function (el) { el.classList.remove("rs-in"); }); // already on screen: no fade-in
-    check();
   }
 
   // ---------- Dates ----------
@@ -282,27 +276,21 @@
     var g = all.find(function (x) { return x.slug === s.getAttribute("data-opts"); });
     if (g) RS.groupChange(s, g);
   });
-  $status.addEventListener("click", function (e) { if (e.target.id === "rs-more") loadMore(); });
-  // Dates or data source changed: availability changes, so re-render the grid.
+  $status.addEventListener("click", function (e) { if (e.target.id === "rs-more") showMore(); });
+  // Dates changed: availability changes, so re-render the grid from the first page.
   // Only the quote changed: flip the add buttons in place (no fade-in replay, no layout shift).
   var viewKey = JSON.stringify([RS.dates()]);
   RS.on(function () {
     if (!all.length) return;
     var k = JSON.stringify([RS.dates()]);
-    if (k !== viewKey) { viewKey = k; renderGrid(); }
+    if (k !== viewKey) { viewKey = k; state.shown = PAGE; renderGrid(); }
     else RS.syncAddButtons($grid);
   });
-
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver(function (es) { if (es[0].isIntersecting) loadMore(); }, { rootMargin: "0px 0px 600px 0px" }).observe($sentinel);
-  } else {
-    window.addEventListener("scroll", check, { passive: true });
-  }
 
   // ---------- Load ----------
   function load() {
     // The server already sent this page's cards: keep them on screen until the live list arrives.
-    var sent = all.length ? 0 : $grid.querySelectorAll(".rs-card").length;
+    var sent = all.length ? 0 : $grid.querySelectorAll(".rs-card:not([hidden])").length;
     if (sent) keep = Math.max(PAGE, sent);
     else $grid.innerHTML = skeletons(10);
     $status.textContent = "";

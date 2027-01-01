@@ -154,7 +154,7 @@
     return (card.options.filter(function (o) { return o.item.slug === slug; })[0] || card.options[0]).item;
   }
   // A group is several gear types shown as one listing with a picker (for example V-mount batteries by capacity).
-  function groupCardHTML(card) {
+  function groupCardHTML(card, opts) {
     var first = !shownCards[card.slug];
     shownCards[card.slug] = true;
     var o = card.options[0].item;
@@ -163,14 +163,18 @@
     var out = o.freeForDates != null && o.freeForDates <= 0;
     var sel = '<select class="rs-opt" data-opts="' + esc(card.slug) + '" aria-label="Choose ' + esc(card.optionLabel || "option") + '">' +
       card.options.map(function (x) { return '<option value="' + esc(x.item.slug) + '">' + esc(x.label) + " · " + money(x.item.dayCents) + "</option>"; }).join("") + "</select>";
+    // The other options' own links (hidden; the picker shows them). Same markup as groupCardHTML in lib/rentals-pages.js.
+    var optlinks = '<span class="rs-optlinks" hidden>' + card.options.slice(1).map(function (x) {
+      return '<a href="' + esc(itemUrl(x.item)) + '">' + esc(x.item.name) + "</a>";
+    }).join("") + "</span>";
     return (
-      '<article class="rs-card rs-card--group' + (first ? " rs-in" : "") + '" data-group="' + esc(card.slug) + '">' +
+      '<article class="rs-card rs-card--group' + (first ? " rs-in" : "") + '"' + (opts && opts.hidden ? " hidden" : "") + ' data-group="' + esc(card.slug) + '">' +
       '<a class="rs-card__media" href="' + url + '" tabindex="-1" aria-hidden="true">' + photo(card.imageUrl ? { imageUrl: card.imageUrl, name: card.name } : o) + "</a>" +
       '<div class="rs-card__body">' +
       '<div class="rs-card__row">' +
       '<h2 class="rs-card__name"><a href="' + url + '">' + esc(card.name) + "</a></h2>" +
       '<button type="button" class="rs-add" data-add="' + esc(o.slug) + '" aria-label="' + esc((added ? "Remove " : "Add ") + o.name + (added ? " from quote" : " to quote")) + '" aria-pressed="' + (added ? "true" : "false") + '"' + (out ? ' data-booked="1" aria-disabled="true"' : "") + ">" +
-      addInner(added) + "</button></div>" + sel +
+      addInner(added) + "</button></div>" + sel + optlinks +
       '<div class="rs-card__row rs-card__row--base"><span class="rs-price" data-gprice>' + money(o.dayCents) + "<small> / day</small></span>" + avail(o) + "</div>" +
       "</div></article>"
     );
@@ -180,7 +184,8 @@
     var o = groupPick(card, selectEl.value);
     var art = selectEl.closest("article");
     var url = itemUrl(o);
-    art.querySelectorAll("a").forEach(function (a) { a.setAttribute("href", url); });
+    // Only the picture and the name link follow the choice; the other options' links keep their own addresses.
+    art.querySelectorAll(".rs-card__media, .rs-card__name a").forEach(function (a) { a.setAttribute("href", url); });
     var added = inQuote(o.slug);
     var out = o.freeForDates != null && o.freeForDates <= 0;
     var b = art.querySelector("button[data-add]");
@@ -196,8 +201,8 @@
   }
 
   function cardHTML(card, opts) {
-    if (card.isGroup) return groupCardHTML(card);
     opts = opts || {};
+    if (card.isGroup) return groupCardHTML(card, opts);
     var first = !shownCards[card.slug];
     shownCards[card.slug] = true;
     var url = itemUrl(card);
@@ -208,7 +213,7 @@
       ? '<span class="rs-price">Ask us</span>'
       : '<span class="rs-price">' + money(card.dayCents) + "<small> / day</small></span>";
     return (
-      '<article class="rs-card' + (first ? " rs-in" : "") + '">' +
+      '<article class="rs-card' + (first ? " rs-in" : "") + '"' + (opts.hidden ? " hidden" : "") + ">" +
       '<a class="rs-card__media" href="' + url + '" tabindex="-1" aria-hidden="true">' + photo(card) + "</a>" +
       '<div class="rs-card__body">' +
       ((opts.tag || card.isPackage) ? '<span class="rs-tag">' + esc(opts.tag || "Package") + "</span>" : "") +

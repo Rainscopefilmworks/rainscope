@@ -73,6 +73,7 @@ absoluteBase: true
   <link rel="stylesheet" href="/css/cinematic.css?v={{ buildVersion }}">
   <link rel="stylesheet" href="/css/redesign.css?v={{ buildVersion }}">
   <link rel="stylesheet" href="/css/rentals-v2.css?v={{ buildVersion }}">
+  <noscript><style>.rs-card[hidden] { display: flex; } .rs-optlinks[hidden] { display: block; }</style></noscript>
 </head>
 <body class="rs rd-page">
 {% include "rs-top.njk" %}
@@ -131,7 +132,6 @@ absoluteBase: true
     <p class="rs-intro" id="rs-intro" hidden></p>
     <div class="rs-grid" id="rs-grid"></div>
     <div class="rs-status" id="rs-status" role="status" aria-live="polite"></div>
-    <div id="rs-sentinel" aria-hidden="true" style="height:1px"></div>
   </main>
 </div>
 
