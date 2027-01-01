@@ -70,6 +70,12 @@
       }).join("") + "</div>";
   }
 
+  // An option with no photo of its own shows its group's photo (the share image and product data stay as they are).
+  function pagePhoto() {
+    if (item.imageUrl || !item.group || !item.group.imageUrl) return item;
+    return { imageUrl: item.group.imageUrl, name: item.name };
+  }
+
   function render() {
     if (!item) {
       $root.innerHTML = '<div class="rs-error">We couldn\'t find that item. <a href="/rentals/">Back to all rentals</a></div>';
@@ -131,7 +137,7 @@
     if ($crumbs) $crumbs.innerHTML = crumbs;
     $root.innerHTML = ($crumbs ? "" : crumbs) +
       '<div class="rs-item__top"><div class="rs-item__left">' +
-      '<div class="rs-item__photo">' + RS.photo(item, true) + "</div>" +
+      '<div class="rs-item__photo">' + RS.photo(pagePhoto(), true) + "</div>" +
       '<div class="rs-item__cols">' + (leftCol ? '<div class="rs-item__col">' + leftCol + "</div>" : "") +
       '<div class="rs-item__col"><h2>Specs</h2>' + specs + "</div></div>" +
       '<div class="rs-know"><h2>Good to know</h2><div class="rs-know__grid">' +
