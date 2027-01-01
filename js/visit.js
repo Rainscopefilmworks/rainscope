@@ -65,7 +65,8 @@
 
     var record;
     if (isLive(rec, now)) {
-      record = { landing_page: rec.landing_page, came_from: rec.came_from, seen: now };
+      // A stored record can be edited or corrupt, so its values get the same checks as new ones.
+      record = { landing_page: cleanLanding(rec.landing_page), came_from: cleanCame(rec.came_from), seen: now };
     } else {
       record = { landing_page: cleanLanding(window.location.pathname), came_from: cleanCame(cameFromHere()), seen: now };
     }

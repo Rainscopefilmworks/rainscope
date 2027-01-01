@@ -160,6 +160,16 @@ test("query and hash are never stored: landing_page is the path only", () => {
   assert.ok(!raw.includes("?") && !raw.includes("#"), "query or hash characters stored");
 });
 
+test("a stored live record with bad values is re-checked and re-stored as unknown", () => {
+  const clock = makeClock();
+  const storage = makeStorage();
+  storage.map.set(VISIT_KEY, JSON.stringify({ landing_page: "/x?y", came_from: "<script>", seen: T0 }));
+  const t = openTab(clock, { storage, pathname: "/b/", referrer: "" });
+  assert.equal(t.get().landing_page, "unknown");
+  assert.equal(t.get().came_from, "unknown");
+  assert.deepEqual(stored(storage), { landing_page: "unknown", came_from: "unknown", seen: T0 });
+});
+
 test("stored record holds exactly landing_page, came_from and seen", () => {
   const clock = makeClock();
   const t = openTab(clock, { pathname: "/filmworks/", referrer: "https://google.com/" });
