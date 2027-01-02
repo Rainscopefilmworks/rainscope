@@ -9,7 +9,6 @@ require("./load-env");
 const fs = require("fs");
 const path = require("path");
 const { getSanityConfig } = require("./sanity-config");
-const { applyPunctuationFixes } = require("./punctuation");
 
 const ROOT = path.join(__dirname, "..");
 const DATA_DIR = path.join(ROOT, "_data");
@@ -102,8 +101,6 @@ async function fetchFromSanity() {
   for (const [filename, query] of Object.entries(QUERIES)) {
     let result = await client.fetch(query);
     result = migrateLegacyUrls(stripSanityMeta(result));
-    // Staging stand-in for copy edits not yet published in Sanity (see scripts/punctuation.js).
-    result = applyPunctuationFixes(result);
 
     const isEmpty =
       result === null ||

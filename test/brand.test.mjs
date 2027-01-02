@@ -1,6 +1,5 @@
-// Tests for the January 2027 brand pass: the logo swap, the email layout and colours and the
-// Sanity punctuation map. The built-site checks read _site/ when it exists (npm run build) and
-// always check the source templates.
+// Tests for the January 2027 brand pass: the logo swap, the email layout and colours. The
+// built-site checks read _site/ when it exists (npm run build) and always check the source templates.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -213,40 +212,9 @@ test("email: visitor text stays escaped", () => {
   assert.ok(html.includes("&lt;script&gt;alert(1)&lt;/script&gt;"));
 });
 
-// ------------------------------------------------------------------ punctuation
+// ------------------------------------------------------------------ copy
 
-const { applyPunctuationFixes } = await import(pathToFileURL(path.join(ROOT, "scripts/punctuation.js")).href);
-const fixes = JSON.parse(read("scripts/punctuation-fixes.json"));
-
-test("punctuation: the map has 21 entries and none of the values has an em dash", () => {
-  assert.equal(Object.keys(fixes).length, 21);
-  for (const [from, to] of Object.entries(fixes)) {
-    assert.ok(from.includes("—"), `key without em dash: ${from.slice(0, 40)}`);
-    assert.ok(!to.includes("—"), `value with em dash: ${to.slice(0, 40)}`);
-  }
-});
-
-test("punctuation: a string equal to a key is replaced, nested or not", () => {
-  const [from, to] = Object.entries(fixes)[0];
-  const out = applyPunctuationFixes({ a: [from], b: { c: from }, d: "other" });
-  assert.equal(out.a[0], to);
-  assert.equal(out.b.c, to);
-  assert.equal(out.d, "other");
-});
-
-test("punctuation: a partial match is left alone", () => {
-  const [from] = Object.entries(fixes)[0];
-  assert.equal(applyPunctuationFixes(`${from} More`), `${from} More`);
-});
-
-test("punctuation: fetch-sanity applies the map after the legacy URL step", () => {
-  const src = read("scripts/fetch-sanity.js");
-  const legacy = src.indexOf("result = migrateLegacyUrls(");
-  const punct = src.indexOf("result = applyPunctuationFixes(result)");
-  assert.ok(legacy > 0 && punct > legacy, "punctuation step missing or before migrateLegacyUrls");
-});
-
-test("punctuation: the pricing page and the testimonial author have no em dash", () => {
+test("copy: the pricing page and the testimonial author have no em dash", () => {
   assert.ok(!read("pricing/index.html").includes("—"));
   assert.ok(!read("_includes/testimonials.njk").includes("—"));
 });
