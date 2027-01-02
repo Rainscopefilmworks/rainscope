@@ -236,3 +236,32 @@ test("email: the card sits in an MSO 600px ghost table for Outlook", () => {
   assert.ok(html.indexOf(open) < html.indexOf('bgcolor="#ffffff"'), "ghost opens after the card");
   assert.ok(html.indexOf(close) > html.indexOf('bgcolor="#050507"'), "ghost closes before the card ends");
 });
+
+// ------------------------------------------------------------------ SEO tickets 22 to 24
+
+test("seo: service names in the structured data carry no division suffix", () => {
+  const head = read("_includes/seo-head.njk");
+  for (const name of ["Video Production", "Film Equipment Rentals", "Live Event Production"]) {
+    assert.ok(head.includes(`"name": "${name}"`), name);
+  }
+  for (const old of ["Video Production: Filmworks", "Film Equipment Rentals: Rentals", "Live Production: Live"]) {
+    assert.ok(!head.includes(old), old);
+  }
+});
+
+test("email: thank-you promises a reply within 24 hours for both divisions", () => {
+  for (const formName of ["filmworks_project_planner", "live_event_inquiry"]) {
+    const html = email.thankYouEmail(formName);
+    assert.ok(html.includes("within <strong"), formName);
+    assert.ok(html.includes("24 hours</strong>"), formName);
+    assert.ok(html.includes("Someone will reach out within 24 hours."), formName);
+    assert.ok(!html.includes("1\u20132 days"), `old timing left in ${formName}`);
+  }
+});
+
+test("footer: copyright year comes from buildYear, not the Sanity field", () => {
+  const footer = read("_includes/footer.njk");
+  assert.ok(footer.includes("{{ buildYear }}"), "footer does not use buildYear");
+  assert.ok(!footer.includes("copyrightYear"), "footer still reads copyrightYear");
+  assert.ok(read(".eleventy.js").includes('addGlobalData("buildYear"'), "buildYear global missing");
+});
