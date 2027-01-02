@@ -14,6 +14,7 @@
 //   The enquiry counts as received if email, the sheet or Discord confirms; the visitor sees an error only if all fail.
 
 import { thankYouEmail, notificationEmail, brandNameFor } from "../../lib/email.js";
+import { enquiryCard } from "../../lib/discord-card.js";
 
 const FORMS = {
   filmworks_project_planner: {
@@ -111,19 +112,14 @@ async function handle({ request, env, waitUntil }) {
     safe(logToSheet(env, data.form_name, values, originLabel)),
   ]);
   const serviceLabel = serviceFor(data.form_name, values);
-  const lead = {
-    name: values.name,
+  const discordOk = await notifyDiscord(env, {
+    formName: data.form_name,
+    values,
     service: serviceLabel,
-    email: values.email,
-    phone: values.phone,
     source: originLabel,
-    details: data.form_name === "rental_quote_request"
-      ? values.gear_and_notes
-      : data.form_name === "live_event_inquiry"
-      ? ["Live event production inquiry", `Contact: ${values.name}`, `Email: ${values.email}`, `Event date: ${values.event_date}`, `Event size: ${values.event_size}`].join("\n")
-      : values.project_details,
-  };
-  const discordOk = await notifyDiscord(env, lead, emailOk ? "" : "⚠️ Email did not send for this enquiry");
+    warning: emailOk ? "" : "Email did not send for this enquiry",
+    fullCopyIn: emailOk ? "the email" : sheetOk ? "the leads sheet" : "",
+  });
 
   if (!emailOk && !sheetOk && !discordOk) {
     console.error("contact: every route failed");
@@ -299,19 +295,10 @@ async function logToSheet(env, formName, v, source) {
   }
 }
 
-async function notifyDiscord(env, lead, prefix = "") {
+async function notifyDiscord(env, { formName, values, service, source, warning, fullCopyIn }) {
   if (!env.DISCORD_BOT_TOKEN || !env.DISCORD_CHANNEL_ID) return false;
-  const np = (v) => (v && String(v).trim()) || "Not provided";
-  const when = new Date().toLocaleString("en-CA", { timeZone: "America/Vancouver", dateStyle: "medium", timeStyle: "short" });
-  const details = np(lead.details).replace(/`/g, "'").slice(0, 1200);
-  const fence = "`".repeat(3);
-  const content =
-    (prefix ? prefix + "\n" : "") +
-    `🎬 **New Website Lead**\n` +
-    `**Name:** ${np(lead.name)}\n**Service:** ${np(lead.service)}\n**Budget:** Not provided\n` +
-    `**Email:** ${np(lead.email)}\n**Phone:** ${np(lead.phone)}\n**Website:** Not provided\n**Source:** ${np(lead.source)}\n\n` +
-    `**Project Details:**\n${fence}\n${details}\n${fence}\n_Submitted: ${when}_`;
   try {
+    const card = enquiryCard({ formName, values, service, source, submittedAt: new Date().toISOString(), warning, fullCopyIn });
     const r = await fetch(`https://discord.com/api/v10/channels/${env.DISCORD_CHANNEL_ID}/messages`, {
       method: "POST",
       headers: {
@@ -319,11 +306,13 @@ async function notifyDiscord(env, lead, prefix = "") {
         "Content-Type": "application/json",
         "User-Agent": "DiscordBot (https://rainscope.ca, 1.0)",
       },
-      body: JSON.stringify({ content: content.slice(0, 1990), allowed_mentions: { parse: [] } }),
+      body: JSON.stringify({ ...card, allowed_mentions: { parse: [] } }),
+      signal: AbortSignal.timeout(8000),
     });
-    if (!r.ok) console.error("contact: Discord failed", r.status);
+    if (!r.ok) console.error("contact: Discord failed", r.status, (await r.text()).slice(0, 300));
     return r.ok;
-  } catch {
+  } catch (e) {
+    console.error("contact: Discord failed", String(e));
     return false;
   }
 }

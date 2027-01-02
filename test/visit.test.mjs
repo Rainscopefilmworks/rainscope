@@ -738,7 +738,7 @@ test("server: the Discord source uses the same origin text", async () => {
     globalThis.fetch = realFetch;
   }
   const discord = JSON.parse(calls.find((c) => c.url.startsWith("https://discord.com")).init.body);
-  assert.ok(discord.content.includes("**Source:** /filmworks/ | first page /live/sound/ | from google.com"), discord.content);
+  assert.ok(discord.embeds[0].footer.text.includes("Source: /filmworks/ | first page /live/sound/ | from google.com"), discord.embeds[0].footer.text);
 });
 
 test("email: the visit line sits under the details and is in the text and the html", async () => {
