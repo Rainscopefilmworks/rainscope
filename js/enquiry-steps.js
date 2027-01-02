@@ -16,12 +16,20 @@
     return header ? header.getBoundingClientRect().bottom : 0;
   }
 
-  // Scroll only when the top of the element is hidden under the header or off screen.
-  function keepBelowHeader(el) {
-    var top = el.getBoundingClientRect().top;
-    var bottom = headerBottom();
-    if (top >= bottom && top <= window.innerHeight) return;
-    window.scrollTo({ top: window.scrollY + top - (bottom + 16), behavior: reduceMotion ? "auto" : "smooth" });
+  // Keeps an element in view: its top must sit below the header, and its bottom must be on screen when it fits.
+  // If it is taller than the space under the header, the top wins.
+  function keepInView(el) {
+    var rect = el.getBoundingClientRect();
+    var topLimit = headerBottom() + 16;
+    var bottomLimit = window.innerHeight - 16;
+    var delta = 0;
+    if (rect.top < topLimit) {
+      delta = rect.top - topLimit;
+    } else if (rect.bottom > bottomLimit) {
+      delta = Math.min(rect.bottom - bottomLimit, rect.top - topLimit);
+    }
+    if (delta === 0) return;
+    window.scrollTo({ top: window.scrollY + delta, behavior: reduceMotion ? "auto" : "smooth" });
   }
 
   // Checks each field of one step the way main.js does, marks it, and returns the first invalid field.
@@ -104,6 +112,18 @@
     // Marks the stepped form. Its errors come from user-invalid-fallback only (see css/redesign.css).
     form.classList.add("rd-enquiry--js");
 
+    // Clears an error once the field is valid. It never marks a new error while the visitor types.
+    var clearWhenValid = function (event) {
+      var field = event.target;
+      if (!field || !field.classList || !field.classList.contains("user-invalid-fallback")) return;
+      if (!field.checkValidity()) return;
+      field.classList.remove("user-invalid-fallback");
+      field.classList.add("user-valid-fallback");
+      field.removeAttribute("aria-invalid");
+    };
+    form.addEventListener("input", clearWhenValid);
+    form.addEventListener("change", clearWhenValid);
+
     var current = -1;
     var lastChange = -Infinity;
     var recentChange = function () { return Date.now() - lastChange < STEP_GAP_MS; };
@@ -118,6 +138,9 @@
         if (i === index) li.setAttribute("aria-current", "step");
         else li.removeAttribute("aria-current");
       });
+      items.forEach(function (li, i) {
+        li.querySelector(".rd-enquiry-step__dot").textContent = i < index ? "\u2713" : String(i + 1);
+      });
       progress.textContent = "Step " + (index + 1) + " of " + steps.length;
       if (index === 0) {
         actions.replaceChildren(next);
@@ -131,15 +154,14 @@
       lastChange = Date.now();
       showStep(index);
       var title = titles[index];
-      if (title) {
-        title.focus({ preventScroll: true });
-        keepBelowHeader(title);
-      }
+      if (title) title.focus({ preventScroll: true });
+      keepInView(head);
     };
 
+    // An invalid field is shown with its label: scroll to its .form-group.
     var focusField = function (field) {
       field.focus({ preventScroll: true });
-      keepBelowHeader(field);
+      keepInView(field.closest(".form-group") || field);
     };
 
     form.addEventListener("submit", function (event) {
