@@ -2,7 +2,6 @@
 layout: false
 ---
 {% set pd = pageBySlug.landing %}
-{% set logomarkUrl = "https://media.rainscope.ca/android-chrome-512x512.png" %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -38,18 +37,14 @@ layout: false
     .home-logo {
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-family: var(--font-display);
-      font-size: 1.35rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
       color: #fff;
       text-decoration: none;
     }
 
     .home-logo img {
-      width: 30px;
+      display: block;
       height: 30px;
+      width: auto;
     }
 
     .home-nav {
@@ -156,7 +151,7 @@ layout: false
 
     #door-rentals {
       --door-accent: #0094c6;
-      --door-label: #3db9e6;
+      --door-label: #5cc4ea;
     }
 
     #door-live {
@@ -361,16 +356,13 @@ layout: false
 
   <div id="landing-intro" class="landing-intro" aria-hidden="false">
     <div class="landing-intro-brand">
-      <div class="landing-intro-lockup">
-        <img
-          class="landing-intro-mark"
-          src="{{ logomarkUrl }}"
-          alt=""
-          width="56"
-          height="56"
-        >
-        <div class="landing-intro-logo">{{ siteSettings.siteName }}</div>
-      </div>
+      <img
+        class="landing-intro-logo"
+        src="/assets/logos/rainscope-logo-white-1200.png"
+        alt="Rainscope"
+        width="1200"
+        height="260"
+      >
       <div class="landing-intro-tagline">{{ siteSettings.tagline }}</div>
       <div class="landing-progress landing-intro-progress" aria-hidden="true"></div>
     </div>
@@ -378,8 +370,7 @@ layout: false
 
   <header class="landing-header">
     <a href="/" class="home-logo" aria-current="page">
-      <img src="{{ logomarkUrl }}" alt="" width="30" height="30">
-      {{ siteSettings.siteName }}
+      <img src="/assets/logos/rainscope-logo-white-480.png" alt="Rainscope" width="139" height="30">
     </a>
     <nav class="home-nav" aria-label="Main">
       {% for item in siteSettings.nav %}{% if item.slug != "shop" %}

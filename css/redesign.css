@@ -77,7 +77,7 @@
 
 .rd-lede a,
 .rd-link {
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   text-decoration: underline;
   text-decoration-color: rgba(var(--color-accent-rgb), 0.4);
   text-underline-offset: 0.2em;
@@ -309,7 +309,7 @@
   height: 40px;
   border-radius: 999px;
   background: rgba(4, 12, 11, 0.72);
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -386,7 +386,7 @@
 .rd-step-num {
   font-family: var(--font-tech);
   font-size: 1.1rem;
-  color: var(--color-accent);
+  color: var(--color-accent-text);
 }
 
 .rd-steps p {
@@ -459,7 +459,7 @@
 }
 
 .rd-production-kind {
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   font-weight: 500;
 }
 
@@ -479,7 +479,7 @@
   background: none;
   font: inherit;
   font-weight: 600;
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   cursor: pointer;
   text-decoration: underline;
   text-decoration-color: rgba(var(--color-accent-rgb), 0.4);
@@ -506,7 +506,7 @@
 }
 
 .rd-contact-lines a:hover {
-  color: var(--color-accent);
+  color: var(--color-accent-text);
 }
 
 .rd-contact-lines span {
@@ -581,7 +581,7 @@
 }
 
 .rd-div-filmworks a { color: #31e880; }
-.rd-div-rentals a { color: #3db9e6; }
+.rd-div-rentals a { color: #5cc4ea; }
 .rd-div-live a { color: #ba8fff; }
 .rd-divisions a:hover { color: #fff; }
 
@@ -658,7 +658,7 @@
 
 .modal-meta {
   font-size: 0.9rem;
-  color: var(--color-accent);
+  color: var(--color-accent-text);
 }
 
 .modal-logline {
@@ -817,7 +817,7 @@ body.rd-page .rd-production-media {
 .rd-legal ul { margin: 0 0 1rem; padding-left: 1.25rem; }
 .rd-legal li { margin-bottom: 0.5rem; }
 .rd-legal li strong { color: var(--color-text-primary); }
-.rd-legal a { color: var(--color-accent); }
+.rd-legal a { color: var(--color-accent-text); }
 
 .rd-notfound-links { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; margin-top: 1.5rem; }
 
@@ -869,8 +869,11 @@ body.rd-page .rd-production-media {
   transition: transform 0.2s ease, border-color 0.2s ease;
 }
 .nf-card:hover, .nf-card:focus-visible { transform: translateY(-3px); border-color: var(--c); }
-.nf-blue { --c: #0094c6; }
-.nf-lav { --c: #ba8fff; }
+.nf-filmworks { --c: #31e880; }
+.nf-rentals { --c: #0094c6; }
+.nf-rentals .nf-label,
+.nf-rentals .nf-go { color: #5cc4ea; }
+.nf-live { --c: #ba8fff; }
 .nf-label { font-family: var(--font-display); font-weight: 600; font-size: 1.25rem; color: var(--c); }
 .nf-desc { color: var(--color-text-secondary); font-size: 0.95rem; }
 .nf-go { position: absolute; right: 1.1rem; top: 1.2rem; color: var(--c); }
@@ -886,20 +889,20 @@ body.rd-page .rd-production-media {
    three video pages, so Live and About are untouched.
    ========================================================================== */
 
-/* Thin tri-colour line where the hero ends. */
+/* Thin division-accent line where the hero ends (one accent per division, not the tri-colour). */
 .rd-streak {
   position: relative;
   z-index: 2;
   height: 1px;
   margin: -1px var(--rd-pad) 0;
-  background: linear-gradient(90deg, transparent 0%, #31e880 10%, #0094c6 50%, #ba8fff 90%, transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, var(--color-accent) 10%, var(--color-accent) 90%, transparent 100%);
 }
 
 .rd-streak::after {
   content: '';
   position: absolute;
   inset: -26px 8%;
-  background: var(--rd-tri);
+  background: var(--color-accent);
   filter: blur(30px);
   opacity: 0.2;
   pointer-events: none;
@@ -1139,7 +1142,7 @@ body.rd-page .rd-production-media {
 
 .rd-fw-arrows button:hover {
   border-color: var(--color-accent);
-  color: var(--color-accent);
+  color: var(--color-accent-text);
 }
 
 .rd-fw-arrows button:focus-visible,
@@ -1174,7 +1177,7 @@ body.rd-page .rd-production-media {
   }
 }
 
-/* The four steps as a sequence on the tri-colour line. */
+/* The four steps as a sequence on the division accent line. */
 .rd-fw-timeline {
   position: relative;
   margin: 0;
@@ -1193,7 +1196,7 @@ body.rd-page .rd-production-media {
   left: 18px;
   right: 0;
   height: 1px;
-  background: linear-gradient(90deg, #31e880 0%, #0094c6 50%, #ba8fff 88%, transparent 100%);
+  background: linear-gradient(90deg, var(--color-accent) 0%, var(--color-accent) 88%, transparent 100%);
 }
 
 .rd-fw-timeline li {
@@ -1236,7 +1239,7 @@ body.rd-page .rd-production-media {
     right: auto;
     width: 1px;
     height: auto;
-    background: linear-gradient(180deg, #31e880 0%, #0094c6 50%, #ba8fff 88%, transparent 100%);
+    background: linear-gradient(180deg, var(--color-accent) 0%, var(--color-accent) 88%, transparent 100%);
   }
 
   .rd-fw-timeline li {
@@ -1252,7 +1255,7 @@ body.rd-page .rd-production-media {
   }
 }
 
-/* Enquiry form in a quiet panel with the tri-colour line on top. */
+/* Enquiry form in a quiet panel with the division accent line on top. */
 .rd-split > .rd-fw-panel {
   position: relative;
   padding: clamp(1.25rem, 2.4vw, 2rem);
@@ -1269,7 +1272,7 @@ body.rd-page .rd-production-media {
   right: 12px;
   height: 2px;
   border-radius: 2px;
-  background: var(--rd-tri);
+  background: var(--color-accent);
 }
 
 @media (prefers-reduced-motion: reduce) {

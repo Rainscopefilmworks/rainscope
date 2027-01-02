@@ -4,13 +4,12 @@
   <div class="header-container">
     <a href="{{ base }}" class="logo-link">
       <img
-        class="logo-icon"
-        src="https://media.rainscope.ca/android-chrome-512x512.png"
-        alt=""
-        width="28"
-        height="28"
+        class="logo-lockup"
+        src="{{ base }}assets/logos/rainscope-logo-white-480.png"
+        alt="Rainscope"
+        width="139"
+        height="30"
       >
-      {{ siteSettings.siteName | default("Rainscope") }}
     </a>
     <nav class="nav-menu" aria-label="Main">
       {% for item in siteSettings.nav %}{% if item.slug != "shop" %}

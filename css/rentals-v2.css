@@ -19,7 +19,7 @@
   --rs-radius: 3px;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; background: var(--rs-bg-dark); }
+html, body { margin: 0; background: var(--rs-bg); }
 body.rs {
   font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
   color: var(--rs-text);
@@ -27,12 +27,18 @@ body.rs {
   -webkit-font-smoothing: antialiased;
 }
 /* :where() keeps this at the strength of the plain `.rs a` rule, so buttons and menu links can override it. */
-.rs a:where(:not(:is(.site-header, .site-footer) a)) { color: var(--rs-blue); text-decoration: none; }
-.rs a:where(:not(:is(.site-header, .site-footer) a)):hover { color: var(--rs-blue-hi); }
+.rs a:where(:not(:is(.site-header, .site-footer) a)) { color: var(--rs-blue-soft); text-decoration: none; }
+.rs a:where(:not(:is(.site-header, .site-footer) a)):hover { color: #fff; }
 .rs .site-header, .rs .site-footer { font-family: var(--font-sans); }
 /* See-through header with a soft tint of the rentals blue; a little firmer once the page has scrolled under it. */
 /* The shared header takes its colour from these variables: rentals blue, so the button and underlines match the page. */
-body.rs { --color-accent: #0094c6; --color-accent-rgb: 0, 148, 198; --color-accent-glow: rgba(0, 148, 198, .15); --color-focus-ring: #0094c6; }
+/* The full rentals theme (same values as .theme-rentals in style.css), so the shared header and footer use the rentals colours. */
+body.rs {
+  --color-bg-base: #0f1013; --color-bg-dark: #090a0c; --color-text-primary: #ffffff; --color-text-secondary: #9ea5b4;
+  --color-card-bg: rgba(22, 25, 32, .55); --color-card-border: rgba(0, 148, 198, .12);
+  --color-modal-bg: rgba(22, 25, 32, .97); --color-modal-backdrop: rgba(9, 10, 12, .85);
+  --color-accent: #0094c6; --color-accent-text: #5cc4ea; --color-accent-rgb: 0, 148, 198; --color-accent-glow: rgba(0, 148, 198, .15); --color-focus-ring: #0094c6;
+}
 body.rs header.site-header { background-color: rgba(0, 148, 198, .08); border-bottom-color: rgba(92, 196, 234, .14); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
 body.rs header.site-header.is-scrolled { background-color: rgba(9, 24, 34, .62); border-bottom-color: rgba(92, 196, 234, .22); }
 .rs button { font: inherit; }
@@ -57,8 +63,6 @@ body.rs .site-footer { margin-top: 0; padding-bottom: 88px; }
 .rs-header.is-stuck { box-shadow: 0 1px 0 var(--rs-rule); }
 /* Same header as Filmworks, Live and Shop: logo left, nav biased right, Outfit type. */
 .rs-header__in { width: 100%; margin: 0; padding: 0 clamp(1.25rem, 4vw, 3.5rem); min-height: 64px; display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; }
-.rs-logo { display: flex; align-items: center; gap: .75rem; color: var(--rs-text) !important; font-family: Outfit, Inter, system-ui, sans-serif; font-weight: 700; font-size: 1.35rem; letter-spacing: -.02em; }
-.rs-logo img { width: 28px; height: 28px; object-fit: contain; }
 .rs-nav { display: flex; gap: 2rem; margin-left: auto; font-family: Outfit, Inter, system-ui, sans-serif; font-size: .9rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
 .rs-nav a { position: relative; color: var(--rs-muted); padding: .25rem 0; white-space: nowrap; }
 .rs-nav a::after { content: ''; position: absolute; left: 0; bottom: 0; width: 100%; height: 1px; background: var(--rs-blue); transform: scaleX(0); transform-origin: right; transition: transform .25s; }
@@ -187,7 +191,7 @@ button.rs-login { font: inherit; font-size: 14px; font-weight: 500; background: 
 .rs-card__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .rs-ph { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 12px; text-align: center; background: radial-gradient(circle at 50% 40%, #1a4f7c, #0e2c47 75%); }
 .rs-ph svg { opacity: .55; }
-.rs-ph span { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.7); }
+.rs-ph span { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.9); }
 .rs-card__body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
 .rs-card__row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
 .rs-card__row--base { align-items: baseline; }
@@ -276,7 +280,7 @@ button.rs-login { font: inherit; font-size: 14px; font-weight: 500; background: 
 .rs-know__card b { font-size: 14px; font-weight: 600; display: block; }
 .rs-know__card span { font-size: 13px; color: var(--rs-muted); line-height: 1.5; display: block; margin-top: 4px; }
 .rs-box { position: sticky; top: 76px; background: var(--rs-card); border: 1px solid var(--rs-line); border-radius: var(--rs-radius); padding: 20px; display: flex; flex-direction: column; gap: 18px; }
-.rs-box__eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--rs-blue); }
+.rs-box__eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--rs-blue-soft); }
 .rs-box h1 { margin: 0; font-size: 26px; line-height: 1.15; font-weight: 600; letter-spacing: -.015em; }
 .rs-rates { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; align-items: stretch; }
 .rs-rate { font: inherit; color: var(--rs-text); text-align: left; cursor: pointer; display: flex; flex-direction: column; border: 1px solid var(--rs-line-2); background: var(--rs-bg); border-radius: var(--rs-radius); padding: 8px 10px; }
@@ -332,8 +336,6 @@ button.rs-login { font: inherit; font-size: 14px; font-weight: 500; background: 
   .rs-main { display: contents; }
   .rs-main > .rs-pagebar { order: -1; margin-bottom: -6px; }
   .rs-header__in { justify-content: space-between; gap: .75rem; padding-top: .6rem; padding-bottom: .6rem; }
-  .rs-logo { font-size: 1rem; gap: .5rem; }
-  .rs-logo img { width: 24px; height: 24px; }
   .rs-nav { order: 3; width: 100%; margin-left: 0; justify-content: center; gap: .35rem .85rem; font-size: .72rem; letter-spacing: .05em; }
   .rs-know__grid { grid-template-columns: 1fr; }
 }
@@ -365,7 +367,7 @@ button.rs-login { font: inherit; font-size: 14px; font-weight: 500; background: 
 .rs-q__v { font-size: 15px; font-weight: 600; white-space: nowrap; }
 .rs-q__datepair > .rs-q__v:only-child { white-space: normal; }
 .rs-q__chip { margin-left: 8px; font-size: 12px; font-weight: 600; color: var(--rs-blue-soft); background: rgba(0,148,198,.14); border-radius: var(--rs-radius); padding: 5px 8px; white-space: nowrap; }
-.rs-q__change summary { cursor: pointer; font-size: 13px; color: var(--rs-blue); width: fit-content; }
+.rs-q__change summary { cursor: pointer; font-size: 13px; color: var(--rs-blue-soft); width: fit-content; }
 .rs-q__dateform { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; margin-top: 8px; }
 .rs-q__dateform label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--rs-muted); }
 .rs-q__dateform input { font: inherit; font-size: 14px; color: var(--rs-text); background: var(--rs-bg); border: 1px solid var(--rs-line-2); border-radius: var(--rs-radius); padding: 8px 10px; color-scheme: dark; }
@@ -497,7 +499,7 @@ a.rs-btn, a.rs-quote-btn { display: inline-flex; align-items: center; text-decor
 
 /* Quote page: "Change" sits at the end of the dates row and opens the calendar as a popover. */
 .rs-q__change--pop { margin-left: auto; position: relative; }
-.rs-q__change--pop summary { list-style: none; font-size: 13px; font-weight: 500; color: var(--rs-blue); padding: 6px 10px; border: 1px solid var(--rs-line-2); border-radius: var(--rs-radius); }
+.rs-q__change--pop summary { list-style: none; font-size: 13px; font-weight: 500; color: var(--rs-blue-soft); padding: 6px 10px; border: 1px solid var(--rs-line-2); border-radius: var(--rs-radius); }
 .rs-q__change--pop summary::-webkit-details-marker { display: none; }
 .rs-q__change--pop summary:hover, .rs-q__change--pop[open] summary { border-color: var(--rs-blue); }
 .rs-q__pop { position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; width: 320px; padding: 12px; background: var(--rs-card); border: 1px solid var(--rs-line-2); border-radius: var(--rs-radius); box-shadow: 0 18px 40px rgba(0,0,0,.55); }

@@ -336,7 +336,7 @@
         "</div>" +
         '<div class="rs-pickret">' +
         '<div class="rs-pickret__c' + (st.start ? "" : (d ? "" : " is-next")) + '"><div class="rs-pickret__k">Pickup · after 1 pm</div><div class="rs-pickret__v">' + (from ? esc(fmtDate(from)) : "Pick a day") + "</div></div>" +
-        '<div class="rs-pickret__c' + (st.start ? " is-next" : "") + '"><div class="rs-pickret__k">Return · before 11 am</div><div class="rs-pickret__v">' + (to ? esc(fmtDate(to)) : st.start ? "Pick a day" : "—") + "</div></div>" +
+        '<div class="rs-pickret__c' + (st.start ? " is-next" : "") + '"><div class="rs-pickret__k">Return · before 11 am</div><div class="rs-pickret__v">' + (to ? esc(fmtDate(to)) : st.start ? "Pick a day" : "–") + "</div></div>" +
         "</div>";
     }
     if (el._rsCalOff) el._rsCalOff();
