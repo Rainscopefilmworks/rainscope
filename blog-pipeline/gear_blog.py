@@ -344,12 +344,13 @@ POST_SCHEMA = {
             "items": {
                 "type": "object",
                 "additionalProperties": False,
-                "required": ["gear", "beat", "heading", "body", "source_urls", "matches"],
+                "required": ["gear", "beat", "heading", "body", "lead_in", "source_urls", "matches"],
                 "properties": {
                     "gear": {"type": "string", "description": "Trending product or category name"},
                     "beat": {"type": "string", "enum": ["film", "live"]},
                     "heading": {"type": "string"},
                     "body": {"type": "string", "description": "Markdown, 2-4 sentences: what it is and why it's trending"},
+                    "lead_in": {"type": "string", "description": "One short line before the rental list, ending in a colon"},
                     "source_urls": {"type": "array", "items": {"type": "string"}},
                     "matches": {
                         "type": "array",
@@ -372,6 +373,25 @@ POST_SCHEMA = {
         "keywords": {"type": "array", "items": {"type": "string"}},
     },
 }
+
+VOICE = """VOICE (how the owner writes; approved Jan 2, 2027)
+- Say "we" for Rainscope and "you" for the reader. Never "I". In sentences write "we" or "us", not "Rainscope".
+- Answer first. The first sentence of each section says what the news is. No warm-up.
+- Short sentences, one thought each, mostly 5 to 15 words. Use contractions. Starting with "And", "But" or "So" is fine.
+- Be straight about limits the news source gives. Don't add a catch, warning or advice of your own.
+- Offer a swap the quick way: "Tight budget? Take this one."
+- Use plain crew words: kit, boom, pick up, drop off. If a term needs explaining, use a few plain words.
+- A little warmth is good: at most one "No worries" or one exclamation mark in the whole post. No hype.
+- End with one easy next step, such as sending us a list and dates.
+- No em dashes, en dashes or emoji. Never write world-class, cutting-edge, best-in-class or synergy.
+- The quoted lines here show the style. Don't copy them word for word into every post.
+
+NO MADE-UP OPINIONS
+- Never say or hint that we, our crew or the owner used, tested, like, prefer or would pick any gear, or what our clients ask for.
+- Matches are close alternatives. Only call one "the same" if it is the same product.
+- Our gear list can be missing items, so never say we don't have, carry or stock something. Just say what we do have.
+- Add no advice, uses or specs beyond the crawled text and what is plain from the gear's name. If unsure, leave it out.
+- Say who reported the news, and keep USD on US prices."""
 
 PROMPT_TEMPLATE = """You write the weekly "Trending Gear" blog post for Rainscope, a film and
 live-production AV rental house in Vancouver, BC (rainscope.ca). The post
@@ -397,10 +417,16 @@ RULES
 - Only state facts supported by the crawled text; no invented specs, prices,
   or release dates. Hedge rumours as rumours.
 - source_urls must be URLs that appear in the crawled material.
-- Tone: knowledgeable working crew, concise, no hype, no emoji.
+- Write in the VOICE below.
+- intro: 2 or 3 short sentences. meta_description: say what's new by product name and that we rent close matches in Vancouver, in 1 to 3 short sentences. Neither may start with \"Trending\" or the date.
+- lead_in: one short line before the rental list, ending in a colon, different in every section, such as \"We have two that fit:\" or \"Here's a close match:\". Any number in it must equal the number of matches.
+- why: one short line on how the item fits. Don't repeat its price, which is printed beside it.
+- closing: 2 or 3 short sentences that link to our [rentals page](/rentals/).
 - Don't repeat these recently covered topics unless there's real news: {recent}
 - To link our rentals page, write [text](/rentals/). Item links are added automatically, so don't link items yourself.
 - Return only the JSON object matching the schema.
+
+{voice}
 
 OUR RENTAL INVENTORY (id | name | maker | category / subcategory | CAD/day | photo)
 {inventory}
@@ -439,6 +465,7 @@ def build_prompt(crawl: list[dict], inventory: list[dict], recent: list[str], da
         recent=", ".join(recent) or "(none)",
         inventory=inventory_lines(inventory),
         crawl=crawl_blocks(crawl),
+        voice=VOICE,
     )
 
 
@@ -485,6 +512,10 @@ Same rules as before: only facts supported by the crawled news, inventory ids
 only from OUR RENTAL INVENTORY, source_urls only from the crawled material, no
 emoji. Treat the feedback as editing instructions for this post only.
 
+Keep the VOICE below, unless the feedback asks for something else.
+
+{voice}
+
 OWNER FEEDBACK
 {feedback}
 
@@ -505,6 +536,7 @@ def build_revise_prompt(draft: dict, feedback: str, crawl: list[dict], inventory
         draft=json.dumps(draft, indent=1, ensure_ascii=False),
         inventory=inventory_lines(inventory),
         crawl=crawl_blocks(crawl),
+        voice=VOICE,
     )
 
 
@@ -619,6 +651,7 @@ def validate(post: dict, inventory: list[dict], crawl: list[dict]) -> dict:
             "beat": t.get("beat", "film"),
             "heading": t.get("heading") or t.get("gear", ""),
             "body": own_links(t.get("body", ""), inventory),
+            "lead_in": own_links((t.get("lead_in") or "We have close matches:").strip(), inventory),
             "sources": urls[:3],
             "matches": matches,
         })
@@ -684,7 +717,7 @@ def render_markdown(post: dict, date: dt.date, writer: str) -> tuple[str, str]:
         body.append("")
         body.append(t["body"].strip())
         body.append("")
-        body.append("**Rent the closest match from Rainscope:**")
+        body.append(t["lead_in"])
         body.append("")
         for m in t["matches"]:
             price = f" (from {money(m['price_per_day'])}/day)" if m["price_per_day"] else ""
@@ -692,7 +725,7 @@ def render_markdown(post: dict, date: dt.date, writer: str) -> tuple[str, str]:
         if t["sources"]:
             body.append("")
             body.append(
-                "<small>Sources: "
+                ("<small>Source: " if len(t["sources"]) == 1 else "<small>Sources: ")
                 + ", ".join(f"[{urllib.parse.urlparse(u).netloc.replace('www.', '')}]({u})" for u in t["sources"])
                 + "</small>"
             )

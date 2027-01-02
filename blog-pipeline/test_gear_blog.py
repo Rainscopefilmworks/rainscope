@@ -374,6 +374,12 @@ class InventoryLinesTests(unittest.TestCase):
     def test_prompt_tells_the_model_how_to_link(self):
         self.assertIn("[text](/rentals/)", gb.PROMPT_TEMPLATE)
 
+    def test_both_prompts_carry_the_voice(self):
+        prompt = gb.build_prompt(sample_crawl(), sample_inventory(), [], "2027-01-04")
+        revise = gb.build_revise_prompt(draft([]), "Shorter", sample_crawl(), sample_inventory())
+        self.assertIn(gb.VOICE, prompt)
+        self.assertIn(gb.VOICE, revise)
+
 
 class TemplateWriterTests(unittest.TestCase):
     def test_brand_is_matched_against_maker_too(self):
@@ -416,6 +422,29 @@ class ValidateAndRenderTests(unittest.TestCase):
         md = gb.render_markdown(post, gb.dt.date(2027, 1, 4), "claude")[1]
         self.assertIn("- [Sandbag](/rentals/grip/sandbag/) (from $2.50/day): x", md)
         self.assertNotIn("?q=", md)
+
+    def test_lead_in_is_rendered_before_the_bullets(self):
+        d = draft([trend("Teradek", [("bolt-300", "w")]), trend("Grip", [("sq", "x")])])
+        d["trends"][0]["lead_in"] = "Here's a close match:"
+        post = gb.validate(d, sample_inventory(), sample_crawl())
+        md = gb.render_markdown(post, gb.dt.date(2027, 1, 4), "claude")[1]
+        self.assertIn("Here's a close match:\n\n- [Bolt 300 1:1 kit]", md)
+        self.assertNotIn("**Rent the closest match from Rainscope:**", md)
+
+    def test_lead_in_own_links_are_rewritten_like_body(self):
+        d = draft([trend("Teradek", [("bolt-300", "w")]), trend("Grip", [("sq", "x")])])
+        d["trends"][0]["lead_in"] = "See [rentals](https://rainscope.ca/) today:"
+        d["trends"][1]["lead_in"] = "Old page [here](https://rainscope.ca/rentals/old-thing/):"
+        post = gb.validate(d, sample_inventory(), sample_crawl())
+        self.assertEqual(post["trends"][0]["lead_in"], "See [rentals](/rentals/) today:")
+        self.assertEqual(post["trends"][1]["lead_in"], "Old page [here](/rentals/):")
+
+    def test_missing_lead_in_falls_back_to_default(self):
+        d = draft([trend("Teradek", [("bolt-300", "w")]), trend("Grip", [("sq", "x")])])
+        post = gb.validate(d, sample_inventory(), sample_crawl())
+        self.assertEqual([t["lead_in"] for t in post["trends"]], ["We have close matches:"] * 2)
+        md = gb.render_markdown(post, gb.dt.date(2027, 1, 4), "claude")[1]
+        self.assertIn("We have close matches:\n\n- [Bolt 300 1:1 kit]", md)
 
 
 class ReviseTests(CatalogTestCase):
