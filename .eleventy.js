@@ -97,6 +97,13 @@ module.exports = function (eleventyConfig) {
     typeof n === "number" ? n.toLocaleString("en-CA", { style: "currency", currency: "CAD" }) : ""
   );
 
+  // Day rate for gear cards: "$30" when whole, "$2.50" otherwise.
+  eleventyConfig.addFilter("dayPrice", (n) => {
+    const v = Number(n);
+    if (!Number.isFinite(v)) return "";
+    return "$" + (Number.isInteger(v) ? String(v) : v.toFixed(2));
+  });
+
   eleventyConfig.addFilter("isoDate", (d) => new Date(d).toISOString().slice(0, 10));
 
   eleventyConfig.addFilter("readableDate", (d) =>

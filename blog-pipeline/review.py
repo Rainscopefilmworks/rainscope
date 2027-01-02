@@ -36,6 +36,8 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+from gear_blog import money
+
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 STATE = HERE / "state"
@@ -180,7 +182,7 @@ def post_preview(p: dict, note: str, reply_to: str | None = None) -> str:
     url = preview_url(p["branch"], fm.get("permalink", "/blog/"))
     p["preview_url"] = url
     picks = "\n".join(
-        f"• **{g['name']}** (like {g['trend']})" + (f", ${g['price']:.0f}/day" if g.get("price") else "")
+        f"• **{g['name']}** (like {g['trend']})" + (f", {money(g['price'])}/day" if g.get("price") else "")
         for g in (fm.get("gear") or [])
     )
     embed = {

@@ -85,7 +85,7 @@
             <div class="blog-gear-info">
               <span class="blog-gear-trend font-tech">Like: {{ g.trend }}</span>
               <span class="blog-gear-name">{{ g.name }}</span>
-              {% if g.price %}<span class="blog-gear-price font-tech">${{ g.price | round(0) }} / day</span>{% endif %}
+              {% if g.price %}<span class="blog-gear-price font-tech">{{ g.price | dayPrice }} / day</span>{% endif %}
               <span class="btn btn-primary blog-gear-btn">Rent it</span>
             </div>
           </a>

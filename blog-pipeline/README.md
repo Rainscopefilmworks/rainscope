@@ -3,7 +3,7 @@
 Every Monday at 7:00 AM the always-on Linux server (or a Mac, see below):
 
 1. crawls the gear news sites in `sources.json` with [crawl4AI](https://github.com/unclecode/crawl4ai),
-2. loads the rental inventory from the saved gear list `_data/rentalCatalog.json` (the same list `/rentals/` shows),
+2. loads the rental inventory from the live list on rainscope.ca (`/api/rentals/catalog`, the same list `/rentals/` shows). If it can't be read, it retries after 30 seconds, 2 minutes and 5 minutes, then posts a Discord alert and stops: nothing is written or published, and there is no fallback copy,
 3. asks Claude, through the Claude Code CLI signed in with the Rainscope Claude subscription (no API key), to pick 4 to 5 trending film / live-AV items and match each to gear we rent,
 4. writes `blog/posts/<date>-<slug>.md` and pushes it to a `gear-blog/<date>` draft branch (Cloudflare builds a preview of it),
 5. posts the draft and its preview link to Discord. Reply to that message:
@@ -13,7 +13,7 @@ Every Monday at 7:00 AM the always-on Linux server (or a Mac, see below):
 
 Nothing goes live until someone approves. A draft that's never approved is dropped when the next week's draft arrives.
 
-Each post lives at `/blog/<slug>/` and every gear mention links to `/rentals/?q=<item name>`, which opens the rentals page already filtered to that item. Posts carry `BlogPosting`, `ItemList` and `BreadcrumbList` structured data and appear in `sitemap.xml`.
+Each post lives at `/blog/<slug>/` and every gear mention links to that item's own page, `/rentals/<department>/<item>/`. Posts carry `BlogPosting`, `ItemList` and `BreadcrumbList` structured data and appear in `sitemap.xml`.
 
 If Claude Code is unavailable, a no-AI template writer (brand mentions in headlines matched to inventory) publishes instead, so a week is never skipped.
 
@@ -74,6 +74,7 @@ Reactions and replies are picked up by the `gearblog-review.timer` (every minute
 
 - Preview without publishing: `blog-pipeline/.venv/bin/python blog-pipeline/gear_blog.py --dry-run`
 - Run the real job now: `systemctl --user start gearblog.service` (Mac: `launchctl kickstart -k gui/$(id -u)/ca.rainscope.gearblog`)
+- If the live rental list can't be read, the Discord channel gets a message saying this week's post was not written. Run the job again once rainscope.ca's rental list is back. `--inventory-file` takes a saved copy of the live list's JSON for a test run.
 - Check the timers: `systemctl --user list-timers 'gearblog*'`
 - See what's waiting for review: `blog-pipeline/.venv/bin/python blog-pipeline/review.py status`
 - Logs: `blog-pipeline/logs/gear-blog.log` and `blog-pipeline/logs/gear-review.log`
