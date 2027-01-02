@@ -11,6 +11,7 @@
   var $left = document.getElementById("rs-q-left");
   var $est = document.getElementById("rs-q-est");
   var $recs = document.getElementById("rs-q-recs");
+  var $bar = document.getElementById("rs-q-bar");
   var recHTML = "";
   var $ok = document.getElementById("rs-ok-root");
 
@@ -216,12 +217,28 @@
       (codeErr ? '<div class="rs-q__ferr" role="alert" style="margin:-4px 0 10px">' + RS.esc(codeErr) + "</div>" : "");
   }
 
+  // The words used when there is no total yet. The card and the pinned bar both use them.
+  var NOTE = {
+    dates: "Pick dates to see your total.",
+    short: "Pick a later pickup date to see your total, or call or email us.",
+    none: "Add gear to see your total.",
+    blocked: "Some items can't be booked for these dates.",
+  };
+  function pending() {
+    if (!RS.dates()) return { text: NOTE.dates };
+    if (loading && !answer) return { loading: true };
+    if (quoteErr) return { text: quoteErr.message, err: true };
+    if (shortNotice) return { text: NOTE.short };
+    if (!answer) return { text: NOTE.none };
+    return null;
+  }
+  function canContinue() { return !!(answer && answer.available && !loading && !shortNotice); }
+
   function totalBlock() {
-    if (!RS.dates()) return '<p class="rs-q__muted">Pick dates to see your total.</p>';
-    if (loading && !answer) return '<div class="rs-sk" style="height:56px;border-radius:3px"></div>';
-    if (quoteErr) return '<div class="rs-q__err" role="alert">' + RS.esc(quoteErr.message) + "</div>";
-    if (shortNotice) return '<p class="rs-q__muted">Pick a later pickup date to see your total, or call or email us.</p>';
-    if (!answer) return '<p class="rs-q__muted">Add gear to see your total.</p>';
+    var p = pending();
+    if (p && p.loading) return '<div class="rs-sk" style="height:56px;border-radius:3px"></div>';
+    if (p && p.err) return '<div class="rs-q__err" role="alert">' + RS.esc(p.text) + "</div>";
+    if (p) return '<p class="rs-q__muted">' + p.text + "</p>";
     var rows = "";
     if (answer.discount) rows += '<div class="rs-q__brk"><span>Code discount (' + answer.discount.percent + "% off)</span><span>−" + answer.discount.amount.display + "</span></div>";
     if (answer.subtotal) rows += '<div class="rs-q__brk"><span>Subtotal</span><span>' + answer.subtotal.display + "</span></div>";
@@ -232,18 +249,30 @@
       '<div class="rs-q__total"><span>Total, tax incl.</span><span>' + answer.total.display + '</span></div><div class="rs-q__muted">' + counts() + "</div>" + insuranceNotice(answer.insurance);
   }
 
+  // Under 600px the pinned bar under the page shows the total and Continue instead (see render).
+  function barHTML() {
+    var p = pending(), left;
+    if (p && p.loading) left = '<span class="rs-q__bark">Total, tax incl.</span><span class="rs-q__barv">\u2026</span>';
+    else if (p && p.text === NOTE.none && dateErrors.length) left = '<p class="rs-q__barmsg is-err">' + dateErrors.map(function (e) { return RS.esc(e.message); }).join(" ") + "</p>";
+    else if (p) left = '<p class="rs-q__barmsg' + (p.err ? " is-err" : "") + '">' + RS.esc(p.text) + "</p>";
+    else if (!answer.available) left = '<p class="rs-q__barmsg">' + NOTE.blocked + "</p>";
+    else left = '<span class="rs-q__bark">Total, tax incl.</span><span class="rs-q__barv">' + answer.total.display + "</span>";
+    return '<div class="rs-q__barl">' + left + "</div>" +
+      '<button type="button" class="rs-cta" data-continue="1"' + (canContinue() ? "" : " disabled") + ">Continue to your details</button>";
+  }
+
   // Right-hand panel. Step 1: total and Continue. Step 2: the booking summary beside the button.
   function estimate() {
-    var canGo = answer && answer.available && !loading && !shortNotice;
+    var canGo = canContinue();
     var blocked = answer && !answer.available && !loading
-      ? '<div class="rs-q__warn" style="text-align:center">Some items can\'t be booked for these dates.</div>' : "";
+      ? '<div class="rs-q__warn" style="text-align:center">' + NOTE.blocked + "</div>" : "";
     var d1 = RS.dates();
     if (step === 1) {
       return '<div class="rs-q__sumhead"><b>Your quote</b></div>' +
         (d1 ? '<div class="rs-q__when"><b>' + RS.fmtDate(d1.from) + '</b> after 1 pm → <b>' + RS.fmtDate(d1.to) + "</b> before 11 am</div>" : "") +
         '<div class="rs-q__minis">' + RS.lines().map(function (l) { return itemRow(l, true); }).join("") + "</div>" +
         '<div class="rs-q__sep"></div>' + codeBox() + totalBlock() +
-        '<button type="button" class="rs-cta" id="rs-q-next"' + (canGo ? "" : " disabled") + ">Continue to your details</button>" + blocked +
+        '<button type="button" class="rs-cta" data-continue="1"' + (canGo ? "" : " disabled") + ">Continue to your details</button>" + blocked +
         '<div class="rs-q__muted" style="text-align:center">Nothing is booked until you press Book now on the next step.</div>';
     }
     var d = RS.dates();
@@ -296,18 +325,31 @@
       $left.innerHTML = '<h1 class="rs-q__h1">Your gear</h1><section class="rs-q__panel" style="padding:24px"><p style="margin:0 0 12px">Your quote is empty.</p><a class="rs-btn" href="/rentals/" style="display:inline-flex;align-items:center">Browse gear</a></section>';
       $est.innerHTML = "";
       $est.hidden = true;
+      $recs.innerHTML = "";
+      $bar.hidden = true;
+      setBarRoom(false);
       return;
     }
     $est.hidden = false;
     if (step === 1) {
-      $left.innerHTML = '<h1 class="rs-visually-hidden" id="gear">Your gear</h1>' + datesStrip() + itemsPanel() + '<div id="rs-q-recs"></div>';
+      $left.innerHTML = '<h1 class="rs-visually-hidden" id="gear">Your gear</h1>' + datesStrip() + itemsPanel();
       RS.calendar(document.getElementById("rs-q-cal"), { state: calState, onPick: function (r) { RS.setDates(r); } });
-      $recs = document.getElementById("rs-q-recs");
-      if (recHTML) $recs.innerHTML = recHTML;
+      $recs.innerHTML = recHTML;
     } else {
       $left.innerHTML = detailsForm();
+      $recs.innerHTML = "";
     }
     $est.innerHTML = estimate();
+    $bar.hidden = step !== 1;
+    $bar.innerHTML = step === 1 ? barHTML() : "";
+    setBarRoom(step === 1);
+  }
+
+  // The page gets room at the bottom for the bar only while it shows (phones; see rentals-v2.css).
+  function setBarRoom(on) {
+    if (!document.body) return;
+    document.body.classList.toggle("rs-q--bar", on);
+    if (on && $bar.offsetHeight) document.body.style.setProperty("--qbar-h", $bar.offsetHeight + "px");
   }
 
   // ---------- Recommendations (under the list, step 1) ----------
@@ -348,7 +390,7 @@
       if (c) { RS.toggle(c); loadRecs(); }
       return;
     }
-    if (e.target.id === "rs-q-next") { goStep(2); return; }
+    if (e.target.closest && e.target.closest("[data-continue]")) { goStep(2); return; }
     if (e.target.id === "rs-code-remove") { code = ""; codeErr = ""; write("rs_code_v2", ""); requote(); return; }
     var s = e.target.closest("[data-step]");
     if (s) { e.preventDefault(); goStep(+s.getAttribute("data-step")); }

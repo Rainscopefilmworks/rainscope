@@ -281,7 +281,7 @@ button.rs-login { font: inherit; font-size: 14px; font-weight: 500; background: 
 .rs-know__card span { font-size: 13px; color: var(--rs-muted); line-height: 1.5; display: block; margin-top: 4px; }
 .rs-box { position: sticky; top: 76px; background: var(--rs-card); border: 1px solid var(--rs-line); border-radius: var(--rs-radius); padding: 20px; display: flex; flex-direction: column; gap: 18px; }
 .rs-box__eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--rs-blue-soft); }
-.rs-box h1 { margin: 0; font-size: 26px; line-height: 1.15; font-weight: 600; letter-spacing: -.015em; }
+.rs-box h1, .rs-item__head h1 { margin: 0; font-size: 26px; line-height: 1.15; font-weight: 600; letter-spacing: -.015em; }
 .rs-rates { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; align-items: stretch; }
 .rs-rate { font: inherit; color: var(--rs-text); text-align: left; cursor: pointer; display: flex; flex-direction: column; border: 1px solid var(--rs-line-2); background: var(--rs-bg); border-radius: var(--rs-radius); padding: 8px 10px; }
 .rs-rate:hover { border-color: rgba(0,148,198,.6); }
@@ -356,8 +356,11 @@ button.rs-login { font: inherit; font-size: 14px; font-weight: 500; background: 
 .rs-q__steps .is-done { color: var(--rs-blue-soft); }
 .rs-q__steps .is-done i { background: rgba(0,148,198,.16); border-color: transparent; color: var(--rs-blue-soft); }
 .rs-q__stepline { width: 48px; height: 1px; background: var(--rs-line-2); }
-.rs-q__grid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; align-items: start; }
-.rs-q__left { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.rs-q__grid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; grid-template-rows: auto 1fr; gap: 0 24px; align-items: start; }
+.rs-q__left { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.rs-q__est { grid-column: 2; grid-row: 1 / span 2; }
+#rs-q-recs { grid-column: 1; grid-row: 2; margin-top: 14px; }
+#rs-q-recs:empty { display: none; }
 .rs-q__title { display: flex; align-items: baseline; gap: 12px; }
 .rs-q__h1 { margin: 0; font-size: 26px; font-weight: 600; }
 .rs-q__panel { background: var(--rs-card); border: 1px solid #262b34; border-radius: var(--rs-radius); }
@@ -410,7 +413,9 @@ button.rs-login { font: inherit; font-size: 14px; font-weight: 500; background: 
 .rs-q__terms { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--rs-text-2); }
 .rs-q__recs { margin-top: 24px; }
 @media (max-width: 860px) {
-  .rs-q__grid { grid-template-columns: minmax(0, 1fr); }
+  .rs-q__grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; row-gap: 24px; }
+  .rs-q__left, .rs-q__est, #rs-q-recs { grid-column: 1; grid-row: auto; }
+  #rs-q-recs { margin-top: 0; }
   .rs-q__est { position: static; }
   .rs-q__fields { grid-template-columns: 1fr; }
   .rs-q__row { grid-template-columns: minmax(0, 1fr) 96px 32px; }
@@ -596,10 +601,10 @@ a.rs-btn, a.rs-quote-btn { display: inline-flex; align-items: center; text-decor
   .rs-itempage .rs-box__sum .rs-box__avail { flex: 1 0 100%; margin: 0; }
   .rs-itempage .rs-box__sum .rs-box__line { flex: 1 1 auto; flex-direction: column; align-items: flex-start; gap: 2px; }
   .rs-itempage .rs-box__sum .rs-cta { width: auto; flex: 0 0 auto; min-height: 44px; padding: 0 18px; font-size: 14px; }
-  .rs-itempage .rs-box__sum .rs-note { display: none; }
+  .rs-itempage .rs-box > .rs-note { display: none; }
 }
 @media (max-width: 600px) {
-  .rs-add:not([aria-pressed="true"]):not([disabled]):not([aria-disabled="true"]) { background: var(--rs-blue); border-color: var(--rs-blue); color: #fff; }
+  .rs-add:not([aria-pressed="true"]):not([disabled]):not([aria-disabled="true"]) { background: var(--rs-blue); border-color: var(--rs-blue); color: var(--rs-bg-dark); }
 }
 
 /* Item page dates card: phones only (wider screens show the calendar straight away). */
@@ -644,3 +649,50 @@ a.rs-btn, a.rs-quote-btn { display: inline-flex; align-items: center; text-decor
 .rs-cal__d.is-soon { color: #4a505c; cursor: not-allowed; }
 .rs-cal__short { margin: 8px 0 0; padding: 8px 10px; font-size: 12.5px; line-height: 1.45; color: #d4d8df; border: 1px solid rgba(0,148,198,.45); background: rgba(0,148,198,.08); border-radius: var(--rs-radius); }
 .rs-cal__short a { color: #5cc4ea; text-decoration: underline; }
+
+/* Quote page on phones: the total and Continue pinned to the bottom (the card's own Continue is hidden there). */
+.rs-q__bar { display: none; }
+@media (max-width: 600px) {
+  .rs-q__bar:not([hidden]) { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; box-sizing: border-box; align-items: center; justify-content: space-between; gap: 12px; max-height: 110px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: #17181c; border-top: 1px solid #2a2f3a; }
+  .rs-q__barl { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
+  .rs-q__bark { font-size: 12.5px; color: var(--rs-muted); }
+  .rs-q__barv { font-size: 19px; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; line-height: 1.15; }
+  .rs-q__barmsg { margin: 0; font-size: 12.5px; line-height: 1.35; color: var(--rs-muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .rs-q__barmsg.is-err { color: #ffb3bd; }
+  .rs-q__bar .rs-cta { width: auto; flex: 0 0 auto; min-height: 48px; padding: 0 14px; font-size: 15px; }
+  #rs-q-est [data-continue] { display: none; }
+  body.rs-q--bar { padding-bottom: var(--qbar-h, 110px); }
+}
+
+/* Item page over 860px: the quote bar is left out; the price, Add button and quote row dock to the bottom of the box. */
+.rs-box__rev { display: none; }
+@media (min-width: 861px) {
+  .rs-itempage .rs-bar { display: none; }
+  .rs-itempage .rs-box { padding-bottom: 0; }
+  .rs-itempage .rs-box__sum { position: sticky; bottom: 0; z-index: 5; margin: 0 -20px; padding: 10px 20px; gap: 7px; background: var(--rs-card); border-top: 1px solid #262b34; box-shadow: 0 -16px 18px -10px rgba(10,11,14,.9); }
+  .rs-itempage .rs-box__sum .rs-cta { min-height: 44px; }
+  .rs-itempage .rs-box > .rs-note { padding-bottom: 18px; margin-top: -6px; }
+  .rs-box__rev { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 7px; margin-top: 1px; border-top: 1px solid #262b34; font-size: 13px; color: var(--rs-muted); }
+  .rs-box__rev b { display: block; color: #fff; font-weight: 600; font-size: 14px; }
+  .rs-box__rev a { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 16px; border: 1px solid var(--rs-blue); border-radius: var(--rs-radius); color: #fff; font-weight: 600; font-size: 14px; text-decoration: none; white-space: nowrap; }
+  .rs-box__rev a:hover { background: rgba(0,148,198,.12); }
+}
+
+/* Item page on phones (600px and under): one top row, then the name, the photo, and the box with the rates. */
+@media (max-width: 600px) {
+  .rs-pagebar--item { flex-wrap: nowrap; gap: 10px; padding-top: 15px; }
+  .rs-pagebar--item .rs-pagebar__title { flex: 1 1 auto; min-width: 0; }
+  .rs-itempage .rs-crumbs { flex-wrap: nowrap; align-items: center; white-space: nowrap; gap: 8px; min-width: 0; }
+  .rs-itempage .rs-crumbs > :nth-last-child(-n+2) { display: none; }
+  .rs-itempage .rs-crumbs > * { display: block; line-height: 44px; flex: 0 1 auto; min-width: 0; }
+  .rs-itempage .rs-crumbs > a:first-child { flex: 0 0 auto; }
+  .rs-itempage .rs-crumbs a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rs-pagebar--item .rs-actions { flex: 0 0 auto; gap: 8px; }
+  .rs-pagebar--item .rs-login, .rs-pagebar--item .rs-quote-btn { min-height: 44px; box-sizing: border-box; }
+  .rs-item__top { gap: 8px; }
+  .rs-item__head { order: 0; display: flex; flex-direction: column; gap: 3px; }
+  /* The photo is 42% of the screen, but on short phones it gives way (to 100% minus 430px) so the day rate
+     stays above the pinned bar even with a three-line name. */
+  .rs-item__photo { aspect-ratio: auto; height: clamp(120px, min(42vh, calc(100vh - 433px)), 280px); height: clamp(120px, min(42svh, calc(100svh - 433px)), 280px); }
+  .rs-item__photo img { object-fit: cover; }
+}
