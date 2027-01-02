@@ -68,31 +68,41 @@ export async function onRequestPost(ctx) {
   }
 }
 
-async function handle({ request, env, waitUntil }) {
-  const origin = request.headers.get("Origin") || "";
+async function handle(ctx) {
+  // Plain HTML form posts (the two enquiry forms, with or without JavaScript) have their own path.
+  if (isFormPost(ctx.request)) return handlePlain(ctx);
+
+  const origin = ctx.request.headers.get("Origin") || "";
   if (origin && !ALLOWED_ORIGINS.test(origin)) return json({ ok: false, error: "Not allowed" }, 403);
 
   let data;
   try {
-    data = await request.json();
+    data = await ctx.request.json();
   } catch {
     return json({ ok: false, error: "Bad request" }, 400);
   }
   if (!data || typeof data !== "object") return json({ ok: false, error: "Bad request" }, 400);
 
+  const result = await deliver(ctx, data);
+  return json(result.body, result.status);
+}
+
+// The JSON path and the plain-form path both end here: checks the fields, sends the enquiry by
+// each route, and returns { status, body } exactly as the JSON API always has.
+async function deliver({ request, env, waitUntil }, data) {
   // Honeypot: bots fill hidden fields. Pretend success, send nothing.
-  if (data.website) return json({ ok: true });
+  if (data.website) return { status: 200, body: { ok: true } };
 
   const form = FORMS[data.form_name];
-  if (!form) return json({ ok: false, error: "Unknown form" }, 400);
+  if (!form) return { status: 400, body: { ok: false, error: "Unknown form" } };
 
   const values = {};
   for (const [key, , max, required] of form.fields) {
     const v = typeof data[key] === "string" ? data[key].trim() : "";
-    if (required && !v) return json({ ok: false, error: `Missing ${key}` }, 400);
+    if (required && !v) return { status: 400, body: { ok: false, error: `Missing ${key}` } };
     values[key] = v.slice(0, max);
   }
-  if (!EMAIL_RE.test(values.email)) return json({ ok: false, error: "Invalid email" }, 400);
+  if (!EMAIL_RE.test(values.email)) return { status: 400, body: { ok: false, error: "Invalid email" } };
 
   const source = typeof data.source === "string" ? data.source.slice(0, 200) : "";
   const landing = cleanLanding(data.landing_page);
@@ -123,14 +133,146 @@ async function handle({ request, env, waitUntil }) {
 
   if (!emailOk && !sheetOk && !discordOk) {
     console.error("contact: every route failed");
-    return json({ ok: false, error: "Delivery failed", routes: { email: emailOk, sheet: sheetOk, discord: discordOk } }, 500);
+    return { status: 500, body: { ok: false, error: "Delivery failed", routes: { email: emailOk, sheet: sheetOk, discord: discordOk } } };
   }
   if (!emailOk) console.error("contact: email failed, saved via", sheetOk ? "sheet" : "", discordOk ? "discord" : "");
 
   // Automatic thank-you to the visitor, only once the enquiry itself is safely saved.
   // Rental quote requests get a personal reply from staff, so no automatic thank-you.
   if (waitUntil && data.form_name !== "rental_quote_request") waitUntil(sendThankYou(env, request, values.email, serviceLabel, data.form_name));
-  return json({ ok: true, routes: { email: emailOk, sheet: sheetOk, discord: discordOk } });
+  return { status: 200, body: { ok: true, routes: { email: emailOk, sheet: sheetOk, discord: discordOk } } };
+}
+
+// ---------------------------------------------------------------- plain HTML form posts
+
+// Same label maps as js/google-forms.js. test/enquiry-form.test.mjs checks that the two copies match.
+const PROJECT_TYPE_LABELS = {
+  narrative: "Narrative Film / Cinematic Collaboration",
+  commercial: "High-End Commercial Campaign",
+  corporate: "Corporate Production (Monthly Retainer)",
+  corporate_video: "Corporate Video Project",
+  brand_story: "Brand Story Video",
+  music: "Music Video Production",
+  other: "Specialized Cinematography / Other",
+};
+
+const LIVE_SCOPE_LABELS = {
+  internal: "Intimate / Boardroom (up to 100 guests)",
+  medium: "Mid-Size Corporate or Performance (100-500 guests)",
+  large: "Large Venue or Festival (500+ guests)",
+};
+
+// Only the two enquiry forms can be posted as plain HTML. The rental quote is JSON only.
+const PLAIN_FORMS = new Set(["filmworks_project_planner", "live_event_inquiry"]);
+
+const hasOwn = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
+
+function isFormPost(request) {
+  const type = (request.headers.get("Content-Type") || "").toLowerCase();
+  return type.startsWith("application/x-www-form-urlencoded") || type.startsWith("multipart/form-data");
+}
+
+// The path of the Referer when its host passes the origin check, otherwise null.
+function refererPath(request) {
+  try {
+    const url = new URL(request.headers.get("Referer") || "");
+    if (ALLOWED_ORIGINS.test(url.origin)) return url.pathname.slice(0, 200) || "/";
+  } catch {
+    /* no Referer, or one that does not parse */
+  }
+  return null;
+}
+
+async function handlePlain(ctx) {
+  const { request } = ctx;
+  const origin = request.headers.get("Origin") || "";
+  if (origin && !ALLOWED_ORIGINS.test(origin)) return htmlPage(403, PAGES.refused, null);
+
+  let fields;
+  try {
+    fields = await request.formData();
+  } catch {
+    return htmlPage(400, PAGES.check, refererPath(request));
+  }
+  const text = (key) => {
+    const value = fields.get(key);
+    return typeof value === "string" ? value : "";
+  };
+
+  const formName = text("form_name");
+  const back = refererPath(request);
+  if (formName === "rental_quote_request") return htmlPage(403, PAGES.refused, back);
+  if (!PLAIN_FORMS.has(formName)) return htmlPage(400, PAGES.check, back);
+
+  // Visit fields are not on a plain post, so they are "unknown". source is the page the form was sent from.
+  const data = {
+    form_name: formName,
+    name: text("name"),
+    email: text("email"),
+    website: text("website"),
+    source: back ?? "unknown",
+    landing_page: "unknown",
+    came_from: "unknown",
+  };
+  if (formName === "filmworks_project_planner") {
+    const type = text("type");
+    data.project_type = hasOwn(PROJECT_TYPE_LABELS, type) ? PROJECT_TYPE_LABELS[type] : type;
+    data.project_details = text("details");
+  } else {
+    const scope = text("scope");
+    data.event_date = text("event_date");
+    data.event_size = hasOwn(LIVE_SCOPE_LABELS, scope) ? LIVE_SCOPE_LABELS[scope] : scope;
+  }
+
+  const result = await deliver(ctx, data);
+  if (result.body.ok) return htmlPage(200, PAGES.done, back);
+  if (result.status === 500) return htmlPage(500, PAGES.failed, back);
+  return htmlPage(400, PAGES.check, back);
+}
+
+// Fixed wording only. Nothing the visitor typed is ever put on these pages.
+const PAGES = {
+  done: { status: "Thank you", heading: "Thank you", message: "Your enquiry has reached Rainscope. We reply within 24 hours." },
+  check: { status: "Please check the form", heading: "Please check the form", message: "Something in the form is missing or not valid. Go back, check the form and send it again." },
+  refused: { status: "This form cannot be sent here", heading: "This form cannot be sent here", message: "Please use the enquiry form on the website." },
+  failed: { status: "Your message did not go through", heading: "Your message did not go through", message: "Sorry, your message did not go through. Please try again, or use the phone or email details below." },
+};
+
+const escapeAttr = (s) => s.replace(/[&"<>]/g, (c) => ({ "&": "&amp;", '"': "&quot;", "<": "&lt;", ">": "&gt;" })[c]);
+
+function htmlPage(status, page, backPath) {
+  const back = escapeAttr(backPath || "/");
+  const body = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>${page.status} | Rainscope</title>
+<style>
+  html, body { margin: 0; background: #000; color: #fff; }
+  body { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; font-family: Outfit, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 520px; line-height: 1.6; }
+  h1 { font-size: 1.8rem; font-weight: 600; margin: 0 0 0.75rem; }
+  p { margin: 0 0 1rem; color: #d6d6d6; }
+  a { color: #fff; }
+  .back { display: inline-block; min-height: 48px; line-height: 48px; padding: 0 24px; border: 1px solid #fff; border-radius: 6px; text-decoration: none; font-weight: 600; }
+  .contact { margin-top: 1.5rem; font-size: 0.95rem; }
+</style>
+</head>
+<body>
+<main>
+<h1>${page.heading}</h1>
+<p>${page.message}</p>
+<p><a class="back" href="${back}">Back to the website</a></p>
+<p class="contact">Phone <a href="tel:+16045668855">(604) 566-8855</a><br>Email <a href="mailto:info@rainscope.ca">info@rainscope.ca</a></p>
+</main>
+</body>
+</html>`;
+  return new Response(body, {
+    status,
+    headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" },
+  });
 }
 
 // Visit fields from js/visit.js. Anything missing or odd is "unknown"; they never stop an enquiry.

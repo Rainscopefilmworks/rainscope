@@ -1,0 +1,52 @@
+{#- Filmworks enquiry form, used by filmworks/index.html and filmworks/service.njk.
+    Two steps: project, then details. Pass enquiryOptions (a list of [value, label]) and,
+    optionally, enquirySelected (the value to preselect). js/enquiry-steps.js adds the steps
+    markers and the Next and Back buttons; without JavaScript both steps show at once. -#}
+<form id="project-planner-form" class="rd-enquiry" method="post" action="/api/contact">
+  <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+  <input type="hidden" name="form_name" value="filmworks_project_planner">
+
+  <fieldset class="rd-step" data-step data-step-label="Your project">
+    <legend class="rd-step-legend"><h3 class="rd-step-title" tabindex="-1">Your project</h3></legend>
+    <div class="rd-form-fields">
+      <div class="form-group rd-field-full">
+        <label for="project-type" class="form-label">Project focus</label>
+        <select id="project-type" name="type" class="form-select" required aria-describedby="err-project-type">
+          <option value="" disabled{% if not enquirySelected %} selected{% endif %}>Select an option...</option>
+          {% for opt in enquiryOptions %}
+          <option value="{{ opt[0] }}"{% if opt[0] == enquirySelected %} selected{% endif %}>{{ opt[1] }}</option>
+          {% endfor %}
+        </select>
+        <span class="form-error" id="err-project-type">Please select a project focus.</span>
+      </div>
+
+      <div class="form-group rd-field-full">
+        <label for="project-details" class="form-label">Tell us about the project</label>
+        <textarea id="project-details" name="details" class="form-textarea" rows="4" required minlength="10" placeholder="Timeline, budget and what you have in mind" aria-describedby="err-project-details"></textarea>
+        <span class="form-error" id="err-project-details">Please supply a description (at least 10 characters).</span>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset class="rd-step" data-step data-step-label="Your details">
+    <legend class="rd-step-legend"><h3 class="rd-step-title" tabindex="-1">Your details</h3></legend>
+    <div class="rd-form-fields">
+      <div class="form-group">
+        <label for="client-name" class="form-label">Your name</label>
+        <input type="text" id="client-name" name="name" class="form-input" required autocomplete="name" placeholder="Alex Kim" aria-describedby="err-client-name">
+        <span class="form-error" id="err-client-name">Please fill in your name.</span>
+      </div>
+
+      <div class="form-group">
+        <label for="client-email" class="form-label">Email address</label>
+        <input type="email" id="client-email" name="email" class="form-input" required autocomplete="email" placeholder="you@example.com" aria-describedby="err-client-email">
+        <span class="form-error" id="err-client-email">Please enter a valid email address.</span>
+      </div>
+    </div>
+  </fieldset>
+
+  <div class="rd-enquiry-actions">
+    <button type="submit" class="btn btn-primary" data-enquiry-send>Send project details</button>
+  </div>
+  <p class="rd-sr-only" role="status" data-enquiry-status></p>
+</form>

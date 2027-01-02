@@ -1,0 +1,51 @@
+{#- Live event enquiry form, used by live/index.html and _includes/live-service.njk.
+    Two steps: the event, then the details. js/enquiry-steps.js adds the steps markers and the
+    Next and Back buttons; without JavaScript both steps show at once. -#}
+<form id="live-consultation-form" class="rd-enquiry" method="post" action="/api/contact">
+  <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+  <input type="hidden" name="form_name" value="live_event_inquiry">
+
+  <fieldset class="rd-step" data-step data-step-label="Your event">
+    <legend class="rd-step-legend"><h3 class="rd-step-title" tabindex="-1">Your event</h3></legend>
+    <div class="rd-form-fields">
+      <div class="form-group">
+        <label for="live-date" class="form-label">Planned event date</label>
+        <input type="date" id="live-date" name="event_date" class="form-input" required aria-describedby="err-live-date">
+        <span class="form-error" id="err-live-date">Please select a planned event date.</span>
+      </div>
+
+      <div class="form-group">
+        <label for="live-scope" class="form-label">Event size</label>
+        <select id="live-scope" name="scope" class="form-select" required aria-describedby="err-live-scope">
+          <option value="" disabled selected>Select event size...</option>
+          <option value="internal">Intimate / Boardroom (up to 100 guests)</option>
+          <option value="medium">Mid-Size Corporate or Performance (100-500 guests)</option>
+          <option value="large">Large Venue or Festival (500+ guests)</option>
+        </select>
+        <span class="form-error" id="err-live-scope">Please choose an event size.</span>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset class="rd-step" data-step data-step-label="Your details">
+    <legend class="rd-step-legend"><h3 class="rd-step-title" tabindex="-1">Your details</h3></legend>
+    <div class="rd-form-fields">
+      <div class="form-group">
+        <label for="live-name" class="form-label">Contact name</label>
+        <input type="text" id="live-name" name="name" class="form-input" required autocomplete="name" placeholder="Jordan Lee" aria-describedby="err-live-name">
+        <span class="form-error" id="err-live-name">Provide your name.</span>
+      </div>
+
+      <div class="form-group">
+        <label for="live-email" class="form-label">Email address</label>
+        <input type="email" id="live-email" name="email" class="form-input" required autocomplete="email" placeholder="jordan@company.com" aria-describedby="err-live-email">
+        <span class="form-error" id="err-live-email">Provide a valid email address.</span>
+      </div>
+    </div>
+  </fieldset>
+
+  <div class="rd-enquiry-actions">
+    <button type="submit" class="btn btn-primary" data-enquiry-send>Send event inquiry</button>
+  </div>
+  <p class="rd-sr-only" role="status" data-enquiry-status></p>
+</form>
