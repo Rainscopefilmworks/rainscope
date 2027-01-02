@@ -3,14 +3,15 @@
 Weekly "trending gear" blog generator for rainscope.ca.
 
 Pipeline:
-  1. Crawl gear news sites (sources.json) with crawl4AI.
-  2. Load the rental inventory from the saved gear list in _data/rentalCatalog.json
-     (the same list the /rentals/ page shows).
+  1. Load the rental inventory from the live list on rainscope.ca
+     (/api/rentals/catalog, the list /rentals/ shows). If it can't be read after
+     retries, alert Discord and stop: nothing is written or published.
+  2. Crawl gear news sites (sources.json) with crawl4AI.
   3. Ask Claude (via the Claude Code CLI, `claude -p`, signed in with a
      Claude subscription, so no API key) to pick what's trending and match
      it to gear we rent.
   4. Write a Markdown post into blog/posts/ that Eleventy renders at
-     /blog/<slug>/, with every gear card linking to /rentals/?q=<item>.
+     /blog/<slug>/, with every gear card linking to the item's page under /rentals/.
 
 If the `claude` CLI is missing or fails, a no-AI "template" writer is used so
 the weekly post still goes out.
@@ -34,6 +35,8 @@ import re
 import shutil
 import subprocess
 import sys
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from collections import Counter
@@ -43,8 +46,11 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 POSTS_DIR = REPO / "blog" / "posts"
 
-CATALOG_FILE = REPO / "_data" / "rentalCatalog.json"
 SITE_ORIGIN = os.environ.get("RS_SITE_ORIGIN", "https://rainscope.ca")
+CATALOG_URL = SITE_ORIGIN + "/api/rentals/catalog"
+CATALOG_USER_AGENT = "rainscope-gear-blog/1.0 (+https://rainscope.ca)"
+CATALOG_WAITS = (30, 120, 300)  # seconds to wait before each retry of the live list
+MIN_ITEMS = int(os.environ.get("RS_MIN_ITEMS", "50"))  # fewer usable items than this means a bad read
 
 MAX_CHARS_PER_SOURCE = int(os.environ.get("RS_MAX_CHARS_PER_SOURCE", "7000"))
 CLAUDE_TIMEOUT_SECS = int(os.environ.get("RS_CLAUDE_TIMEOUT", "900"))
@@ -68,37 +74,131 @@ def slugify(s: str) -> str:
 # 1. Inventory
 # --------------------------------------------------------------------------
 
+class CatalogUnavailable(RuntimeError):
+    """The live rental list could not be read."""
+
+
+def get_catalog_once() -> dict:
+    """One read of the live rental list. Raises CatalogUnavailable if it isn't usable."""
+    req = urllib.request.Request(CATALOG_URL, headers={"User-Agent": CATALOG_USER_AGENT})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as res:
+            if res.getcode() != 200:
+                raise CatalogUnavailable(f"HTTP {res.getcode()}")
+            body = res.read()
+    except urllib.error.HTTPError as e:
+        raise CatalogUnavailable(f"HTTP {e.code}") from None
+    except (urllib.error.URLError, OSError) as e:
+        raise CatalogUnavailable(f"network error: {e}") from None
+    try:
+        catalog = json.loads(body)
+    except ValueError:
+        raise CatalogUnavailable("the response was not JSON") from None
+    if not isinstance(catalog, dict) or catalog.get("source") != "app":
+        source = catalog.get("source") if isinstance(catalog, dict) else None
+        raise CatalogUnavailable(f"unexpected source {source!r}")
+    try:
+        usable = len(rental_items(catalog))
+    except (AttributeError, KeyError, TypeError, ValueError) as e:
+        raise CatalogUnavailable(f"malformed list ({e})") from None
+    if usable < MIN_ITEMS:
+        raise CatalogUnavailable(f"only {usable} usable items, expected at least {MIN_ITEMS}")
+    return catalog
+
+
 def fetch_catalog() -> dict:
-    """The saved rental gear list that /rentals/ is built from."""
-    return json.loads(CATALOG_FILE.read_text(encoding="utf-8"))
+    """The live rental list that /rentals/ is built from. Retries with waits, then raises CatalogUnavailable."""
+    reason = ""
+    for attempt, wait in enumerate((*CATALOG_WAITS, None), start=1):
+        try:
+            return get_catalog_once()
+        except CatalogUnavailable as e:
+            reason = str(e)
+            log(f"live rental list: attempt {attempt} failed ({reason})")
+            if wait is None:
+                break
+            time.sleep(wait)
+    raise CatalogUnavailable(reason)
+
+
+def money(x) -> str:
+    """Whole dollars without cents ($30), otherwise two decimals ($2.50)."""
+    return f"${x:.0f}" if float(x) == int(x) else f"${x:.2f}"
+
+
+def photo_url(path: str | None) -> str:
+    if not path:
+        return ""
+    url = path if path.startswith("http") else SITE_ORIGIN + path
+    if path.startswith("/api/app/website/photo/") and "?" not in path:
+        url += "?w=800"
+    return url
 
 
 def rental_items(catalog: dict) -> list[dict]:
-    """Rentable gear from the saved list (already filtered when it was saved)."""
+    """Rentable gear from the live list, in the shape the blog writer and templates use."""
+    group_photo = {}
+    for g in catalog.get("groups") or []:
+        photo = photo_url(g.get("imageUrl"))
+        for opt in g.get("options") or []:
+            if photo and opt.get("slug"):
+                group_photo.setdefault(opt["slug"], photo)
     out = []
     for it in catalog.get("items") or []:
+        slug = (it.get("slug") or "").strip()
         name = (it.get("name") or "").strip()
-        if not name:
+        dept_slug = (it.get("departmentSlug") or "").strip()
+        if not (slug and name and dept_slug):
             continue
-        variations = it.get("variations") or []
-        price = variations[0].get("price") if variations else None
-        image = it.get("image") or ""
-        if image.startswith("/"):
-            image = SITE_ORIGIN + image
+        day_cents = it.get("dayCents")
+        price = None if it.get("priceOnRequest") or not day_cents else day_cents / 100
         out.append({
-            "id": it["id"],
+            "id": slug,
             "name": name,
-            "category": it.get("category") or "",
+            "maker": "" if it.get("maker") in (None, "Generic") else it["maker"],
+            "category": it.get("department") or "",
+            "subcategory": it.get("subcategory") or "",
             "price_per_day": price,
-            "image": image,
-            "description": re.sub(r"\s+", " ", it.get("description") or "")[:200],
+            "image": photo_url(it.get("imageUrl")) or group_photo.get(slug, ""),
+            "url": f"/rentals/{dept_slug}/{slug}/",
         })
     out.sort(key=lambda x: x["name"].lower())
     return out
 
 
-def rental_url(item: dict) -> str:
-    return "/rentals/?q=" + urllib.parse.quote(item["name"])
+OWN_HOSTS = ("rainscope.ca", "www.rainscope.ca")
+MD_LINK_TARGET = re.compile(r"\[([^\[\]]*)\]\(([^()\s]+)\)")
+RENTALS_PATH = re.compile(r"^/rentals(?=[/?#]|$)")
+
+
+def own_links(text: str, inventory: list[dict]) -> str:
+    """Point our own links at pages that exist.
+
+    Links to the home page or to any /rentals address become /rentals/, unless the
+    address is an inventory item's page, which becomes that item's relative url.
+    Other links (/live/, external) are left alone. Link text is never changed.
+    """
+    item_urls = {i["url"].rstrip("/"): i["url"] for i in inventory}
+
+    def fix(m: re.Match) -> str:
+        label, target = m.group(1), m.group(2)
+        parts = urllib.parse.urlsplit(target)
+        if parts.scheme in ("http", "https") and parts.netloc.lower() in OWN_HOSTS:
+            path = parts.path
+        elif not parts.scheme and not parts.netloc and target.startswith("/"):
+            path = parts.path
+        else:
+            return m.group(0)
+        path = path or "/"
+        if path.rstrip("/") in item_urls:
+            return f"[{label}]({item_urls[path.rstrip('/')]})"
+        if path == "/" and (parts.query or parts.fragment):
+            return m.group(0)  # a home link with #section or ?query is a different page; leave it
+        if path == "/" or RENTALS_PATH.match(path):
+            return f"[{label}](/rentals/)"
+        return m.group(0)
+
+    return MD_LINK_TARGET.sub(fix, text)
 
 
 # --------------------------------------------------------------------------
@@ -299,9 +399,10 @@ RULES
 - source_urls must be URLs that appear in the crawled material.
 - Tone: knowledgeable working crew, concise, no hype, no emoji.
 - Don't repeat these recently covered topics unless there's real news: {recent}
+- To link our rentals page, write [text](/rentals/). Item links are added automatically, so don't link items yourself.
 - Return only the JSON object matching the schema.
 
-OUR RENTAL INVENTORY (id | name | category | CAD/day | photo)
+OUR RENTAL INVENTORY (id | name | maker | category / subcategory | CAD/day | photo)
 {inventory}
 
 CRAWLED NEWS
@@ -310,12 +411,15 @@ CRAWLED NEWS
 
 
 def inventory_lines(inventory: list[dict]) -> str:
-    return "\n".join(
-        f"{i['id']} | {i['name']} | {i['category']} | "
-        + (f"${i['price_per_day']:.0f}" if i["price_per_day"] is not None else "-")
-        + (" | photo" if i.get("image") else " | -")
-        for i in inventory
-    )
+    lines = []
+    for i in inventory:
+        category = i["category"] + (f" / {i['subcategory']}" if i.get("subcategory") else "")
+        price = money(i["price_per_day"]) if i["price_per_day"] is not None else "-"
+        lines.append(
+            f"{i['id']} | {i['name']} | {i.get('maker') or '-'} | {category} | {price} | "
+            + ("photo" if i.get("image") else "-")
+        )
+    return "\n".join(lines)
 
 
 def crawl_blocks(crawl: list[dict]) -> str:
@@ -387,7 +491,7 @@ OWNER FEEDBACK
 CURRENT DRAFT (JSON)
 {draft}
 
-OUR RENTAL INVENTORY (id | name | category | CAD/day | photo)
+OUR RENTAL INVENTORY (id | name | maker | category / subcategory | CAD/day | photo)
 {inventory}
 
 CRAWLED NEWS
@@ -445,7 +549,8 @@ def write_with_template(crawl: list[dict], inventory: list[dict]) -> dict:
                     beat_for.setdefault(b, c["beat"])
     trends = []
     for brand, _ in corpus_by_brand.most_common(12):
-        matches = [i for i in inventory if re.search(rf"\b{re.escape(brand)}\b", i["name"], re.I)]
+        matches = [i for i in inventory
+                   if re.search(rf"\b{re.escape(brand)}\b", f"{i['maker']} {i['name']}", re.I)]
         if not matches:
             continue
         a = headline_for[brand]
@@ -504,7 +609,7 @@ def validate(post: dict, inventory: list[dict], crawl: list[dict]) -> dict:
         for m in t.get("matches") or []:
             item = by_id.get(m.get("inventory_id"))
             if item and all(x["id"] != item["id"] for x in matches):
-                matches.append({**item, "why": m.get("why", ""), "url": rental_url(item)})
+                matches.append({**item, "why": own_links(m.get("why", ""), inventory)})
         if not matches:
             log(f"dropping trend with no valid inventory match: {t.get('gear')}")
             continue
@@ -513,12 +618,14 @@ def validate(post: dict, inventory: list[dict], crawl: list[dict]) -> dict:
             "gear": t.get("gear", ""),
             "beat": t.get("beat", "film"),
             "heading": t.get("heading") or t.get("gear", ""),
-            "body": t.get("body", ""),
+            "body": own_links(t.get("body", ""), inventory),
             "sources": urls[:3],
             "matches": matches,
         })
     if len(trends) < 2:
         raise RuntimeError(f"only {len(trends)} usable trends after validation")
+    post["intro"] = own_links(post["intro"], inventory)
+    post["closing"] = own_links(post["closing"], inventory)
     post["trends"] = trends
     post["title"] = trim_words((post.get("title") or "").strip(), 60)
     post["meta_description"] = trim_words((post.get("meta_description") or "").strip(), 155)
@@ -545,8 +652,12 @@ def render_markdown(post: dict, date: dt.date, writer: str) -> tuple[str, str]:
     slug = slug.strip("-") or "trending-gear"
     slug = f"{slug}-{date:%Y-%m-%d}"
     gear_items = []
+    seen_urls = set()
     for t in post["trends"]:
         for m in t["matches"]:
+            if m["url"] in seen_urls:  # one card per item; the body keeps every mention
+                continue
+            seen_urls.add(m["url"])
             gear_items.append({
                 "name": m["name"], "category": m["category"], "price": m["price_per_day"],
                 "image": m["image"], "url": m["url"], "trend": t["gear"],
@@ -576,7 +687,7 @@ def render_markdown(post: dict, date: dt.date, writer: str) -> tuple[str, str]:
         body.append("**Rent the closest match from Rainscope:**")
         body.append("")
         for m in t["matches"]:
-            price = f" (from ${m['price_per_day']:.0f}/day)" if m["price_per_day"] else ""
+            price = f" (from {money(m['price_per_day'])}/day)" if m["price_per_day"] else ""
             body.append(f"- [{m['name']}]({m['url']}){price}: {m['why'].strip()}")
         if t["sources"]:
             body.append("")
@@ -614,12 +725,24 @@ def recent_topics(limit: int = 4) -> list[str]:
 # main
 # --------------------------------------------------------------------------
 
+def alert_discord(text: str) -> None:
+    """Tell the review channel something went wrong. Never raises."""
+    if not (os.environ.get("DISCORD_BOT_TOKEN") and os.environ.get("DISCORD_CHANNEL_ID")):
+        return
+    try:
+        import review  # same folder; imported here so the rest of the job doesn't need it
+
+        review.send(text)
+    except Exception as e:  # noqa: BLE001
+        log(f"couldn't send the Discord alert: {e}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--writer", choices=["auto", "claude", "template"], default=os.environ.get("RS_WRITER", "auto"))
     ap.add_argument("--dry-run", action="store_true", help="print the post, don't write it")
     ap.add_argument("--date", help="post date YYYY-MM-DD (default today)")
-    ap.add_argument("--inventory-file", help="use a different saved gear list JSON instead of _data/rentalCatalog.json")
+    ap.add_argument("--inventory-file", help="use a saved copy of the live rental list JSON instead of fetching it")
     ap.add_argument("--crawl-cache", help="read crawl results from this JSON if it exists, else crawl and save to it")
     ap.add_argument("--force", action="store_true", help="write even if a post already exists for this date")
     ap.add_argument("--state-dir", default=str(HERE / "state"),
@@ -638,7 +761,17 @@ def main() -> int:
         log(f"a post for {date} already exists; nothing to do (use --force)")
         return 0
 
-    catalog = json.loads(Path(args.inventory_file).read_text()) if args.inventory_file else fetch_catalog()
+    try:
+        catalog = json.loads(Path(args.inventory_file).read_text()) if args.inventory_file else fetch_catalog()
+    except CatalogUnavailable as e:
+        log(f"no post written: the live rental list couldn't be read ({e})")
+        if not args.dry_run:
+            alert_discord(
+                "This week's gear post was not written, because the live rental list on rainscope.ca "
+                f"couldn't be read ({e}). Nothing was published. To try again, run "
+                "`systemctl --user start gearblog.service` on RS SERVER."
+            )
+        return 1
     inventory = rental_items(catalog)
     log(f"rental inventory: {len(inventory)} items")
     if not inventory:
@@ -699,7 +832,13 @@ def revise(state: Path, feedback: str, dry_run: bool) -> int:
     meta = json.loads((state / "meta.json").read_text())
     draft = json.loads((state / "draft.json").read_text())
     crawl = json.loads((state / "crawl.json").read_text())
-    inventory = rental_items(json.loads((state / "catalog.json").read_text()))
+    try:
+        catalog = fetch_catalog()  # current names and prices, not the list from the original run
+    except CatalogUnavailable as e:
+        log(f"revision not written: the live rental list couldn't be read ({e})")
+        return 1
+    save_state(state, catalog=catalog)
+    inventory = rental_items(catalog)
     date = dt.date.fromisoformat(meta["date"])
 
     raw = strip_html(write_with_claude_cli(build_revise_prompt(draft, feedback, crawl, inventory)))
