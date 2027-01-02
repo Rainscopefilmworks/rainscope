@@ -46,12 +46,35 @@
     return s;
   }
 
+  // Search folds a field into its words (lowercase, split on anything that isn't a letter or digit).
+  // tails[i] is the words from i on, run together, so "cstand" finds `40" C-Stand` from its word "c".
+  function fieldOf(text) {
+    var ws = String(text).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean), tails = [];
+    for (var i = 0; i < ws.length; i++) tails.push(ws.slice(i).join(""));
+    return { ws: ws, tails: tails };
+  }
+  function prepSearch(x) {
+    x._d = fieldOf(x.department);
+    x._f = [fieldOf(x.name)];
+    if (x.isGroup) x._f = x._f.concat(x.options.map(function (o) { return fieldOf(x.name + " " + o.label + " " + o.item.name); }));
+  }
+  function hitsSquashed(f, qs) { return f.tails.some(function (t) { return t.indexOf(qs) === 0; }); }
+  function hitsWords(f, qw) {
+    return qw.every(function (w) { return w.length >= 2 ? f.ws.some(function (u) { return u.indexOf(w) === 0; }) : f.ws.indexOf(w) >= 0; });
+  }
+  function matchesSearch(x, raw, qw, qs) {
+    if (x.name.toLowerCase().indexOf(raw) >= 0 || (x._s || "").indexOf(raw) >= 0 || x.department.toLowerCase().indexOf(raw) >= 0) return true;
+    if (x._f.some(function (f) { return hitsSquashed(f, qs); }) || hitsSquashed(x._d, qs)) return true;
+    return qw.length >= 2 && x._f.some(function (f) { return hitsWords(f, qw); });
+  }
+
   function filtered() {
-    var q = state.q.trim().toLowerCase();
+    var raw = state.q.trim().toLowerCase();
+    var qw = fieldOf(raw).ws, qs = qw.join("");
     var list = all.filter(function (x) {
       return (state.dept === "all" || x.departmentSlug === state.dept) &&
         (!state.sub || x.subcategorySlug === state.sub) &&
-        (!q || x.name.toLowerCase().indexOf(q) >= 0 || (x._s || "").indexOf(q) >= 0 || x.department.toLowerCase().indexOf(q) >= 0);
+        (!qs || matchesSearch(x, raw, qw, qs));
     });
     var by = {
       popular: function (a, b) { return (b.timesRented || 0) - (a.timesRented || 0) || a._i - b._i; },
@@ -318,6 +341,7 @@
             _s: opts.map(function (o) { return (o.label + " " + o.item.name).toLowerCase(); }).join(" "),
           });
         });
+        all.forEach(prepSearch);
         departments = data.departments || [];
         if (state.dept !== "all" && !departments.some(function (d) { return d.slug === state.dept; })) { state.dept = "all"; state.sub = ""; }
         var curDept = departments.find(function (d) { return d.slug === state.dept; });

@@ -379,6 +379,15 @@
     return fmtDate(d.from) + " → " + fmtDate(d.to) + (lastDays ? " · " + lastDays + " billed day" + (lastDays === 1 ? "" : "s") : "");
   }
 
+  // The quote's count and total in words. The bar and the item page's quote row both show these.
+  function quoteTotals() {
+    var count = lines().length;
+    return {
+      count: count + " item" + (count === 1 ? "" : "s") + " in your quote",
+      total: money(subtotalCents()) + " <small>" + (dates() ? "before tax" : "per day, before tax") + "</small>",
+    };
+  }
+
   function renderBar() {
     var bar = document.getElementById("rs-bar");
     var count = lines().length;
@@ -387,9 +396,10 @@
     bar.hidden = count === 0;
     // The sidebar gets shorter while the bar shows, so its last lines are never under it.
     document.body.classList.toggle("rs-has-bar", count > 0 && getComputedStyle(bar).display !== "none");
-    bar.querySelector("[data-bar-count]").textContent = count + " item" + (count === 1 ? "" : "s") + " in your quote";
+    var t = quoteTotals();
+    bar.querySelector("[data-bar-count]").textContent = t.count;
     bar.querySelector("[data-bar-dates]").textContent = datesLabel();
-    bar.querySelector("[data-bar-total]").innerHTML = money(subtotalCents()) + " <small>" + (dates() ? "before tax" : "per day, before tax") + "</small>";
+    bar.querySelector("[data-bar-total]").innerHTML = t.total;
     renderDrawer();
   }
 
@@ -450,6 +460,6 @@
     inQuote: inQuote, toggle: toggle, syncAddButtons: syncAddButtons, calendar: calendar, earliest: earliest, loadClosed: loadClosed, lines: lines, on: on, itemUrl: itemUrl,
     setQty: setQty, clearQuote: clearQuote,
     query: query, getJSON: getJSON, cardHTML: cardHTML, groupChange: groupChange, fmtDate: fmtDate, shortDate: shortDate,
-    setBilledDays: setBilledDays, renderBar: renderBar, photo: photo, thumb: thumb,
+    setBilledDays: setBilledDays, renderBar: renderBar, quoteTotals: quoteTotals, photo: photo, thumb: thumb,
   };
 })();

@@ -61,7 +61,7 @@ theme: live
 
   <main class="site-content">
 
-    <section class="hero-reel hero-reel--cinematic">
+    <section class="hero-reel hero-reel--cinematic{% if not liveHeroVideo and pd.heroImage %} hero-reel--photo{% endif %}">
       {% if liveHeroVideo %}
       <video class="hero-reel-video" autoplay loop muted playsinline aria-hidden="true">
         <source src="{{ liveHeroVideo }}" type="video/mp4">

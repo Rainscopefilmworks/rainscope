@@ -4,6 +4,7 @@
   "use strict";
   var RS = window.RS;
   var $root = document.getElementById("rs-item");
+  var mqPhone = window.matchMedia("(max-width: 600px)");
   var item = null;
   try { item = JSON.parse(document.getElementById("item-data").textContent || "null"); } catch (e) { item = null; }
 
@@ -76,6 +77,12 @@
     return { imageUrl: item.group.imageUrl, name: item.name };
   }
 
+  // Over 860px: the quote's count and total, with a way back to the quote (shown by CSS only there).
+  function quoteRow() {
+    var t = RS.quoteTotals();
+    return '<div class="rs-box__rev"><span><b>' + RS.esc(t.count) + "</b>" + t.total + '</span><a href="/rentals/quote/">Review quote</a></div>';
+  }
+
   function render() {
     if (!item) {
       $root.innerHTML = '<div class="rs-error">We couldn\'t find that item. <a href="/rentals/">Back to all rentals</a></div>';
@@ -131,12 +138,25 @@
       : "";
 
     // Breadcrumbs sit on the row under the header, beside Log in and Quote.
+    // Phones: the name sits above the photo and the day rate comes before the options; wider: the name is in the box.
+    var phone = mqPhone.matches;
+    var nameHTML = '<div class="rs-box__eyebrow">' + RS.esc([item.maker, item.department].filter(Boolean).join(" · ")) + "</div>" +
+      "<h1>" + RS.esc(item.name) + "</h1>";
+    var ratesHTML = item.priceOnRequest
+      ? '<p class="rs-muted" style="margin:8px 0 0">Price on request. Email <a href="mailto:rentals@rainscope.ca">rentals@rainscope.ca</a>.</p>'
+      : '<div class="rs-rates">' + rate("day", "Day", RS.money(item.dayCents), "1 pm to 11 am", kind === "day") +
+        rate("weekend", "Weekend", RS.money(item.weekendCents), "Fri to Mon", kind === "weekend") +
+        rate("week", "7 days", RS.money(item.weekCents), "bills 4 days", kind === "week") + "</div>" +
+        '<div class="rs-rates__hint">Tap a rate to pick those dates.' +
+        (d && kind === "weekend" ? " Your dates are a weekend: 3 days for the price of 1." : "") +
+        (d && kind === "week" && days ? " Your dates bill " + days + " days." : "") + "</div>";
     var crumbs = '<nav class="rs-crumbs" aria-label="Breadcrumb"><a href="/rentals/">Rentals</a><span aria-hidden="true">/</span>' + crumbsDept +
       '<span aria-hidden="true">/</span><span aria-current="page">' + RS.esc(item.name) + "</span></nav>";
     var $crumbs = document.getElementById("rs-crumbs");
     if ($crumbs) $crumbs.innerHTML = crumbs;
     $root.innerHTML = ($crumbs ? "" : crumbs) +
       '<div class="rs-item__top"><div class="rs-item__left">' +
+      (phone ? '<div class="rs-item__head">' + nameHTML + "</div>" : "") +
       '<div class="rs-item__photo">' + RS.photo(pagePhoto(), true) + "</div>" +
       '<div class="rs-item__cols">' + (leftCol ? '<div class="rs-item__col">' + leftCol + "</div>" : "") +
       '<div class="rs-item__col"><h2>Specs</h2>' + specs + "</div></div>" +
@@ -147,23 +167,15 @@
       '<div class="rs-know__card"><b>Questions about this item?</b><span><a href="tel:+16045668855">(604) 566-8855</a> · <a href="mailto:rentals@rainscope.ca">rentals@rainscope.ca</a></span></div>' +
       "</div></div></div>" +
       '<aside class="rs-box" aria-label="Price and dates"><div style="display:flex;flex-direction:column;gap:6px">' +
-      '<div class="rs-box__eyebrow">' + RS.esc([item.maker, item.department].filter(Boolean).join(" · ")) + "</div>" +
-      "<h1>" + RS.esc(item.name) + "</h1>" + groupPicker() +
-      (item.priceOnRequest
-        ? '<p class="rs-muted" style="margin:8px 0 0">Price on request. Email <a href="mailto:rentals@rainscope.ca">rentals@rainscope.ca</a>.</p>'
-        : '<div class="rs-rates">' + rate("day", "Day", RS.money(item.dayCents), "1 pm to 11 am", kind === "day") +
-          rate("weekend", "Weekend", RS.money(item.weekendCents), "Fri to Mon", kind === "weekend") +
-          rate("week", "7 days", RS.money(item.weekCents), "bills 4 days", kind === "week") + "</div>" +
-          '<div class="rs-rates__hint">Tap a rate to pick those dates.' +
-          (d && kind === "weekend" ? " Your dates are a weekend: 3 days for the price of 1." : "") +
-          (d && kind === "week" && days ? " Your dates bill " + days + " days." : "") + "</div>") +
+      (phone ? ratesHTML + groupPicker() : nameHTML + groupPicker() + ratesHTML) +
       "</div>" +
       datesCard(d, out) +
       '<div class="rs-box__cal' + (isCalOpen() ? " is-open" : "") + '" id="rs-i-cal"></div>' +
       '<div class="rs-box__sum">' + (avail ? '<div class="rs-box__avail">' + avail + "</div>" : "") + sumLine +
       '<button type="button" class="rs-cta" id="rs-add" aria-pressed="' + (added ? "true" : "false") + '"' + (out || item.priceOnRequest ? " disabled" : "") + ">" +
       (out ? "Booked for these dates" : added ? "In your quote · remove" : "Add to quote") + "</button>" +
-      '<div class="rs-note" style="text-align:center">Pickup at Unit 245, 1868 Glen Drive · No deposit, card on file</div></div></aside></div>' +
+      (RS.lines().length ? quoteRow() : "") + "</div>" +
+      '<div class="rs-note" style="text-align:center">Pickup at Unit 245, 1868 Glen Drive · No deposit, card on file</div></aside></div>' +
       rentedWith + similar;
 
     var chg = document.getElementById("rs-i-change");
@@ -194,6 +206,8 @@
   });
   var calState = {};
   RS.on(render);
+  // The name moves between the photo and the box at 600px, so draw again when the width crosses it.
+  if (mqPhone.addEventListener) mqPhone.addEventListener("change", render); else mqPhone.addListener(render);
 
   function refresh() {
     RS.getJSON("/api/rentals/gear/" + encodeURIComponent(slug) + RS.query())
