@@ -140,7 +140,7 @@ const sample = {
 
 test("email: light layout colours and the dark bands", () => {
   const html = email.notificationEmail({ formName: "filmworks_project_planner", ...sample });
-  for (const c of ["#e9eceb", "#ffffff", "#e3e7e6", "#050507", "#0094c6", "#007aa3", "#0f1013", "#2f3640", "#5f6774", "#a3abb3"]) {
+  for (const c of ["#e9eceb", "#ffffff", "#e3e7e6", "#050507", "#0094c6", "#0f1013", "#2f3640", "#5f6774", "#737c85"]) {
     assert.ok(html.includes(c), `missing ${c}`);
   }
   assert.ok(html.includes("color-scheme\" content=\"light\""), "not light only");
@@ -151,20 +151,47 @@ test("email: light layout colours and the dark bands", () => {
   for (const old of ["#071816", "#040c0b", "#0b0814", "#000000"]) assert.ok(!html.includes(old), `old colour ${old}`);
 });
 
-test("email: the logo is the white lockup image, 160 wide", () => {
+// Gmail's dark mode repaints plain background colours but not images or gradients. So the band carries a
+// flat gradient, and the logo and the division names are opaque images with the band's colour behind them.
+const EMAIL_FORMS = [
+  ["filmworks_project_planner", "filmworks", "#0b6b3c"],
+  ["rental_quote_request", "rentals", "#00698c"],
+  ["live_event_inquiry", "live", "#4a2b96"],
+];
+
+test("email: the logo is the opaque band image, 160 wide", () => {
   const html = email.notificationEmail({ formName: "filmworks_project_planner", ...sample });
-  assert.ok(html.includes('src="https://rainscope.ca/assets/email/rainscope-logo-white.png"'));
+  assert.ok(html.includes('src="https://rainscope.ca/assets/email/rainscope-logo-band.png"'));
   assert.ok(/width="160"[^>]*alt="Rainscope"|alt="Rainscope"[^>]*width="160"/.test(html));
+  assert.ok(!html.includes("rainscope-logo-white.png"), "see-through logo remains");
 });
 
-test("email: the division names light only the enquiry's own division", () => {
-  const filmworks = email.notificationEmail({ formName: "filmworks_project_planner", ...sample });
-  const live = email.notificationEmail({ formName: "live_event_inquiry", ...sample });
-  const band = (html) => html.slice(html.indexOf("FILMWORKS") - 400, html.indexOf("LIVE") + 60);
-  assert.ok(band(filmworks).includes('color:#31e880">FILMWORKS'), "filmworks not lit");
-  assert.ok(band(filmworks).includes('color:#7a838c">LIVE'), "live not grey on filmworks email");
-  assert.ok(band(live).includes('color:#ba8fff">LIVE'), "live not lit");
-  assert.ok(band(live).includes('color:#7a838c">FILMWORKS'), "filmworks not grey on live email");
+test("email: every dark band holds its colour in dark mode", () => {
+  for (const [formName] of EMAIL_FORMS) {
+    for (const html of [email.notificationEmail({ formName, ...sample }), email.thankYouEmail(formName)]) {
+      const bands = html.match(/<td[^>]*bgcolor="#050507"[^>]*>/g) || [];
+      assert.equal(bands.length, 2, formName);
+      for (const b of bands) assert.ok(b.includes("background-image:linear-gradient(#050507,#050507)"), b);
+    }
+  }
+});
+
+test("email: the images in the bands exist and have no see-through pixels", () => {
+  for (const f of ["rainscope-logo-band", "divisions-filmworks", "divisions-rentals", "divisions-live", "rainscope-name-band"]) {
+    const png = fs.readFileSync(path.join(ROOT, `assets/email/${f}.png`));
+    assert.equal(png.toString("latin1", 1, 4), "PNG", f);
+    assert.ok([0, 2, 3].includes(png[25]), `${f} has an alpha channel`);
+    assert.ok(!png.includes("tRNS"), `${f} has transparency`);
+  }
+});
+
+test("email: the header shows the enquiry's own division lit", () => {
+  for (const [formName, key] of EMAIL_FORMS) {
+    for (const html of [email.notificationEmail({ formName, ...sample }), email.thankYouEmail(formName)]) {
+      assert.ok(html.includes(`src="https://rainscope.ca/assets/email/divisions-${key}.png"`), formName);
+      assert.ok(html.includes('alt="Filmworks / Rentals / Live"'), formName);
+    }
+  }
 });
 
 test("email: footer carries the address with postal code and the hours", () => {
@@ -185,11 +212,23 @@ test("email: the two tri-colour lines are 4px and 3px", () => {
   assert.ok(html.includes('height="3"'));
 });
 
-test("email: the button is #0094c6 with white text and square corners for both divisions", () => {
-  for (const formName of ["filmworks_project_planner", "live_event_inquiry"]) {
-    const html = email.thankYouEmail(formName);
-    assert.ok(html.includes('bgcolor="#0094c6"'), formName);
-    assert.ok(html.includes("color:#ffffff;text-decoration:none;border-radius:0"), formName);
+test("email: label, links and button use the division's own accent, readable with white", () => {
+  const lum = (hex) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const ratio = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+  for (const [formName, , accent] of EMAIL_FORMS) {
+    assert.ok(ratio(accent, "#ffffff") >= 4.5 && ratio(accent, "#f4f6f7") >= 4.5, accent);
+    const note = email.notificationEmail({ formName, ...sample });
+    for (const html of [note, email.thankYouEmail(formName)]) {
+      assert.ok(html.includes(`bgcolor="${accent}"`), `button ${formName}`);
+      assert.ok(html.includes("color:#ffffff;text-decoration:none;border-radius:0"), formName);
+      assert.ok(html.includes(`color:${accent};text-decoration:none`), `link ${formName}`);
+      for (const [, , other] of EMAIL_FORMS) if (other !== accent) assert.ok(!html.includes(other), `${other} on ${formName}`);
+      assert.ok(!html.includes("#007aa3"), `old link blue on ${formName}`);
+    }
+    assert.ok(new RegExp(`color:${accent}[^>]*>New enquiry<`).test(note), `label ${formName}`);
   }
 });
 
