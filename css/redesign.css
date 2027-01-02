@@ -535,6 +535,236 @@
   width: 100%;
 }
 
+/* ---------- Enquiry forms in two steps (js/enquiry-steps.js, js/main.js) ---------- */
+.rd-page .rd-enquiry [hidden] {
+  display: none !important;
+}
+
+.rd-page .rd-enquiry .rd-step {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.rd-page .rd-enquiry .rd-step-legend {
+  display: block;
+  width: 100%;
+  margin: 0 0 1.1rem;
+  padding: 0;
+}
+
+.rd-page .rd-enquiry .rd-step-title {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.rd-page .rd-enquiry .rd-step-title:focus {
+  outline: none;
+}
+
+.rd-page .rd-enquiry .rd-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Steps markers: a numbered circle, the label, and a short line between steps. */
+.rd-page .rd-enquiry-progress {
+  margin: 0 0 0.6rem;
+  font-family: var(--font-tech);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.rd-page .rd-enquiry-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  margin: 0 0 1.6rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+.rd-page .rd-enquiry-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rd-page .rd-enquiry-steps > li + li::before {
+  content: "";
+  width: 48px;
+  height: 1px;
+  margin-right: 4px;
+  background: var(--color-accent);
+  opacity: 0.45;
+}
+
+.rd-page .rd-enquiry-step__dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--color-accent);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-accent-text);
+}
+
+.rd-page .rd-enquiry-step.is-current {
+  color: #fff;
+}
+
+.rd-page .rd-enquiry-step.is-current .rd-enquiry-step__dot {
+  background: var(--color-accent);
+  color: var(--color-bg-dark);
+}
+
+.rd-page .rd-enquiry-step.is-done {
+  color: var(--color-accent-text);
+}
+
+.rd-page .rd-enquiry-step.is-done .rd-enquiry-step__dot {
+  background: rgba(var(--color-accent-rgb), 0.16);
+  border-color: transparent;
+}
+
+/* Fields: outline in the page accent (3:1 or better against the panel), 16px text so phones do not zoom. */
+.rd-page .rd-enquiry .form-input,
+.rd-page .rd-enquiry .form-select,
+.rd-page .rd-enquiry .form-textarea {
+  font-size: 1rem;
+  border: 1px solid var(--color-accent);
+}
+
+.rd-page .rd-enquiry .form-input:user-valid,
+.rd-page .rd-enquiry .form-select:user-valid,
+.rd-page .rd-enquiry .form-textarea:user-valid,
+.rd-page .rd-enquiry .user-valid-fallback {
+  border-color: var(--color-accent) !important;
+}
+
+/* Errors: only what js/main.js or js/enquiry-steps.js marks (user-invalid-fallback). In the stepped form the
+   browser :user-invalid state is ignored, because Chromium sets it on untouched fields after a submit attempt.
+   The red for a marked field comes from style.css (user-invalid-fallback, !important). */
+.rd-page .rd-enquiry--js .form-input:user-invalid,
+.rd-page .rd-enquiry--js .form-select:user-invalid,
+.rd-page .rd-enquiry--js .form-textarea:user-invalid {
+  border-color: var(--color-accent);
+  background-color: rgba(0, 0, 0, 0.2);
+}
+
+.rd-page .rd-enquiry--js .form-input:user-invalid + .form-error,
+.rd-page .rd-enquiry--js .form-select:user-invalid + .form-error,
+.rd-page .rd-enquiry--js .form-textarea:user-invalid + .form-error {
+  display: none;
+}
+
+.rd-page .rd-enquiry .form-input:focus-visible,
+.rd-page .rd-enquiry .form-select:focus-visible,
+.rd-page .rd-enquiry .form-textarea:focus-visible,
+.rd-page .rd-enquiry .btn:focus-visible {
+  outline-style: solid;
+  outline-width: 3px;
+  outline-color: var(--color-accent-text);
+  outline-offset: 3px;
+}
+
+/* Buttons: at least 48px tall at every width; Back and Send share a row, or wrap on a narrow screen. */
+.rd-page .rd-enquiry .btn {
+  min-height: 48px;
+  white-space: normal;
+  text-align: center;
+}
+
+.rd-page .rd-enquiry .btn:disabled {
+  opacity: 0.7;
+  cursor: progress;
+  transform: none;
+}
+
+.rd-page .rd-enquiry-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.rd-page .rd-enquiry-actions > .btn {
+  flex: 1 1 auto;
+}
+
+.rd-page .rd-enquiry-actions > .btn:only-child {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+.rd-page .rd-enquiry-spinner {
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  margin-right: 0.5rem;
+  vertical-align: -0.1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: rd-enquiry-spin 0.8s linear infinite;
+}
+
+@keyframes rd-enquiry-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rd-page .rd-enquiry-spinner {
+    animation-duration: 2.4s;
+  }
+}
+
+@media (max-width: 479px) {
+  .rd-page .rd-enquiry-steps > li + li::before {
+    width: 28px;
+  }
+}
+
+/* With JavaScript the markers already name the step, so the title is read aloud but not shown. */
+.rd-page .rd-enquiry--js .rd-step-legend {
+  margin: 0;
+  padding: 0;
+}
+
+.rd-page .rd-enquiry--js .rd-step-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* ---------- About: divisions on one tri-colour line ---------- */
 .rd-divisions {
   position: relative;
