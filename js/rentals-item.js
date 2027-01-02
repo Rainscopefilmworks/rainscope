@@ -112,7 +112,7 @@
     var leftCol = (item.description ? '<p class="rs-desc">' + RS.esc(item.description) + "</p>" : "") + kitSection;
     var specs = item.specs && item.specs.length
       ? '<dl class="rs-specs">' + item.specs.map(function (s) { return "<dt>" + RS.esc(s.label) + "</dt><dd>" + RS.esc(s.value) + "</dd>"; }).join("") + "</dl>"
-      : '<p class="rs-muted" style="margin:0">Specs are coming. Questions? Call <a href="tel:+16045668855">604-566-8855</a>.</p>';
+      : '<p class="rs-muted" style="margin:0">Specs are coming. Questions? Call <a href="tel:+16045668855">(604) 566-8855</a>.</p>';
 
     var row = function (list, tag) {
       return '<div class="rs-row">' + list.map(function (c) { return RS.cardHTML(c, { tag: tag(c) }); }).join("") + "</div>";
@@ -144,7 +144,7 @@
       '<div class="rs-know__card"><b>Pickup and return</b><span>Pick up after 1 pm, return before 11 am, at Unit 245, 1868 Glen Drive.</span></div>' +
       '<div class="rs-know__card"><b>Weekends bill 1 day</b><span>Friday pickup to Monday return is one billed day. BC stat holidays join the weekend.</span></div>' +
       '<div class="rs-know__card"><b>A week bills 4 days</b><span>Any 7 days in a row bill at most 4, so longer shoots cost less per day.</span></div>' +
-      '<div class="rs-know__card"><b>Questions about this item?</b><span><a href="tel:+16045668855">604-566-8855</a> · <a href="mailto:rentals@rainscope.ca">rentals@rainscope.ca</a></span></div>' +
+      '<div class="rs-know__card"><b>Questions about this item?</b><span><a href="tel:+16045668855">(604) 566-8855</a> · <a href="mailto:rentals@rainscope.ca">rentals@rainscope.ca</a></span></div>' +
       "</div></div></div>" +
       '<aside class="rs-box" aria-label="Price and dates"><div style="display:flex;flex-direction:column;gap:6px">' +
       '<div class="rs-box__eyebrow">' + RS.esc([item.maker, item.department].filter(Boolean).join(" · ")) + "</div>" +
