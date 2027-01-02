@@ -18,6 +18,7 @@
   --color-bg-dark: #040c0b;
   --color-accent-rgb: 49, 232, 128; /* spring green rgb */
   --color-accent: #31e880; /* spring green */
+  --color-accent-text: #31e880; /* accent for text (small text on dark) */
   --color-accent-glow: rgba(49, 232, 128, 0.2);
   --color-text-primary: #ffffff;
   --color-text-secondary: #8fa8a4;
@@ -54,6 +55,7 @@
   --color-bg-dark: #090a0c;
   --color-accent-rgb: 0, 148, 198; /* ocean blue rgb */
   --color-accent: #0094c6; /* ocean blue */
+  --color-accent-text: #5cc4ea; /* blue for small text on dark */
   --color-accent-glow: rgba(0, 148, 198, 0.15);
   --color-text-primary: #ffffff;
   --color-text-secondary: #9ea5b4;
@@ -70,6 +72,7 @@
   --color-bg-dark: #000000;
   --color-accent-rgb: 186, 143, 255; /* bright lavender rgb */
   --color-accent: #ba8fff; /* bright lavender */
+  --color-accent-text: #ba8fff;
   --color-accent-glow: rgba(186, 143, 255, 0.2);
   --color-text-primary: #ffffff;
   --color-text-secondary: #b8a8d4;
@@ -183,18 +186,13 @@ header.site-header {
 .logo-link {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 1.35rem;
-  text-transform: none;
-  letter-spacing: -0.02em;
+  flex-shrink: 0;
 }
 
-.logo-icon {
-  width: 28px;
-  height: 28px;
-  object-fit: contain;
+.logo-lockup {
+  display: block;
+  height: 30px;
+  width: auto;
 }
 
 .nav-menu {
@@ -286,7 +284,7 @@ footer.site-footer {
 }
 
 .footer-nap a:hover {
-  color: var(--color-accent);
+  color: var(--color-accent-text);
 }
 
 .footer-links h4,
@@ -485,9 +483,9 @@ main.site-content > section {
   font-size: 0.85rem;
   text-transform: uppercase;
   letter-spacing: 0.2em;
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   margin-bottom: 0.5rem;
-  font-family: var(--font-sans);
+  font-family: var(--font-tech);
 }
 
 /* Eyebrow kept outside the h2 (same look as the in-heading span). */
@@ -532,6 +530,7 @@ main.site-content > section {
   font-weight: 500;
   letter-spacing: 0.22em;
   text-transform: uppercase;
+  font-family: var(--font-tech);
   color: rgba(var(--color-accent-rgb), 0.55);
 }
 
@@ -794,7 +793,7 @@ main.site-content > section {
   font-weight: 700;
   letter-spacing: 0.05em;
   margin: 0;
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   text-transform: uppercase;
 }
 
@@ -1034,9 +1033,10 @@ dialog[open] .modal-content {
 
 .work-modal-category {
   text-transform: uppercase;
+  font-family: var(--font-tech);
   letter-spacing: 0.1em;
   font-size: 0.75rem;
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   margin-bottom: 0.5rem;
   font-weight: 600;
 }
@@ -1074,6 +1074,7 @@ body.modal-open {
 .form-label {
   font-size: 0.85rem;
   text-transform: uppercase;
+  font-family: var(--font-tech);
   letter-spacing: 0.1em;
   margin-bottom: 0.5rem;
   color: var(--color-text-secondary);
@@ -1851,14 +1852,8 @@ dialog.commerce-cart-panel {
     padding: 0.85rem 1rem;
   }
 
-  .logo-link {
-    font-size: 1rem;
-    gap: 0.5rem;
-  }
-
-  .logo-icon {
-    width: 24px;
-    height: 24px;
+  .logo-lockup {
+    height: 26px;
   }
 
   .nav-menu {
@@ -1970,10 +1965,16 @@ footer.site-footer::before {
   left: 0;
   right: 0;
   height: 2px;
-  background: linear-gradient(90deg, #31e880 0%, #0094c6 50%, #ba8fff 100%);
+  background: var(--color-accent);
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
   opacity: 0.85;
+}
+
+/* Whole-company pages (home, about, privacy, 404, links) get the tri-colour line. */
+.landing-page footer.site-footer::before,
+.theme-about footer.site-footer::before {
+  background: linear-gradient(90deg, #31e880 0%, #0094c6 50%, #ba8fff 100%);
 }
 
 .ft-grid {
@@ -1999,12 +2000,13 @@ footer.site-footer::before {
 .ft-logo {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-family: var(--font-display);
-  font-size: 1.25rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
   color: #fff;
+}
+
+.ft-logo img {
+  display: block;
+  height: 30px;
+  width: auto;
 }
 
 .ft-rating {
@@ -2060,7 +2062,7 @@ footer.site-footer::before {
 
 .ft-grid a:hover,
 .ft-grid a[aria-current="page"] {
-  color: var(--color-accent);
+  color: var(--color-accent-text);
 }
 
 /* --- Header on pages that belong to no single division ---
