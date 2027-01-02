@@ -801,7 +801,7 @@ test("privacy: visit paragraph has the browser sentence and the identification w
 });
 
 test("privacy: last updated date", () => {
-  assert.ok(privacy.includes("<p>Last updated January 1, 2027</p>"));
+  assert.ok(privacy.includes("<p>Last updated January 2, 2027</p>"));
 });
 
 // ----------------------------------------------------------- /api/contact edge

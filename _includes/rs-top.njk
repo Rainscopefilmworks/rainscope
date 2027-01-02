@@ -10,13 +10,13 @@
     <label class="rs-modal__label" for="rs-login-email">Email</label>
     <input class="rs-modal__input" id="rs-login-email" type="email" required autocomplete="email" inputmode="email" placeholder="you@example.com">
     <button class="rs-quote-btn rs-modal__go" type="submit">Email me a code</button>
-    <p class="rs-modal__err" data-login-err hidden></p>
+    <p class="rs-modal__err ph-no-capture" data-login-err hidden></p>
   </form>
   <form class="rs-modal__step" data-login-code hidden>
-    <p class="rs-modal__text">We emailed a 6-digit code to <strong data-login-to></strong>. Type it below. It lasts 10 minutes.</p>
+    <p class="rs-modal__text">We emailed a 6-digit code to <strong class="ph-no-capture" data-login-to></strong>. Type it below. It lasts 10 minutes.</p>
     <input class="rs-modal__input rs-modal__code" type="text" required inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" aria-label="6-digit code">
     <button class="rs-quote-btn rs-modal__go" type="submit">Log in</button>
-    <p class="rs-modal__err" data-login-err hidden></p>
+    <p class="rs-modal__err ph-no-capture" data-login-err hidden></p>
     <p class="rs-modal__note" data-login-note hidden></p>
     <div class="rs-modal__links">
       <button type="button" data-login-back>Use a different email</button>
@@ -25,4 +25,4 @@
     <p class="rs-modal__hint">No email? Check your spam folder.</p>
   </form>
 </dialog>
-<script src="/js/rentals-account.js" defer></script>
+<script src="/js/rentals-account.js?v={{ buildVersion }}" defer></script>

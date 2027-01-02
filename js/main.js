@@ -369,6 +369,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (originalTitle) originalTitle.style.display = 'none';
         if (originalEyebrow) originalEyebrow.style.display = 'none';
         
+        // ph-no-capture keeps the visitor's details out of PostHog replays and click events.
         let successMessage = '';
         if (form.id === 'project-planner-form') {
           successMessage = `
@@ -376,7 +377,7 @@ document.addEventListener('DOMContentLoaded', () => {
               <div style="font-size: 3rem; margin-bottom: 1rem; color: var(--color-accent);">✓</div>
               <h3 class="font-display" style="font-size: 1.75rem; text-transform: uppercase; margin-bottom: 1rem;">Proposal Received</h3>
               <p style="color: var(--color-text-secondary); line-height: 1.6; max-width: 500px; margin: 0 auto;">
-                Thank you, ${form.name.value}. Our creative production team will review your proposal and contact you at <strong>${form.email.value}</strong> within 24 hours.
+                Thank you, <span class="ph-no-capture">${form.name.value}</span>. Our creative production team will review your proposal and contact you at <strong class="ph-no-capture">${form.email.value}</strong> within 24 hours.
               </p>
             </div>
           `;
@@ -386,7 +387,7 @@ document.addEventListener('DOMContentLoaded', () => {
               <div style="font-size: 3rem; margin-bottom: 1rem; color: var(--color-accent);">✓</div>
               <h3 class="font-display" style="font-size: 1.5rem; text-transform: uppercase; margin-bottom: 1rem;">Booking Request Submitted</h3>
               <p style="color: var(--color-text-secondary); line-height: 1.6; max-width: 500px; margin: 0 auto;">
-                Thank you! We have logged your request. Our broadcast coordinator will contact you at <strong>${form.email.value}</strong>.
+                Thank you! We have logged your request. Our broadcast coordinator will contact you at <strong class="ph-no-capture">${form.email.value}</strong>.
               </p>
             </div>
           `;
