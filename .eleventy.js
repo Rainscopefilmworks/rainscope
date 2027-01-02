@@ -25,6 +25,11 @@ module.exports = function (eleventyConfig) {
     }
   });
 
+  // Current year in Vancouver, taken at build time, for the footer copyright.
+  eleventyConfig.addGlobalData("buildYear", () =>
+    new Intl.DateTimeFormat("en-CA", { timeZone: "America/Vancouver", year: "numeric" }).format(new Date())
+  );
+
   eleventyConfig.addTransform("mediaOpt", (content, outputPath) => {
     if (!outputPath || !outputPath.endsWith(".html")) return content;
     const opt = loadMediaOpt();
