@@ -6,8 +6,7 @@
   <div class="ft-grid">
     <div class="ft-brand">
       <a href="{{ base }}" class="ft-logo">
-        <img src="https://media.rainscope.ca/android-chrome-512x512.png" alt="" width="28" height="28" loading="lazy">
-        {{ siteSettings.siteName | default("Rainscope") }}
+        <img src="{{ base }}assets/logos/rainscope-logo-white-480.png" alt="Rainscope" width="139" height="30" loading="lazy">
       </a>
       <p>{{ siteSettings.footerAbout }}</p>
       <p class="ft-rating" aria-label="Rated {{ googleRating }} out of 5 on Google">
@@ -46,7 +45,7 @@
     </address>
   </div>
   <div class="footer-bottom">
-    <p>&copy; {{ siteSettings.copyrightYear }} Rainscope Filmworks. All rights reserved.</p>
+    <p>&copy; {{ siteSettings.copyrightYear }} Rainscope Filmworks Inc. All rights reserved.</p>
     <p>{{ siteSettings.footerTagline }} · <a href="{{ base }}privacy/">Privacy</a></p>
   </div>
 </footer>

@@ -28,10 +28,10 @@
   "@context": "https://schema.org",
   "@type": ["Organization", "LocalBusiness"],
   "name": siteSettings.siteName | default("Rainscope"),
-  "legalName": "Rainscope Filmworks",
+  "legalName": "Rainscope Filmworks Inc.",
   "url": siteSettings.domain,
-  "logo": "https://media.rainscope.ca/android-chrome-512x512.png",
-  "image": "https://media.rainscope.ca/android-chrome-512x512.png",
+  "logo": siteSettings.domain ~ "/assets/icons/icon-512.png",
+  "image": siteSettings.domain ~ "/assets/icons/icon-512.png",
   "description": siteSettings.footerAbout,
   "email": business.email,
   "telephone": business.phoneE164,
@@ -65,7 +65,7 @@
       "@type": "Offer",
       "itemOffered": {
         "@type": "Service",
-        "name": "Video Production — Filmworks",
+        "name": "Video Production: Filmworks",
         "description": "Video production for cinematic narrative films, high-end commercial campaigns, and corporate video.",
         "url": siteSettings.domain ~ "/filmworks/"
       }
@@ -74,8 +74,8 @@
       "@type": "Offer",
       "itemOffered": {
         "@type": "Service",
-        "name": "Film Equipment Rentals — Rentals",
-        "description": "Film equipment rentals — cinema cameras, lenses, lighting, and audio gear, including equipment available for sale.",
+        "name": "Film Equipment Rentals: Rentals",
+        "description": "Film equipment rentals: cinema cameras, lenses, lighting, and audio gear, including equipment available for sale.",
         "url": siteSettings.domain ~ "/rentals/"
       }
     },
@@ -83,8 +83,8 @@
       "@type": "Offer",
       "itemOffered": {
         "@type": "Service",
-        "name": "Live Production — Live",
-        "description": "Live production and event AV — camera switching, audio, vision, and webcasting for corporate events and performances.",
+        "name": "Live Production: Live",
+        "description": "Live production and event AV: camera switching, audio, vision, and webcasting for corporate events and performances.",
         "url": siteSettings.domain ~ "/live/"
       }
     }
