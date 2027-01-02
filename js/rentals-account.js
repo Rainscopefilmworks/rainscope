@@ -7,6 +7,7 @@
   if (!root || !modal) return;
   var btn = root.querySelector("[data-acct-btn]");
   var label = root.querySelector("[data-acct-label]");
+  var who = root.querySelector("[data-acct-who]");
   var menu = root.querySelector("[data-acct-menu]");
   var stepEmail = modal.querySelector("[data-login-email]");
   var stepCode = modal.querySelector("[data-login-code]");
@@ -38,12 +39,16 @@
     if (state.signedIn) {
       label.textContent = "Account";
       btn.setAttribute("data-in", "");
-      btn.setAttribute("aria-label", "Account: logged in as " + state.email);
+      // The spoken name comes from a hidden span, not aria-label, so the email stays out of PostHog's
+      // click capture (ph-no-capture). The visible label is hidden from screen readers so the name isn't doubled.
+      who.textContent = "Account: logged in as " + state.email;
+      label.setAttribute("aria-hidden", "true");
       root.querySelector("[data-acct-email]").textContent = state.email;
     } else {
       label.textContent = "Log in";
       btn.removeAttribute("data-in");
-      btn.removeAttribute("aria-label");
+      who.textContent = "";
+      label.removeAttribute("aria-hidden");
       menu.hidden = true;
     }
     root.querySelectorAll("[data-acct-link]").forEach(function (a) {

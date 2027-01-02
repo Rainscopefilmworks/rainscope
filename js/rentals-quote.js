@@ -261,7 +261,7 @@
     var err = formErrors[name];
     return '<label class="rs-q__field">' + label +
       '<input name="' + name + '" type="' + type + '" value="' + RS.esc(form[name] || "") + '"' + (extra || "") + (err ? ' aria-invalid="true"' : "") + ">" +
-      (err ? '<span class="rs-q__ferr">' + RS.esc(err) + "</span>" : "") + "</label>";
+      (err ? '<span class="rs-q__ferr ph-no-capture">' + RS.esc(err) + "</span>" : "") + "</label>";
   }
 
   function detailsForm() {
@@ -277,7 +277,7 @@
       "</div>" +
       '<label class="rs-q__field">Notes for the shop<textarea name="notes" rows="2" placeholder="Project name, PO number, who is picking up">' + RS.esc(form.notes) + "</textarea></label>" +
       shortNoticeHTML() +
-      (formErrors.form ? '<div class="rs-q__err" role="alert">' + RS.esc(formErrors.form) + "</div>" : "") +
+      (formErrors.form ? '<div class="rs-q__err ph-no-capture" role="alert">' + RS.esc(formErrors.form) + "</div>" : "") +
       "</form>"
     );
   }
@@ -519,7 +519,7 @@
       '<div class="rs-ok__card rs-pop">' +
       '<div class="rs-ok__head"><div class="rs-ok__ring rs-ring rs-glow"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#090a0c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="rs-tick" d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>' +
       '<h2 id="rs-ok-title">You\'re booked. Your gear is reserved.</h2>' +
-      "<p>Nobody else can book " + (count === 1 ? "this item" : "these " + count + " items") + " for " + RS.fmtDate(pickupDay) + " to " + RS.fmtDate(returnDay) + ". We've emailed a copy to " + RS.esc(r.email) + ".</p></div>" +
+      "<p>Nobody else can book " + (count === 1 ? "this item" : "these " + count + " items") + " for " + RS.fmtDate(pickupDay) + " to " + RS.fmtDate(returnDay) + ". We've emailed a copy to " + '<span class="ph-no-capture">' + RS.esc(r.email) + "</span>.</p></div>" +
       '<div class="rs-ok__facts rs-up" style="animation-delay:.35s"><div><span>Booking</span><b>' + RS.esc(r.reference) + "</b></div><div><span>Pickup · after 1 pm</span><b>" + RS.fmtDate(pickupDay) + "</b></div><div><span>Total</span><b>" + RS.esc(r.total && r.total.display) + "</b></div></div>" +
       '<ol class="rs-ok__steps rs-up" style="animation-delay:.5s">' +
       "<li><span>1</span><span><b>Check your email</b>Your invoice and rental contract arrive in a minute.</span></li>" +
