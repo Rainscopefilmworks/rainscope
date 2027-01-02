@@ -499,7 +499,7 @@ a.rs-btn, a.rs-quote-btn { display: inline-flex; align-items: center; text-decor
 
 /* Quote page: "Change" sits at the end of the dates row and opens the calendar as a popover. */
 .rs-q__change--pop { margin-left: auto; position: relative; }
-.rs-q__change--pop summary { list-style: none; font-size: 13px; font-weight: 500; color: var(--rs-blue); padding: 6px 10px; border: 1px solid var(--rs-line-2); border-radius: var(--rs-radius); }
+.rs-q__change--pop summary { list-style: none; font-size: 13px; font-weight: 500; color: var(--rs-blue-soft); padding: 6px 10px; border: 1px solid var(--rs-line-2); border-radius: var(--rs-radius); }
 .rs-q__change--pop summary::-webkit-details-marker { display: none; }
 .rs-q__change--pop summary:hover, .rs-q__change--pop[open] summary { border-color: var(--rs-blue); }
 .rs-q__pop { position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; width: 320px; padding: 12px; background: var(--rs-card); border: 1px solid var(--rs-line-2); border-radius: var(--rs-radius); box-shadow: 0 18px 40px rgba(0,0,0,.55); }

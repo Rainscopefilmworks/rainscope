@@ -250,3 +250,21 @@ test("punctuation: the pricing page and the testimonial author have no em dash",
   assert.ok(!read("pricing/index.html").includes("—"));
   assert.ok(!read("_includes/testimonials.njk").includes("—"));
 });
+
+test("rentals: the pop-up summary text is the light blue, not #0094c6", () => {
+  const css = read("css/rentals-v2.css");
+  const rule = css.match(/\.rs-q__change--pop summary \{[^}]*\}/);
+  assert.ok(rule, "rule not found");
+  assert.ok(!/color:\s*var\(--rs-blue\)/.test(rule[0]), rule[0]);
+  assert.ok(/color:\s*var\(--rs-blue-soft\)/.test(rule[0]), rule[0]);
+});
+
+test("email: the card sits in an MSO 600px ghost table for Outlook", () => {
+  const html = email.thankYouEmail("filmworks_project_planner");
+  const open = '<!--[if mso]><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->';
+  const close = '<!--[if mso]></td></tr></table><![endif]-->';
+  assert.ok(html.includes(open), "ghost table open missing");
+  assert.ok(html.includes(close), "ghost table close missing");
+  assert.ok(html.indexOf(open) < html.indexOf('bgcolor="#ffffff"'), "ghost opens after the card");
+  assert.ok(html.indexOf(close) > html.indexOf('bgcolor="#050507"'), "ghost closes before the card ends");
+});

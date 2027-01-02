@@ -11,7 +11,6 @@ const { chromium } = require("playwright");
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = path.join(ROOT, "assets", "og-default.jpg");
 const LOCKUP = path.join(ROOT, "assets", "logos", "rainscope-logo-white-1200.png");
-const MARK = path.join(ROOT, "assets", "logos", "rainscope-mark-white-192.png");
 const dataUri = (file) => `data:image/png;base64,${fs.readFileSync(file).toString("base64")}`;
 
 const html = `<!DOCTYPE html>
@@ -25,8 +24,6 @@ const html = `<!DOCTYPE html>
       radial-gradient(ellipse 42% 52% at 14% 104%, rgba(49,232,128,.30), transparent 72%),
       radial-gradient(ellipse 46% 56% at 50% 110%, rgba(0,148,198,.30), transparent 72%),
       radial-gradient(ellipse 42% 52% at 86% 104%, rgba(186,143,255,.30), transparent 72%); }
-  .mark { position: absolute; left: 50%; top: 50%; width: 760px; height: 760px; opacity: .06;
-    transform: translate(-50%, -50%); }
   .content { position: absolute; inset: 0; display: flex; flex-direction: column;
     align-items: center; justify-content: center; gap: 34px; }
   .lockup { display: block; width: 640px; height: auto; }
@@ -40,14 +37,13 @@ const html = `<!DOCTYPE html>
 </style></head>
 <body>
 <div class="card">
-  <img class="mark" src="${dataUri(MARK)}" alt="">
   <div class="glow"></div>
   <div class="content">
     <img class="lockup" src="${dataUri(LOCKUP)}" alt="Rainscope">
     <div class="row">
-      <span class="item"><i class="dot blue"></i>Rentals</span>
       <span class="item"><i class="dot green"></i>Filmworks</span>
-      <span class="item"><i class="dot lav"></i>Live AV</span>
+      <span class="item"><i class="dot blue"></i>Rentals</span>
+      <span class="item"><i class="dot lav"></i>Live</span>
     </div>
     <div class="place">Vancouver, BC</div>
   </div>
