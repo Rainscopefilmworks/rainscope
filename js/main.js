@@ -292,7 +292,41 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Initialize form validation fallbacks
   const allForms = document.querySelectorAll('form');
+  // The two enquiry forms (Filmworks project, Live event). They are sent by js/google-forms.js.
   const googleFormIds = new Set(['project-planner-form', 'live-consultation-form']);
+
+  // Scroll only when the top of the element sits under the fixed header (its height is measured here).
+  const scrollBelowHeader = (el) => {
+    const header = document.querySelector('header.site-header');
+    const bottom = header ? header.getBoundingClientRect().bottom : 0;
+    const top = el.getBoundingClientRect().top;
+    if (top >= bottom + 16) return;
+    window.scrollTo({ top: window.scrollY + top - bottom - 16, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+  };
+
+  // While an enquiry is sent: Send shows a spinner and "Sending", and the fields and Back are locked.
+  // Failing to send calls this with busy false, which unlocks everything and keeps the values.
+  const setEnquirySending = (form, busy) => {
+    const send = form.querySelector('[type="submit"]');
+    const back = form.querySelector('[data-enquiry-back]');
+    const status = form.querySelector('[data-enquiry-status]');
+    form.querySelectorAll('fieldset').forEach((set) => { set.disabled = busy; });
+    if (back) back.disabled = busy;
+    if (send) {
+      if (busy) {
+        send.dataset.idleLabel = send.textContent;
+        const spinner = document.createElement('span');
+        spinner.className = 'rd-enquiry-spinner';
+        spinner.setAttribute('aria-hidden', 'true');
+        send.replaceChildren(spinner, document.createTextNode('Sending'));
+      } else if (send.dataset.idleLabel) {
+        send.textContent = send.dataset.idleLabel;
+        delete send.dataset.idleLabel;
+      }
+      send.disabled = busy;
+    }
+    if (status) status.textContent = busy ? 'Sending' : '';
+  };
 
   allForms.forEach(form => {
     if (form.id === 'quote-submission-form') return;
@@ -300,6 +334,9 @@ document.addEventListener('DOMContentLoaded', () => {
     UserInvalidFallback.init(form);
 
     form.addEventListener('submit', async (event) => {
+      const isEnquiry = googleFormIds.has(form.id);
+      // Without js/google-forms.js an enquiry form posts to /api/contact as a plain form. Only when it is valid.
+      if (isEnquiry && !window.GoogleForms && form.checkValidity()) return;
       event.preventDefault();
       
       const formFields = form.querySelectorAll('input, textarea, select');
@@ -337,14 +374,16 @@ document.addEventListener('DOMContentLoaded', () => {
       const usesGoogleForms = googleFormIds.has(form.id) && window.GoogleForms;
 
       if (usesGoogleForms) {
-        if (submitButton) submitButton.disabled = true;
+        if (isEnquiry) setEnquirySending(form, true);
+        else if (submitButton) submitButton.disabled = true;
         const prevNote = form.querySelector('.form-send-error');
         if (prevNote) prevNote.remove();
 
         try {
           await window.GoogleForms.submitToGoogleForm(form);
         } catch (error) {
-          if (submitButton) submitButton.disabled = false;
+          if (isEnquiry) setEnquirySending(form, false);
+          else if (submitButton) submitButton.disabled = false;
           let note = form.querySelector('.form-send-error');
           if (!note) {
             note = document.createElement('p');
@@ -357,7 +396,7 @@ document.addEventListener('DOMContentLoaded', () => {
           return;
         }
 
-        if (submitButton) submitButton.disabled = false;
+        if (!isEnquiry && submitButton) submitButton.disabled = false;
       }
 
       // Success visuals
@@ -370,32 +409,43 @@ document.addEventListener('DOMContentLoaded', () => {
         if (originalEyebrow) originalEyebrow.style.display = 'none';
         
         // ph-no-capture keeps the visitor's details out of PostHog replays and click events.
-        let successMessage = '';
-        if (form.id === 'project-planner-form') {
-          successMessage = `
-            <div style="text-align: center; padding: 2rem 0; animation: fadeIn 0.6s ease forwards;">
-              <div style="font-size: 3rem; margin-bottom: 1rem; color: var(--color-accent);">✓</div>
-              <h3 class="font-display" style="font-size: 1.75rem; text-transform: uppercase; margin-bottom: 1rem;">Proposal Received</h3>
+        // The name and email are set with textContent below, never written into the markup.
+        const plannerDone = `
+            <div class="rd-enquiry-done" style="text-align: center; padding: 2rem 0; animation: fadeIn 0.6s ease forwards;">
+              <div class="rd-enquiry-done__tick" style="font-size: 3rem; margin-bottom: 1rem; color: var(--color-accent);">✓</div>
+              <h3 class="font-display rd-enquiry-done__headline" tabindex="-1" style="font-size: 1.75rem; text-transform: uppercase; margin-bottom: 1rem;">Proposal Received</h3>
               <p style="color: var(--color-text-secondary); line-height: 1.6; max-width: 500px; margin: 0 auto;">
-                Thank you, <span class="ph-no-capture">${form.name.value}</span>. Our creative production team will review your proposal and contact you at <strong class="ph-no-capture">${form.email.value}</strong> within 24 hours.
+                Thank you, <span class="ph-no-capture" data-visitor-name></span>. Our creative production team will review your proposal and contact you at <strong class="ph-no-capture" data-visitor-email></strong> within 24 hours.
               </p>
             </div>
           `;
-        } else {
-          successMessage = `
-            <div style="text-align: center; padding: 2rem 0; animation: fadeIn 0.6s ease forwards;">
-              <div style="font-size: 3rem; margin-bottom: 1rem; color: var(--color-accent);">✓</div>
-              <h3 class="font-display" style="font-size: 1.5rem; text-transform: uppercase; margin-bottom: 1rem;">Booking Request Submitted</h3>
+        const bookingDone = `
+            <div class="rd-enquiry-done" style="text-align: center; padding: 2rem 0; animation: fadeIn 0.6s ease forwards;">
+              <div class="rd-enquiry-done__tick" style="font-size: 3rem; margin-bottom: 1rem; color: var(--color-accent);">✓</div>
+              <h3 class="font-display rd-enquiry-done__headline" tabindex="-1" style="font-size: 1.5rem; text-transform: uppercase; margin-bottom: 1rem;">Booking Request Submitted</h3>
               <p style="color: var(--color-text-secondary); line-height: 1.6; max-width: 500px; margin: 0 auto;">
-                Thank you! We have logged your request. Our broadcast coordinator will contact you at <strong class="ph-no-capture">${form.email.value}</strong>.
+                Thank you! We have logged your request. Our broadcast coordinator will contact you at <strong class="ph-no-capture" data-visitor-email></strong>.
               </p>
             </div>
           `;
-        }
-
+        const successMessage = form.id === 'project-planner-form' ? plannerDone : bookingDone;
         container.innerHTML = successMessage;
+        const field = (name) => (form.elements[name] ? form.elements[name].value : '');
+        const nameOut = container.querySelector('[data-visitor-name]');
+        if (nameOut) nameOut.textContent = field('name');
+        const emailOut = container.querySelector('[data-visitor-email]');
+        if (emailOut) emailOut.textContent = field('email');
         container.style.opacity = '1';
         container.style.transform = 'translateY(0)';
+
+        // Focus the headline without a jump, then bring the tick and headline below the header.
+        const headline = container.querySelector('.rd-enquiry-done__headline, h3');
+        if (headline) {
+          headline.tabIndex = -1;
+          headline.focus({ preventScroll: true });
+        }
+        const done = container.querySelector('.rd-enquiry-done__tick') || container;
+        scrollBelowHeader(done);
       }, usesGoogleForms ? 0 : 400);
 
     });

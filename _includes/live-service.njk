@@ -145,41 +145,7 @@
           </address>
         </div>
         <div class="rd-col rd-col-wide">
-          <form id="live-consultation-form" novalidate>
-            <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
-            <div class="rd-form-fields">
-              <div class="form-group">
-                <label for="live-name" class="form-label">Contact name</label>
-                <input type="text" id="live-name" name="name" class="form-input" required autocomplete="name" placeholder="Jordan Lee">
-                <span class="form-error">Provide your name.</span>
-              </div>
-
-              <div class="form-group">
-                <label for="live-email" class="form-label">Email address</label>
-                <input type="email" id="live-email" name="email" class="form-input" required autocomplete="email" placeholder="jordan@company.com">
-                <span class="form-error">Provide a valid email address.</span>
-              </div>
-
-              <div class="form-group">
-                <label for="live-date" class="form-label">Planned event date</label>
-                <input type="date" id="live-date" name="event_date" class="form-input" required>
-                <span class="form-error">Please select a planned event date.</span>
-              </div>
-
-              <div class="form-group">
-                <label for="live-scope" class="form-label">Event size</label>
-                <select id="live-scope" name="scope" class="form-select" required>
-                  <option value="" disabled selected>Select event size...</option>
-                  <option value="internal">Intimate / Boardroom (up to 100 guests)</option>
-                  <option value="medium">Mid-Size Corporate or Performance (100-500 guests)</option>
-                  <option value="large">Large Venue or Festival (500+ guests)</option>
-                </select>
-                <span class="form-error">Please choose an event size.</span>
-              </div>
-            </div>
-
-            <button type="submit" class="btn btn-primary">Send event inquiry</button>
-          </form>
+          {% include "enquiry-form-live.njk" %}
         </div>
       </div>
     </section>
@@ -190,6 +156,7 @@
 
   <script src="{{ base }}js/cinematic-hero.js?v={{ buildVersion }}"></script>
   <script src="{{ base }}js/google-forms.js?v={{ buildVersion }}"></script>
+  <script src="{{ base }}js/enquiry-steps.js?v={{ buildVersion }}"></script>
   <script src="{{ base }}js/main.js?v={{ buildVersion }}"></script>
   {% include "mobile-cta.njk" %}
 </body>
